@@ -139,11 +139,12 @@ function qdNoteSuggest(kind, keys) {
 // absensi per tanggal (Quickapps trx_dms_absent): "file" Attendance (kode) dan Monitoring (jam) buatan
 function qdBuildAtt() {
   const days = [...QD.days.keys()].sort((a, b) => a - b), ids = new Map();
+  const byDay = new Map(days.map(d => [d, new Map(QD.days.get(d).map(y => [y.id, y]))]));   // cari per tanggal lewat Map (banyak tanggal dimuat untuk Resume)
   for (const d of days) for (const x of QD.days.get(d)) if (!ids.has(normId(x.id))) ids.set(normId(x.id), x);
   const grid = [], mon = [];
   for (const [k, x] of ids) {
-    grid.push([x.id, x.nama, days.map(d => { const r = QD.days.get(d).find(y => y.id === x.id); return r && r.initial ? r.initial : ''; })]);
-    mon.push([x.id, x.nama, days.map(d => { const r = QD.days.get(d).find(y => y.id === x.id); return r && r.initial && r.jam ? `X@${r.jam};OR@${r.jam}` : ''; })]);
+    grid.push([x.id, x.nama, days.map(d => { const r = byDay.get(d).get(x.id); return r && r.initial ? r.initial : ''; })]);
+    mon.push([x.id, x.nama, days.map(d => { const r = byDay.get(d).get(x.id); return r && r.initial && r.jam ? `X@${r.jam};OR@${r.jam}` : ''; })]);
   }
   const mk = (kind, name, rows) => ({ id: kind, meta: { kind, name, at: 1, d0: days[0], d1: days[days.length - 1] }, days, rows, map: new Map(rows.map(r => [normId(r[0]), r])), idx: new Map(days.map((v, i) => [v, i])) });
   S.att = days.length ? [mk('grid', 'Quickapps trx_dms_absent (kode absen)', grid), mk('mon', 'Quickapps trx_dms_absent (jam = updated_at)', mon)] : [];
@@ -173,9 +174,11 @@ function qdBuildShip() {
 }
 // master driver (aktif, scope role) & unit (FMS), P2H, Status FMS BD, SJ
 function qdBuildMasters() {
-  S.masterDB = QD.drivers.filter(x => x.aktif === true).map(x => ({ id: x.id, nama: nmUp(x.nama), status: qdTipe(x.id), aktif: null, nonaktif: null }));
+  // HTML 13Nov menyaring master menurut pool (inPool = POOL NAGRAK TRAILER). Driver sudah disaring server menurut project
+  // (mst_driver Exim Trailler / LOBP / ESA = akses role Pool Nagrak), jadi semua driver diberi pool tersebut.
+  S.masterDB = QD.drivers.filter(x => x.aktif === true).map(x => ({ id: x.id, nama: nmUp(x.nama), status: qdTipe(x.id), pool: OWN_POOL, aktif: null, nonaktif: null }));
   QD.drvById = new Map(QD.drivers.map(x => [x.id, x]));
-  S.unitDB = QD.units.map(u => ({ nopol: u.nopol, type: u.tipe_unit || '', sub: u.sub_status || '', pool: u.pool || '', aktif: null, nonaktif: null, sumber: u.sumber }));
+  S.unitDB = QD.units.map(u => ({ nopol: u.nopol, type: u.tipe_unit || '', sub: u.sub_status || '', pool: normPool(u.pool) || OWN_POOL, aktif: null, nonaktif: null, sumber: u.sumber }));
   // Status P2H = status TERAKHIR, tidak kedaluwarsa (keputusan user 11-Nov): kunci waktu -1 = selalu berlaku; jam inspeksi disimpan di kolom "asli" untuk tooltip
   S.p2hBy = buildBy(QD.units.filter(u => u.p2h).map(u => [normPlat(u.nopol), u.p2h, -1, '', u.p2h_at || '']));
   const bdOk = QD.units.some(u => u.fms_bd);
@@ -208,15 +211,25 @@ async function qdLoad() {
   })();
   try { await QD.loading; } finally { QD.loading = null; }
 }
-// absensi tanggal lain (RAW Data, History) dimuat bila diperlukan
-async function qdEnsureDay(day) {
-  if (day == null || QD.days.has(day)) return false;
-  try {
-    const d = await qdGet('/api/drivers?tanggal=' + qdKeyIso(day));
-    QD.days.set(day, (d.drivers || []).map(x => ({ id: x.id, nama: x.nama, initial: x.initial, jam: x.jam, klinik: x.klinik })));
-    qdBuildAtt(); return true;
-  } catch (e) { return false; }
+// absensi tanggal lain (RAW Data, Resume & History, snapshot ganti hari) dimuat bila diperlukan lewat /api/absen (absensi saja, cepat).
+// Permintaan yang sama tidak dikirim dua kali; beberapa tanggal dimuat berurutan lalu S.att dibangun sekali.
+const QD_DAYQ = new Map(), QD_DAYFAIL = new Map();
+function qdFetchDay(day) {
+  if (day == null || QD.days.has(day)) return Promise.resolve(false);
+  if (QD_DAYQ.has(day)) return QD_DAYQ.get(day);
+  if (Date.now() - (QD_DAYFAIL.get(day) || 0) < 60000) return Promise.resolve(false);   // baru gagal: jangan diminta ulang selama 1 menit
+  const p = qdGet('/api/absen?tanggal=' + qdKeyIso(day))
+    .then(d => { QD.days.set(day, (d.drivers || []).map(x => ({ id: x.id, nama: x.nama, initial: x.initial, jam: x.jam, klinik: x.klinik }))); return true; })
+    .catch(() => { QD_DAYFAIL.set(day, Date.now()); return false; }).finally(() => QD_DAYQ.delete(day));
+  QD_DAYQ.set(day, p); return p;
 }
+async function qdEnsureDays(days) {
+  let any = false;
+  for (const d of [...new Set(days)].filter(d => d != null && !QD.days.has(d))) if (await qdFetchDay(d)) any = true;   // berurutan: server php -S satu antrean
+  if (any) qdBuildAtt();
+  return any;
+}
+async function qdEnsureDay(day) { return qdEnsureDays([day]); }
 
 /* ---------- langganan data (pengganti subscribeAll tampilan user: tidak ada koleksi upload) ---------- */
 subscribeAll = function () {
@@ -230,6 +243,75 @@ subscribeAll = function () {
 // rollover / history hanya berjalan setelah data sumber pertama termuat (Status Order butuh shipment)
 const _qdAfterLoad = afterLoad;
 afterLoad = function () { if (!S.loaded.api) { setTimeout(afterLoad, 1000); return; } _qdAfterLoad(); };
+
+/* ---------- ganti hari & snapshot History (HTML 13Nov menyimpan ringkasan angka kartu di snapshot) ----------
+   Snapshot penutup hari sebelumnya dibuat di hari berikutnya: absensi hari itu dimuat dulu (kalau tidak, semua driver N/A dan
+   ringkasan salah tersimpan permanen). Status Klinik / P2H / FMS BD antrian hari itu diambil dari snapshot yang sudah tersimpan
+   pada hari itu (data sumber hanya punya status saat ini). Snapshot tidak dibuat sebelum data sumber termuat. */
+const _qdMaybeRollover = maybeRollover;
+maybeRollover = async function () {
+  if (ASOF != null || !DBREADY || !S.loaded.config || !CAN_WRITE) return _qdMaybeRollover();
+  if (!S.loaded.api || !QD.ok || !S.masterDB.length) return;   // dicoba lagi oleh jam (tiap 15 detik) setelah data termuat
+  const t = todaySerial(), l = S.config && S.config.lastDay;
+  if (l != null && l !== t && !QD.days.has(l)) { await qdEnsureDay(l); if (!QD.days.has(l)) return; }
+  return _qdMaybeRollover();
+};
+let QD_SNAP_KEEP = null;   // baris antrian snapshot tersimpan untuk tanggal yang sedang disimpan ulang (bukan hari ini)
+const _qdBuildSnapshot = buildSnapshot;
+buildSnapshot = function (day) {
+  const snap = _qdBuildSnapshot(day);
+  if (day !== todaySerial()) {
+    const m = new Map((QD_SNAP_KEEP || []).map(r => [r[0] + '|' + (r[15] || 1), r]));
+    snap.antrian = snap.antrian.map(r => { const o = m.get(r[0] + '|' + (r[15] || 1)), x = [...r]; if (o) { x[11] = o[11]; x[12] = o[12]; x[13] = o[13]; } else { const a = (QD.days.get(day) || []).find(y => y.id === r[0]); x[12] = (a && a.klinik) || ''; } return x; });
+  }
+  return snap;
+};
+const _qdSaveHistory = saveHistory;
+saveHistory = async function (day) {
+  if (!S.loaded.api || !S.masterDB.length) return;   // data sumber belum termuat: jangan menimpa riwayat dengan snapshot kosong
+  if (day !== todaySerial()) {
+    if (!QD.days.has(day)) { await qdEnsureDay(day); if (!QD.days.has(day)) return; }
+    try { const s = await DB.doc('history/' + dateKey(day)).get(); QD_SNAP_KEEP = s.exists ? ((s.data() || {}).antrian || []) : null; } catch (e) { QD_SNAP_KEEP = null; }
+  }
+  try { return await _qdSaveHistory(day); } finally { QD_SNAP_KEEP = null; }
+};
+
+/* ---------- Resume (Resume & History, HTML 13Nov) ----------
+   Snapshot lama (sebelum 13-Nov) belum punya ringkasan: absensi tanggal itu dimuat dari database, ringkasan dihitung dari driver aktif
+   scope + antrian snapshot + shipment, lalu disimpan ke snapshot (approx: status GPS memakai status terbaru) supaya sekali saja.
+   Shipment hanya dimuat 15 hari ke belakang (SHIPMENT_LOOKBACK_DAYS di app/lib.php): tanggal lebih lama tanpa ringkasan ditulis "-". */
+const QD_SHIP_DAYS = 15;
+const qdSumOk = s => !!(s && s.v === 1 && ['a', 'b', 'c', 'x', 'd'].every(k => Array.isArray(s[k]) && s[k].every(Number.isFinite)));
+const qdHistNeeds = (d, s, t) => !!(d && !d.missing && ((d.drivers || []).length || (d.antrian || []).length) && !qdSumOk(d.summary) && s >= t - QD_SHIP_DAYS && s < t);
+histSummaryOf = async function (k) {
+  const t = todaySerial(); if (k === dateKey(t)) return daySummary(t);
+  if (!QD.ok || !S.masterDB.length) return null;   // data sumber belum / gagal termuat: jangan hitung (bisa tersimpan nol)
+  const d = await loadHistory(k);
+  if (!d || d.missing || !((d.drivers || []).length || (d.antrian || []).length)) return null;
+  if (qdSumOk(d.summary)) return d.summary;
+  const s = serialOfKey(k);
+  if (!qdHistNeeds(d, s, t)) return null;
+  if (!QD.days.has(s)) return null;   // absensi dimuat sekali di histSumCompute; gagal = "-" (tidak diminta ulang di sini)
+  // populasi = driver aktif scope saat ini (master database tidak menyimpan riwayat aktif) + antrian tanggal itu dari snapshot.
+  // Daftar driver di snapshot lama tidak dipakai: formatnya berbeda-beda dan sebagian rusak (snapshot ganti hari sebelum data termuat).
+  const scope = new Set(QD.drivers.map(x => x.id));
+  const sum = daySummary(s, { drivers: activeDriversAt(s).map(x => [x.id]), antrian: (d.antrian || []).filter(r => scope.has(r[0])) }); if (!qdSumOk(sum)) return null;
+  sum.approx = 1;
+  if (CAN_WRITE && MODE === 'server' && ASOF == null) { d.summary = sum; DB.doc('history/' + k).update({ summary: sum }).catch(() => {}); }   // tanggal pengembangan (ASOF): tidak disimpan / di-cache
+  return sum;
+};
+// absensi semua tanggal yang perlu dihitung dimuat berurutan dulu (S.att dibangun sekali), baru tabel Resume dihitung
+const _qdHistSumCompute = histSumCompute;
+histSumCompute = async function () {
+  const t = todaySerial(), avail = histAvail(), R = histRange(avail), need = [];
+  if (!QD.ok || !S.masterDB.length) return _qdHistSumCompute();
+  for (let s = Math.max(R.a, t - QD_SHIP_DAYS); s <= Math.min(R.b, t - 1); s++) {
+    const k = dateKey(s); if (!avail.includes(k) || QD.days.has(s)) continue;
+    if (qdHistNeeds(await loadHistory(k), s, t)) need.push(s);
+  }
+  if (need.length) await qdEnsureDays(need);
+  return _qdHistSumCompute();
+};
 
 /* =====================================================================
    3. ATURAN YANG DISEPAKATI
@@ -276,24 +358,49 @@ attCoverage = function () {
   return { ok: true, msg: '' };
 };
 
-// kartu SPK (aturan lama): shipment SPK onroad hari ini yang tidak cancel DAN dibawa driver aktif dalam scope
-// (Exim Trailler / LOBP / ESA, driver utama atau kedua). Status FPT diabaikan (keputusan user 11-Nov).
-dayTotals = function (day) {
-  const act = new Set(activeDrivers().map(d => d.id)), seen = new Set(), best = new Map();
-  const mk = () => ({ n: 0, t20: 0, t40: 0, oth: 0, types: {} }), sp = { SPK: mk(), SPO: mk() };
-  const addType = (o, tp) => { const k = String(tp || '').trim() || '(kosong)'; o.types[k] = (o.types[k] || 0) + 1; };
+// Kartu SPK tender (by Unit) & Total driver OR (aturan QUEDRIVE, keputusan user 11-Nov): shipment SPK onroad hari itu yang tidak cancel
+// DAN dibawa driver aktif dalam scope (Exim Trailler / LOBP / ESA, driver utama atau kedua). Status FPT tidak ada di database -> diabaikan.
+// Bentuk hasil mengikuti HTML 13Nov: Tipe Unit aktual = Tipe Trailer Master Unit menurut nopol shipment (unitTypeOf), N/A = nopol tidak ada
+// di Master Unit (np), actSet = populasi driver snapshot History (Resume tanggal lama), best berisi rincian shipment untuk popup.
+dayTotals = function (day, actSet) {
+  const act = actSet || new Set(activeDriversAt(day).map(d => d.id)), seen = new Set(), best = new Map();
+  const mk = () => ({ n: 0, t20: 0, t40: 0, oth: 0, np: 0, types: {} }), sp = { SPK: mk(), SPO: mk() };
+  const addType = (o, k) => { k = String(k || '').trim() || '(kosong)'; o.types[k] = (o.types[k] || 0) + 1; };
   for (const r of S.dotsRows) {
-    const [ship, d1, d2, td, tm, ex, , , , tp, ts] = r;
+    const [ship, d1, d2, td, tm, ex, , , , tp, ts, fpt, nopolD] = r;
     if (onDay(td, tm, ex) !== day) continue;
-    const g = truckGroup(tp);
-    if (!seen.has(ship) && (act.has(d1) || act.has(d2))) { seen.add(ship); const o = sp[ts]; if (o) { o.n++; o[grpKey(g)]++; if (g === 'o') addType(o, tp); } }
+    const np = shipNopol(ship, nopolD), ut = unitTypeOf(np), g = unitGroup(ut);
+    if (!seen.has(ship) && (act.has(d1) || act.has(d2))) { seen.add(ship); const o = sp[ts]; if (o) { o.n++; if (g === 'n') o.np++; else o[grpKey(g)]++; if (g === 'o') addType(o, ut); } }
     const key = td * 1440 + tm;
-    for (const d of [d1, d2]) if (d && act.has(d)) { const c = best.get(d); if (!c || key >= c.key) best.set(d, { key, g, tp }); }
+    for (const d of [d1, d2]) if (d && act.has(d)) { const c = best.get(d); if (!c || key >= c.key) best.set(d, { key, g, tp, ut, np, ship, td, tm, cust: r[6] || '', order: r[7] || '', route: r[8] || '', ts: ts || '', fpt: fpt || '' }); }
   }
-  const or = mk(); or.n = best.size; best.forEach(v => { or[grpKey(v.g)]++; if (v.g === 'o') addType(or, v.tp); });
+  const or = mk(); or.n = best.size; best.forEach(v => { if (v.g === 'n') or.np++; else or[grpKey(v.g)]++; if (v.g === 'o') addType(or, v.ut); });
   return { sp, or, best, hasType: true, hasTS: true, hasFPT: true };
 };
-{ const k = $('#count-spk'); if (k) k.closest('.kpi').title = 'SPK sudah tender: jumlah shipment SPK yang onroad hari ini (tanggal terbesar antara tanggal eksekusi dan tanggal tender), tidak cancel, dan dibawa driver aktif Exim Trailler / LOBP / ESA (driver utama atau kedua). Dihitung per shipment unik. Rincian 20 FT / 40 FT dari tipe truk. Sumber: shipment Quickapps.'; }
+// popup SPK (klik angka / chip kartu): aturan yang sama dengan kartu supaya jumlah baris = angka kartu
+spkShips = function (day, grp) {
+  const act = new Set(activeDriversAt(day).map(d => d.id)), seen = new Set(), nm = driverNameMap(), out = [];
+  for (const r of S.dotsRows) {
+    const [ship, d1, d2, td, tm, ex, cu, no, rt, , ts, fpt, nopolD] = r;
+    if (onDay(td, tm, ex) !== day || ts !== 'SPK' || seen.has(ship) || !(act.has(d1) || act.has(d2))) continue;
+    seen.add(ship); const np = shipNopol(ship, nopolD), ut = unitTypeOf(np), g = unitGroup(ut); if (grp !== 'all' && g !== grp) continue;
+    out.push({ drv: [d1, d2].filter(x => x && x !== '-'), ship, cust: cu || '', order: no || '', route: rt || '', np, ut, ts, fpt: fpt || '', td, tm, g });
+  }
+  out.forEach(x => { x.names = x.drv.map(id => nm.get(id) || ''); });
+  return out.sort((a, b) => String(a.ut).localeCompare(String(b.ut)) || (a.td * 1440 + a.tm) - (b.td * 1440 + b.tm) || String(a.ship).localeCompare(String(b.ship)));
+};
+// sama dengan showSpk HTML 13Nov tanpa kolom Status FPT (tidak ada di database) dan dengan penjelasan aturan QUEDRIVE
+showSpk = function (grp) {
+  const t = todaySerial(), list = spkShips(t, grp), hhm = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+  const lab = grp === 'all' ? '' : ' · ' + unitLabel(grp), types = {}, cnt = { '20 FT': 0, '40 FT': 0, Lainnya: 0, 'N/A': 0 };
+  list.forEach(x => { cnt[unitLabel(x.g)]++; if (x.g === 'o') { const k = String(x.ut).trim(); types[k] = (types[k] || 0) + 1; } });
+  const heads = [{ t: 'Customer', l: 1 }, { t: 'No. Order', l: 1 }, { t: 'No. Shipment', l: 1 }, { t: 'Rute', l: 1 }, { t: 'Nopol' }, { t: 'Tipe Unit' }, { t: 'Tipe Shipment' }, { t: 'Tender' }, { t: 'ID Driver', l: 1 }, { t: 'Nama', l: 1 }];
+  const idC = x => x.drv.map(id => `<div>${esc(id)}</div>`).join(''), nmC = x => x.drv.map((id, i) => `<div>${esc(x.names[i]) || '-'}</div>`).join('');
+  const rows = list.map(x => [esc(x.cust) || '-', esc(x.order) || '-', esc(x.ship), esc(x.route) || '-', esc(x.np) || '-', esc(x.ut) || 'N/A', esc(x.ts) || '-', `<span class="mono dt">${dtHtml(fmtDTL(x.td, hhm(x.tm)))}</span>`, idC(x), nmC(x)]);
+  popOpen('SPK tender (by Unit)' + lab, `${list.length} shipment`, `Shipment SPK onroad pada ${esc(fmtSerial(t))} (tanggal = terbesar antara tanggal eksekusi dan tanggal tender), tidak cancel, dan <b>dibawa driver aktif Exim Trailer / LOBP / ESA</b> (driver 1 atau 2), per shipment unik; status FPT tidak dipakai (tidak ada di database). <b>Tipe Unit</b> = Tipe Trailer di Master Unit (FMS) menurut nopol shipment (unit aktual), bukan tipe truk di shipment; N/A = nopol tidak ada di Master Unit.${(grp === 'all' || grp === 'o') && Object.keys(types).length ? ' Rincian tipe unit Lainnya: ' + typesText(types) + '.' : ''}`, heads, rows,
+    grp === 'all' ? resumeHtml('Resume tipe unit', Object.entries(cnt)) : '', 'xwide');
+};
+{ const k = $('#count-spk'); if (k) k.closest('.kpi').title = 'SPK tender (by Unit): jumlah shipment SPK yang onroad hari ini (tanggal terbesar antara tanggal eksekusi dan tanggal tender), tidak cancel, dan dibawa driver aktif Exim Trailer / LOBP / ESA (driver utama atau kedua), dihitung per shipment unik; status FPT tidak dipakai. Rincian 20 FT / 40 FT / Lainnya / N/A dari Tipe Trailer di Master Unit (FMS) menurut nopol shipment; N/A = nopol tidak ada di Master Unit. Klik angka atau rincian untuk daftar shipment. Sumber: shipment Quickapps.'; }
 
 // Depo: dropdown dari Quickapps mst_depo (dipakai patch renderListAntrian di build)
 function qdDepoCell(d) {
@@ -317,6 +424,68 @@ p2hCell = function (nopol, day) {
   const tip = k == null ? 'Status P2H terakhir' : `P2H terakhir ${soTxt(k)}` + (ago > 0 ? ` (${ago} hari lalu)` : ' (hari ini)');
   return `<span class="pill ${p2hClass(x.r.st)}" title="${esc(tip)}">${esc(x.r.st)}</span>`;
 };
+// Master Unit (saja): status P2H terakhir + ikon kuning "24h" (lingkaran panah + tulisan 24h, seperti gambar dari user 13-Nov)
+// bila P2H terakhir lebih dari 24 jam lalu (keputusan user 12-Nov & 13-Nov: hanya di Master Unit; 13-Nov warna diganti kuning)
+const QD_IC_24 = '<svg class="qd-24ic" viewBox="0 0 24 24" role="img" aria-label="P2H lewat 24 jam">' +
+  '<path class="a" d="M18.08 18.08A8.6 8.6 0 1 1 17.31 5.21"/><path class="h" d="M20.29 7.88L19.25 3.06L15.37 7.36Z"/>' +
+  '<text x="12" y="14.6" text-anchor="middle">24h</text></svg>';
+function qdP2hMaster(nopol) {
+  const cell = p2hCell(nopol), x = p2hRec(nopol), slot = c => `<span class="qd-p2h">${c}<span class="qd-24 kosong"></span></span>`;   // slot ikon tetap: pil sejajar
+  if (!x) return slot(cell);
+  const k = qdIsoKey(x.r.orig); if (k == null) return slot(cell);
+  const menit = keyAt() - k; if (menit < 1440) return slot(cell);
+  const j = Math.floor(menit / 60), umur = j < 48 ? j + ' jam' : Math.floor(j / 24) + ' hari';
+  return `<span class="qd-p2h">${cell}<span class="qd-24" title="P2H terakhir ${esc(soTxt(k))}, sudah lewat 24 jam (${umur} lalu). Unit perlu P2H ulang sebelum jalan.">${QD_IC_24}</span></span>`;
+}
+document.head.insertAdjacentHTML('beforeend', `<style>
+  .qd-p2h{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;padding-left:26px}   /* padding = lebar slot ikon: pil tetap di tengah kolom */
+  .qd-24{display:inline-flex;align-items:center;line-height:1;--qd-red:#D99A00}
+  :root[data-theme=dark] .qd-24{--qd-red:#FACC15}
+  @media (prefers-color-scheme: dark){:root:not([data-theme=light]) .qd-24{--qd-red:#FACC15}}
+  .qd-24{width:22px;flex:0 0 22px;justify-content:center}
+  .qd-24ic{width:22px;height:22px;flex:0 0 22px;overflow:visible}
+  .qd-24ic .a{fill:none;stroke:var(--qd-red);stroke-width:2.2;stroke-linecap:round}
+  .qd-24ic .h{fill:var(--qd-red);stroke:var(--qd-red);stroke-width:.8;stroke-linejoin:round}
+  .qd-24ic text{fill:var(--qd-red);font:800 7.4px/1 system-ui,-apple-system,'Segoe UI',Arial,sans-serif;letter-spacing:-.2px}
+</style>`);
+
+/* ---------- judul kolom: teks + filter saat hover (12-Nov) ----------
+   Klik judul: A-Z -> Z-A -> kembali ke urutan bawaan. Kolom yang diurut diberi warna + ▲/▼; kolom yang difilter diberi ikon corong.
+   Tombol filter per kolom (corong) muncul di kanan atas judul saat kursor diarahkan; layar sentuh: selalu tampil.
+   noFilter = tanpa filter kolom (List Driver). Menggantikan sfTh HTML user (List Antrian, Master, History). */
+const QD_IC_FLT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>';
+sfTh = function (id, i, label, cls, noFilter) {
+  const st = sfState(id), s = st.sort && st.sort.c === i, f = !!(st.ex[i] && st.ex[i].size);
+  const ind = (s ? `<span class="qd-ind">${st.sort.dir > 0 ? '▲' : '▼'}</span>` : '') + (f ? `<span class="qd-ind qd-indf" title="Kolom ini sedang difilter">${QD_IC_FLT}</span>` : '');
+  const colF = !noFilter
+    ? `<span class="qd-thc"><button type="button" class="sh-f${f ? ' on' : ''}" data-sff="${id}:${i}" title="Filter kolom ${esc(label)}" aria-label="Filter kolom ${esc(label)}">${QD_IC_FLT}</button></span>` : '';
+  const tip = s ? (st.sort.dir > 0 ? 'Urut A-Z. Klik untuk Z-A' : 'Urut Z-A. Klik untuk kembali ke urutan bawaan') : 'Klik untuk mengurutkan';
+  return `<th class="rawh qd-th${cls ? ' ' + cls : ''}${s ? ' sorted' : ''}${f ? ' filtered' : ''}"><span class="sh-lbl" data-sfs="${id}:${i}" title="${tip}">${typeof sfLbl === 'function' ? sfLbl(label) : esc(label)}${ind}</span>${colF}</th>`;   // sfLbl (HTML 13Nov): pemenggalan judul "SJ Outs. (hari)" dan "Nopol / Unit"
+};
+// klik judul: siklus A-Z -> Z-A -> tanpa urut (ditangkap sebelum handler HTML yang hanya membolak-balik arah)
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-sfs]'); if (!el) return;
+  e.stopPropagation(); e.preventDefault();
+  const [id, c] = el.dataset.sfs.split(':'), i = +c, st = sfState(id);
+  st.sort = !st.sort || st.sort.c !== i ? { c: i, dir: 1 } : st.sort.dir > 0 ? { c: i, dir: -1 } : null;
+  closeRawPop(); if (SFREG[id]) SFREG[id].render();
+}, true);
+document.head.insertAdjacentHTML('beforeend', `<style>
+  table.t thead th,table.t.auto thead th{vertical-align:bottom!important}
+  #v-history table.hs-t thead th{vertical-align:middle!important}   /* tabel Resume (HTML 13Nov): judul 2 baris tetap di tengah */
+  th.qd-th .sh-lbl{cursor:pointer;line-height:1.25;text-wrap:balance}
+  th.qd-th .sh-lbl:hover{color:var(--accent)}
+  th.qd-th:not(.sorted) .sh-lbl:hover::after{content:'\\2195';margin-left:3px;font-size:10px;opacity:.7}
+  .qd-ind{display:inline-block;margin-left:3px;color:var(--accent);font-size:9px;vertical-align:1px}
+  .qd-ind svg,.qd-thc .sh-f svg{width:9px;height:9px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round;vertical-align:-1px}
+  .qd-indf svg{fill:var(--accent);stroke:var(--accent)}
+  th.qd-th.sorted .sh-lbl,th.qd-th.filtered .sh-lbl{color:var(--accent)}
+  .qd-thc{position:absolute;right:2px;top:3px;display:inline-flex;padding:1px 1px 1px 10px;opacity:0;pointer-events:none;transition:opacity .12s;background:linear-gradient(90deg,transparent,var(--surface2) 9px)}
+  th.qd-th:hover .qd-thc,th.qd-th:focus-within .qd-thc{opacity:1;pointer-events:auto}
+  .qd-thc .sh-f{margin:0;min-width:17px;height:17px;line-height:15px;padding:0 3px;border:1px solid var(--border);border-radius:4px;background:var(--surface);color:var(--muted)}
+  .qd-thc .sh-f.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (hover:none){.qd-thc{position:static;opacity:1;pointer-events:auto;background:none;padding:0;margin-left:3px}}
+</style>`);
 
 /* ---------- tombol Filter (pop up) di Master Driver & Master Unit, seperti versi PHP ----------
    Pilihan diambil dari nilai yang ada di data; tidak dicentang dalam satu kelompok = semua. */
@@ -379,7 +548,7 @@ function qdLastLoc(x) {
 const qdProject = p => (p === 'Exim Trailler' ? 'Exim Trailer' : p || '-');
 const qdMdCols = t => [
   { label: 'ID Driver', get: d => d.id }, { label: 'Nama Driver', cls: 'l', get: d => d.nama }, { label: 'Catatan', cls: 'l', get: d => noteDriver(d.id, t) },
-  { label: 'Project', get: d => qdProject((QD.drvById.get(d.id) || {}).project) }, { label: 'Status Klinik', get: d => klinikOf(d.id) || 'N/A' },
+  { label: 'Project', get: d => qdProject((QD.drvById.get(d.id) || {}).project) }, { label: 'Pool', get: d => d.pool || OWN_POOL }, { label: 'Status Klinik', get: d => klinikOf(d.id) || 'N/A' },
   { label: 'Last Shipment Status', get: d => (QD.drvById.get(d.id) || {}).last_shipment || '-' },
   { label: 'Last Unloading', cls: 'l', get: d => (QD.drvById.get(d.id) || {}).last_unloading || '-' },
   { label: 'Last Location', get: d => ((QD.drvById.get(d.id) || {}).tracking_nopol ? 'Lokasi' : '-') }
@@ -396,12 +565,12 @@ renderMasterDriver = function () {
     const x = QD.drvById.get(d.id) || {}, note = noteDriver(d.id, t);
     return `<tr><td class="num">${i + 1}</td><td>${esc(d.id)}</td><td class="l">${esc(d.nama)}</td>` +
       `<td class="l"><input type="text" class="cell-in note-in" data-note="drivers" data-k="${esc(d.id)}" value="${esc(note)}" title="${esc(note)}" list="qd-cat-drivers" placeholder="Tulis catatan..."${CAN_WRITE ? '' : ' disabled'}></td>` +
-      `<td>${esc(qdProject(x.project))}</td><td>${klinikCell(d.id)}</td><td>${qdShipPill(x.last_shipment)}</td>` +
+      `<td>${esc(qdProject(x.project))}</td><td title="Pool dari akses role: project Exim Trailer / LOBP / ESA = Pool Nagrak Trailer (mst_driver tidak punya kolom pool)">${esc(d.pool || OWN_POOL)}</td><td>${klinikCell(d.id)}</td><td>${qdShipPill(x.last_shipment)}</td>` +
       (x.last_unloading ? `<td class="l" title="Tiba ${esc(x.last_unloading_at || '')}">${esc(x.last_unloading)}</td>` : '<td class="note" title="Tidak ada stop bongkar dalam 7 hari terakhir">-</td>') +
       `<td>${qdLastLoc(x)}</td></tr>`;
-  }).join('') : `<tr><td colspan="9" class="empty-row">${!S.loaded.api ? 'Memuat data driver dari database…' : !QD.ok && !S.masterDB.length ? 'Data driver tidak bisa dimuat: ' + esc(QD.err) : 'Tidak ada driver yang cocok dengan pencarian / filter'}</td></tr>`;
+  }).join('') : `<tr><td colspan="10" class="empty-row">${!S.loaded.api ? 'Memuat data driver dari database…' : !QD.ok && !S.masterDB.length ? 'Data driver tidak bisa dimuat: ' + esc(QD.err) : 'Tidak ada driver yang cocok dengan pencarian / filter'}</td></tr>`;
   const per = {}; activeDrivers().forEach(d => { const p = qdProject((QD.drvById.get(d.id) || {}).project); per[p] = (per[p] || 0) + 1; });
-  $('#cntMD').textContent = activeDrivers().length + ' driver aktif (' + Object.entries(per).map(([p, n]) => p + ' ' + n).join(', ') + ') · sumber Quickapps mst_driver' + (view.length === activeDrivers().length ? '' : ` · menampilkan ${view.length}`);
+  $('#cntMD').textContent = activeDrivers().length + ' driver aktif ' + OWN_POOL + ' (' + Object.entries(per).map(([p, n]) => p + ' ' + n).join(', ') + ') · sumber Quickapps mst_driver' + (view.length === activeDrivers().length ? '' : ` · menampilkan ${view.length}`);
   $('#resetMD').hidden = !(sfActive('md') || MSEARCH.md.trim());
 };
 
@@ -423,7 +592,7 @@ renderMasterUnit = function () {
     const note = noteUnit(u.nopol, t);
     return `<tr><td class="num">${i + 1}</td><td class="l">${esc(u.nopol)}</td><td>${esc(u.type || '-')}</td>` +
       `<td class="l"><input type="text" class="cell-in note-in" data-note="units" data-k="${esc(normPlat(u.nopol))}" value="${esc(note)}" title="${esc(note || 'Maksimal 12 karakter')}" maxlength="12" list="qd-cat-units" placeholder="Tulis catatan..."${CAN_WRITE ? '' : ' disabled'}></td>` +
-      `<td>${esc(u.pool || '-')}</td><td>${esc(u.sub || '-')}</td><td class="wrap">${p2hCell(u.nopol)}</td><td class="wrap">${unitCell(u.nopol)}</td></tr>`;
+      `<td>${esc(u.pool || '-')}</td><td>${esc(u.sub || '-')}</td><td class="wrap">${qdP2hMaster(u.nopol)}</td><td class="wrap">${unitCell(u.nopol)}</td></tr>`;
   }).join('') : `<tr><td colspan="8" class="empty-row">${!S.loaded.api ? 'Memuat data unit dari database…' : !QD.ok && !S.unitDB.length ? 'Data unit tidak bisa dimuat: ' + esc(QD.err) : 'Tidak ada unit yang cocok dengan pencarian / filter'}</td></tr>`;
   const src = (S.unitDB[0] || {}).sumber === 'Quickapps' ? 'cadangan Quickapps (FMS tidak terbaca)' : 'FMS fl_mst_fleet_otm';
   $('#cntMU').textContent = activeUnits().length + ' unit aktif Pool Nagrak Trailer · sumber ' + src + ' · Status P2H puninar_p2h · Status FMS BD service order FMS 30 hari' + (view.length === activeUnits().length ? '' : ` · menampilkan ${view.length}`);
@@ -476,7 +645,22 @@ const _qdRenderAsumsi = renderAsumsi;
 renderAsumsi = function () {
   _qdRenderAsumsi();
   const h = $('#v-asumsi .page-h');
-  if (h) h.insertAdjacentHTML('beforeend', '<div class="alert-note">Di QUEDRIVE versi server, data tidak lagi diupload: semua sumber dibaca langsung dari database (lihat menu <b>Upload</b> → Sumber Data). Aturan hitung di halaman ini tetap berlaku; penjelasan sumber data per file akan disesuaikan.</div>');
+  if (h) h.insertAdjacentHTML('beforeend', '<div class="alert-note">Di QUEDRIVE versi server, data tidak lagi diupload: semua sumber dibaca langsung dari database (lihat menu <b>Upload</b> → Sumber Data). Baris bertanda <b>versi server</b> sudah disesuaikan dengan aturan yang disepakati; penjelasan format file upload di bawah hanya untuk referensi.</div>');
+  // baris yang aturannya berbeda di versi server (keputusan user): isi kolom kedua diganti
+  const tag = '<span class="pill c-S" style="margin-right:6px">versi server</span>';
+  const row = (label, html, add) => { const td = [...document.querySelectorAll('#v-asumsi tr')].map(tr => tr.cells).find(c => c && c.length > 1 && c[0].textContent.trim() === label); if (td) td[1].innerHTML = tag + (add ? td[1].innerHTML + ' ' + html : html); };
+  row('Status Antrian (AVA / NOT AVA)', '<b>AVA</b> hanya bila Kode Absensi <b>X</b> (Pool) <b>dan</b> shipment terakhir sudah <b>closed / forceclosed</b> (atau tidak ada shipment 15 hari terakhir). Kode OR, N/A, dan X yang shipment terakhirnya belum closed = <b>NOT AVA</b>, tetapi masih bisa dimasukkan ke antrian <b>manual</b> lewat konfirmasi (tercatat sebagai tambah manual; status AVA otomatis tidak berubah). AIS dan Off tidak bisa ditambahkan. Driver yang sudah di antrian tidak otomatis dikeluarkan bila statusnya berubah.');
+  row('Jam & Absen MTA', 'Jam absen <b>sementara</b> memakai <b>updated_at</b> baris absensi Quickapps (trx_dms_absent) sampai jam MTA asli tersedia; X dan OR tampil dd-Mmm | HH:MM, O dan AIS "-", N/A = belum absen. Nilainya ikut tersimpan saat driver dimasukkan ke antrian.');
+  row('Status Klinik', 'Status <b>driver</b> dari <b>status_klinik</b> pada baris absensi hari itu (Quickapps trx_dms_absent): FIT / UNFIT; kosong = N/A. Jam pemeriksaan belum tersedia, jadi aturan <b>berlaku 24 jam</b> belum dipakai.');
+  row('Status P2H', 'Status <b>unit</b> = <b>status P2H TERAKHIR</b> dari puninar_p2h (check_records), <b>tanpa batas umur</b>. Tooltip memuat waktu P2H terakhir dan umurnya. Di <b>Master Unit</b>, P2H terakhir yang sudah lewat 24 jam diberi <b>ikon kuning 24h</b> (lingkaran panah). Status: <b>READY</b> hijau, <b>BREAKDOWN</b> merah, <b>PREVENTIVE</b> oranye. Pencocokan nopol tidak membedakan huruf besar / kecil, spasi, strip, atau titik.');
+  row('Shipment valid', 'Shipment dari Quickapps (trx_gps_tracking + trx_shipment_preparation), tender 15 hari terakhir, <b>bukan cancel</b>, dengan driver 1 dan / atau 2. Cakupan dari server: shipment <b>POOL NAGRAK TRAILER</b> ditambah shipment yang <b>dibawa driver scope</b> (Exim Trailer / LOBP / ESA) walau pool-nya lain. Status FPT tidak ada di database sehingga tidak dipakai. Shipment yang sama pada driver dan tanggal yang sama dihitung satu kali.');
+  row('SPK tender (by Unit)', 'Shipment <b>SPK</b> yang onroad hari ini (tanggal terbesar antara eksekusi dan tender), tidak cancel, dan <b>dibawa driver aktif Exim Trailer / LOBP / ESA</b> (driver 1 atau 2), dihitung per shipment unik; <b>status FPT tidak dipakai</b>; SPO tidak dihitung (armada vendor). Rincian <b>20 FT / 40 FT / Lainnya / N/A</b> = Tipe Trailer di Master Unit (FMS) menurut nopol shipment; N/A = nopol tidak ada di Master Unit. Klik angka atau rincian untuk daftar shipment (Customer, No. Order, No. Shipment, Rute, Nopol, Tipe Unit, Tipe Shipment, Tender, ID Driver, Nama).');
+  row('Pool (DOTS, SJ, bd_export, Master)', '<b>POOL NAGRAK TRAILER</b>. <b>Master Driver</b>: driver dari Quickapps mst_driver dengan project <b>Exim Trailer, LOBP, ESA</b> (akses role QUEDRIVE) semuanya dihitung pool ini (mst_driver tidak punya kolom pool). <b>Master Unit</b>: FMS fl_mst_fleet_otm ber-pool POOL NAGRAK TRAILER. <b>Shipment</b>: lihat Shipment valid. <b>SJ Outstanding</b>: odongnew so_trx_document; tab SJ Outstanding menyaring Pool.');
+  const fixTxt = (label, from, to) => { const td = [...document.querySelectorAll('#v-asumsi tr')].map(tr => tr.cells).find(c => c && c.length > 1 && c[0].textContent.trim() === label); if (td) td[1].innerHTML = td[1].innerHTML.replace(from, to); };
+  fixTxt('Tanda N/A', /\s*\(atau sudah lewat 24 jam\)/, ' (versi server: status P2H terakhir tanpa batas umur)');
+  fixTxt('Tanggal aplikasi (development)', 'masa berlaku 24 jam P2H dan Klinik', 'status P2H terakhir dan Klinik');
+  row('Resume', 'Kolom <b>X (00.00-11.59) / X (12.00-23.59)</b> memakai jam absen sementara (updated_at absensi Quickapps), jadi driver yang barisnya diperbarui siang (mis. data klinik) bisa terhitung di kolom siang.', true);
+  row('Sumber angka Resume', 'Versi server: snapshot sebelum 13-Nov-2026 belum punya ringkasan; ringkasannya dihitung sekali dari driver aktif scope saat ini + antrian di snapshot + absensi tanggal itu (database) + shipment, lalu disimpan ke snapshot (daftar driver snapshot lama tidak dipakai karena formatnya berbeda dan sebagian rusak). Shipment hanya dimuat 15 hari ke belakang, jadi tanggal yang lebih lama tanpa ringkasan ditulis "-".', true);
 };
 
 /* ---------- tampilan: sembunyikan kontrol upload master & filter aktif/nonaktif (master hanya data aktif dari database) ---------- */
@@ -504,7 +688,8 @@ document.body.insertAdjacentHTML('beforeend', '<datalist id="qd-cat-drivers"></d
       + abu-abu (dengan konfirmasi) untuk OR yang belum AVA dan N/A; catatan driver di bawah nama.
    ===================================================================== */
 document.head.insertAdjacentHTML('beforeend', `<style>
-  .act2{display:inline-flex;align-items:center;gap:1px}
+  .qd-act{display:inline-flex;align-items:center;gap:0}
+  .qd-act .ibtn{padding:4px 2px}   /* bukan .act2: nama itu dipakai kolom Aksi List Antrian (HTML 13Nov) */
   .ibtn.dd svg.ic{transition:transform .15s}
   .ibtn.dd.open{color:var(--accent);background:var(--accent-bg)}
   .ibtn.dd.open svg.ic{transform:rotate(180deg)}
@@ -536,7 +721,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 </style>`);
 (function qdListDriverPanel() {
   const panel = $('#tbDriver').closest('.panel');
-  panel.innerHTML = `<h3><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.4"/><path d="M6.8 21.5v-5.6c0-2.6 2.3-4.6 5.2-4.6s5.2 2 5.2 4.6v5.6"/></svg><span class="tt" title="AVA = Kode Absensi X (Pool) dan shipment terakhir sudah closed / forceclosed (atau tidak ada shipment 15 hari terakhir). Urutan: AVA di atas, lalu X yang shipment terakhirnya belum closed, OR, Off, Belum absen; absen tertua di atas. AVA langsung bisa dimasukkan ke antrian (tombol + hijau); X yang belum closed, OR, dan Belum absen bertanda + abu-abu dan butuh konfirmasi (status AVA otomatis tidak berubah). AIS tidak ditampilkan, cukup dihitung di kartu atas."><span>List Driver</span><i class="tti" aria-hidden="true">i</i></span><span class="hd-info" id="ldInfo"></span><span class="grow"><span class="badge-n" id="badge-total-absen">0 Driver</span></span></h3>
+  panel.innerHTML = `<h3><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.4"/><path d="M6.8 21.5v-5.6c0-2.6 2.3-4.6 5.2-4.6s5.2 2 5.2 4.6v5.6"/></svg><span class="tt" title="AVA = Kode Absensi X (Pool) dan shipment terakhir sudah closed / forceclosed (atau tidak ada shipment 15 hari terakhir). Urutan: AVA di atas, lalu X yang shipment terakhirnya belum closed, OR, Off, Belum absen; absen tertua di atas. AVA langsung bisa dimasukkan ke antrian (tombol + hijau); X yang belum closed, OR, dan Belum absen bertanda + abu-abu dan butuh konfirmasi (status AVA otomatis tidak berubah). AIS tidak ditampilkan, cukup dihitung di kartu atas."><span>List Driver</span><i class="tti" aria-hidden="true">i</i></span><span class="hd-info" id="ldInfo"></span><span class="grow"><button class="btn sm" id="qdLdReset" type="button" data-sfreset="ld" hidden title="Kembali ke urutan bawaan (AVA di atas)">Reset urut</button><span class="badge-n" id="badge-total-absen">0 Driver</span></span></h3>
     <p class="desc">Driver yang sudah absen hari ini (AVA) di atas dan bisa dimasukkan ke antrian.</p>
     <div class="alert-note" id="attWarn" hidden></div>
     <div class="toolbar"><input type="search" id="searchDriver" placeholder="Cari ID, Nama, atau Catatan..." aria-label="Cari driver"><select id="fltStatusLD" aria-label="Filter status driver"><option value="all">Semua</option><option value="AVA">AVA</option><option value="NOT AVA">NOT AVA</option></select><div class="df-wrap">
@@ -546,7 +731,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
     <div class="tbl-wrap nox">
       <table class="t fit lt">
         <colgroup><col style="width:22px"><col style="width:58px"><col><col style="width:38px"><col style="width:54px"><col style="width:50px"></colgroup>
-        <thead><tr><th>No</th><th class="l">ID Driver</th><th class="l">Nama</th><th>Jam</th><th>Status</th><th>Aksi</th></tr></thead>
+        <thead><tr id="qdLdHead"></tr></thead>
         <tbody id="tbDriver"></tbody>
       </table>
     </div>`;
@@ -577,7 +762,7 @@ const qdWhyTxt = s => String(s || '').replace(/dari file Attendance/g, 'dari abs
 // label Kode Absensi seperti versi PHP: X = Pool, OR = On Road, O = Off, A = Tidak Hadir, I = Izin, S = Sakit
 const QD_TIPE = { X: ['Pool', 'c-OR'], OR: ['On Road', 'c-AIS'], O: ['Off', 'c-O'], A: ['Tidak Hadir', 'c-NG'], I: ['Izin', 'c-WR'], S: ['Sakit', 'c-WR'] };
 function qdKodePill(d) {
-  const raw = String(d.absensi_raw || '').toUpperCase(), key = raw === 'ADJ' ? d.kode : (QD_TIPE[raw] ? raw : d.kode);
+  const raw = String(d.absensi_raw || (absensiOf(d.id_driver, todaySerial()) || {}).raw || '').toUpperCase(), key = raw === 'ADJ' ? d.kode : (QD_TIPE[raw] ? raw : d.kode);   // HTML 13Nov tidak lagi mengirim absensi_raw
   const t = QD_TIPE[key];
   return t ? `<span class="pill ${t[1]}" title="${esc(qdWhyTxt(d.kode_why))}">${t[0]}${raw === 'ADJ' ? ' (ADJ)' : ''}</span>` : '<span class="note">Belum absen</span>';
 }
@@ -590,6 +775,10 @@ function qdDriverDetail(d) {
     : '<span class="note">Tidak ada shipment 7 hari terakhir</span>';
   return `<div class="dd-list">${it(d.kode === 'X', 'Kode Absensi', qdKodePill(d))}${it(x.last_shipment === 'Closed', 'Last Shipment', loc)}</div>`;
 }
+const QD_LD_COLS = [
+  { label: 'ID Driver', cls: 'l', get: d => d.id_driver }, { label: 'Nama', cls: 'l', get: d => d.nama },
+  { label: 'Jam', get: d => d.jam_absen || '' }, { label: 'Status', get: d => d.status_lokasi }
+];
 renderListDriver = function () {
   const q = $('#searchDriver').value.trim().toLowerCase(), t = todaySerial();
   const inQueue = new Set(antriAktif().map(a => a.id));
@@ -602,16 +791,21 @@ renderListDriver = function () {
   const grp = d => (d.status_lokasi === 'AVA' ? 0 : ({ X: 1, OR: 2, O: 3 })[d.kode] ?? 4);
   const byTime = (x, y) => (x && y ? (x < y ? -1 : x > y ? 1 : 0) : x ? -1 : y ? 1 : 0);
   rows.sort((a, b) => (grp(a) - grp(b)) || byTime(a.jam_absen, b.jam_absen) || (a.id_driver < b.id_driver ? -1 : 1));
+  // judul kolom: tombol urut seperti List Antrian (tanpa filter kolom); tanpa urut = urutan bawaan di atas
+  SFREG.ld = { names: QD_LD_COLS.map(c => c.label), matrix: () => sfMatrix(rows, QD_LD_COLS), render: renderListDriver };
+  $('#qdLdHead').innerHTML = '<th>No</th>' + QD_LD_COLS.map((c, i) => sfTh('ld', i, c.label, c.cls, true)).join('') + '<th>Aksi</th>';
+  $('#qdLdReset').hidden = !sfActive('ld');
+  const view = sfApply('ld', rows, QD_LD_COLS);
   $('#badge-total-absen').textContent = rows.length + ' Driver';
   const cov = attCoverage(), w = $('#attWarn'); if (w) { w.hidden = cov.ok; w.innerHTML = cov.ok ? '' : cov.msg; }
-  $('#tbDriver').innerHTML = rows.length ? rows.map((d, i) => {
+  $('#tbDriver').innerHTML = view.length ? view.map((d, i) => {
     const ava = d.status_lokasi === 'AVA', open = QD_DD_OPEN.has(d.id_driver), warn = !ava && QD_MANUAL_KODE.includes(d.kode);
     const act = ava ? `<button class="ibtn add" data-act="add" data-id="${esc(d.id_driver)}" title="Masukan ke antrian" aria-label="Masukan ke antrian">${IC_ADD}</button>`
       : warn ? `<button class="ibtn add muted" data-act="add" data-warn="1" data-id="${esc(d.id_driver)}" title="${esc('Belum AVA: ' + qdWhyTxt(d.why) + '. Masih bisa masuk antrian manual dengan konfirmasi')}" aria-label="Masukan ke antrian (ada konfirmasi)">${IC_ADD}</button>`
       : `<span class="na-ic" title="${esc(qdWhyTxt(d.why))}">${IC_BAN}</span>`;
     const dd = `<button class="ibtn dd${open ? ' open' : ''}" data-act="dd" data-id="${esc(d.id_driver)}" title="Detail absen & shipment" aria-label="Detail absen" aria-expanded="${open}">${QD_IC_DD}</button>`;
     return `<tr${open ? ' class="dd-open"' : ''}><td class="num">${i + 1}</td><td class="l">${esc(d.id_driver)}</td><td class="l nm" title="${esc(d.nama)}">${esc(d.nama)}${noteHtml(noteDriver(d.id_driver, t))}</td>` +
-      `<td class="mono" title="${esc(qdWhyTxt(d.kode_why))}">${d.jam_absen ? esc(d.jam_absen) : '-'}</td><td><span class="pill ${ava ? 'c-OR' : 'c-O'}" title="${esc(qdWhyTxt(d.why))}">${esc(d.status_lokasi)}</span></td><td><span class="act2">${act}${dd}</span></td></tr>` +
+      `<td class="mono" title="${esc(qdWhyTxt(d.kode_why))}">${d.jam_absen ? esc(d.jam_absen) : '-'}</td><td><span class="pill ${ava ? 'c-OR' : 'c-O'}" title="${esc(qdWhyTxt(d.why))}">${esc(d.status_lokasi)}</span></td><td><span class="qd-act">${act}${dd}</span></td></tr>` +
       (open ? `<tr class="dd-row"><td colspan="6">${qdDriverDetail(d)}</td></tr>` : '');
   }).join('') : `<tr><td colspan="6" class="empty-row">${!S.loaded.api ? 'Memuat data driver dari database…' : !QD.ok && !S.masterDB.length ? 'Data driver tidak bisa dimuat: ' + esc(QD.err) : qdDfActive() || QD_DF_STATUS !== 'all' || q ? 'Tidak ada driver yang cocok dengan filter' : 'Tidak ada driver'}</td></tr>`;
 };

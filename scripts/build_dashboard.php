@@ -47,6 +47,10 @@ foreach ($patches as $what => [$old, $new]) {
     $h = str_replace($old, $new, $h);
 }
 
+// 3b. samarkan contoh data asli di teks HTML user (repo publik): ID driver, nomor shipment, nopol -> contoh fiktif
+$h = preg_replace(['/\b(DM|DOS)-\d{5}\b/', '/\bSH[A-Z]+\d{8}-\d{4}\b/', '/\b[A-Z]{1,2}-\d{3,4}-[A-Z]{1,3}\b/'],
+                  ['DM-01234', 'SHEXIM20260101-0001', 'B-1234-ABC'], $h);
+
 // 4. adapter + penanda file hasil build
 $c = substr_count($h, '</body>');
 if ($c !== 1) $fail('</body> ditemukan ' . $c . ' kali');

@@ -278,6 +278,23 @@ function build_drivers(string $tanggal): array {
     return ['tanggal' => $tanggal, 'diambil' => date('Y-m-d\TH:i:s'), 'jumlah' => count($out), 'akses' => akses(), 'drivers' => $out];
 }
 
+// Absensi saja (tanpa shipment) untuk tanggal lain: dipakai Resume & History, RAW Data, dan snapshot ganti hari.
+// Sumber sama dengan build_drivers (mst_driver scope akses + trx_dms_absent), tetapi tanpa ship_rows sehingga cepat.
+function build_absen(string $tanggal): array {
+    $absen = array_column(fetch_rows('driver_absen', ['tanggal' => $tanggal]), null, 'driver_id');
+    $out = [];
+    foreach (fetch_rows('mst_driver', ['projects' => implode(',', akses()['project'])]) as $m) {
+        $a = $absen[$m['dm_number']] ?? [];
+        $ini = strtoupper(trim($a['initial'] ?? ''));
+        $out[] = [
+            'id' => $m['dm_number'], 'nama' => $m['name'], 'initial' => $ini !== '' ? $ini : null,
+            'jam' => $ini !== '' && !empty($a['updated_at']) ? substr($a['updated_at'], 11, 5) : null,
+            'klinik' => ($k = strtoupper(trim($a['status_klinik'] ?? ''))) !== '' ? $k : null,
+        ];
+    }
+    return ['tanggal' => $tanggal, 'jumlah' => count($out), 'drivers' => $out];
+}
+
 // nopol tanpa spasi/strip/titik, huruf besar (B-9028-TEJ = B 9028 TEJ)
 function norm_plat(?string $v): string {
     return strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $v ?? ''));

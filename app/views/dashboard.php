@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- DIBUAT OTOMATIS oleh scripts/build_dashboard.php dari HTML user: Quedrive - Transport Trailer - 9Nov26.html.
+<!-- DIBUAT OTOMATIS oleh scripts/build_dashboard.php dari HTML user: Quedrive - Transport Trailer - 13Nov26.html.
      Jangan edit langsung: ubah public/assets/js/quedrive-adapter.js atau patch di scripts/build_dashboard.php, lalu build ulang. -->
 <html lang="id">
 <head>
@@ -230,11 +230,11 @@ table.t.wrapall td{vertical-align:top}
 table.t.auto{table-layout:auto;width:100%;font-size:11.5px}
 table.t.auto th,table.t.auto td{padding:6px 5px}
 table.t.auto th{white-space:normal;line-height:1.25;vertical-align:bottom}
-table.t.auto td.nm{white-space:normal;overflow:visible;text-overflow:clip;min-width:84px;line-height:1.3}
+table.t.auto td.nm{white-space:normal;overflow:visible;text-overflow:clip;min-width:76px;line-height:1.3}
 table.t.auto .cell-in{min-width:84px;width:100%}
 table.t.auto td.wrap{white-space:normal;line-height:1.3}
-table.t.auto td.ft .cell-in{min-width:56px}
-table.t.auto td.ft2 .cell-in{min-width:64px}
+table.t.auto td.ft .cell-in{min-width:50px}
+table.t.auto td.ft2 .cell-in{min-width:56px}
 .type-in{white-space:nowrap}
 .type-in.ph{color:var(--muted)}
 /* daftar driver (kiri): nama panjang turun ke baris berikutnya, bukan dipotong */
@@ -260,7 +260,8 @@ table.t.fit.lt td.nm{white-space:normal;word-break:normal;overflow-wrap:break-wo
 .msel-item[hidden]{display:none}
 /* kolom nopol ringkas */
 table.t.auto td.np{width:96px}
-table.t.auto td.np .cell-in{width:88px;min-width:84px}
+table.t.auto td.np .cell-in{width:80px;min-width:78px;font-size:10.5px}   /* nopol 10 karakter (mis. B-1234-ABC) tetap terbaca penuh */
+table.t.auto td.np .cell-in:not(:hover):not(:focus)::-webkit-calendar-picker-indicator{display:none}   /* panah daftar nopol hanya muncul saat kursor / fokus, supaya nopol terbaca penuh di kolom sempit */
 table.t.auto th,table.t.auto td{padding:6px 4px}
 .dash-grid .panel{padding:14px}
 .toolbar select{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:4px 6px}
@@ -439,7 +440,7 @@ th.rawh .sh-lbl:hover{color:var(--accent)}
 .kpi .v.duo{display:flex;gap:16px;align-items:baseline}
 .kpi .v.duo small{font-size:9.5px;font-weight:600;color:var(--muted);margin-left:4px}
 
-/* tata letak kartu: SPK sudah tender, Driver tender hari ini, dan Kode Absensi Semua Driver ditumpuk */
+/* tata letak kartu: SPK tender (by Unit), Driver tender hari ini, dan Kode Absensi Semua Driver ditumpuk */
 @media(min-width:801px){.kpi-group{grid-template-columns:170px 1fr}}
 .kpi-group .kpi-row{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr)}
 .kpi-group .kpi-row > .kpi.quadbox{grid-column:1;grid-row:1}
@@ -447,7 +448,7 @@ th.rawh .sh-lbl:hover{color:var(--accent)}
 .kpi-group .kpi-stack > .kpi.kx{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;gap:10px;padding:5px 12px;border-right:none;flex:1 1 auto;min-height:34px}
 .kpi-group .kpi-stack > .kpi.kx + .kpi.kx{border-top:1px solid var(--border)}
 .kx .l{flex:0 0 auto;min-width:128px;white-space:nowrap}
-.kpi-stack .kx:last-child .l{min-width:168px}
+.kpi-stack .kx.kode .l{min-width:168px}
 .kx .v{font-size:20px;margin:0;min-width:36px;text-align:right}
 .kx .sub,.kx .kl-break{margin:0;flex:1 1 auto;min-width:0}
 .kx .kl-break{min-width:0;gap:3px 4px;flex-wrap:wrap}
@@ -498,13 +499,13 @@ td.act{white-space:nowrap}
 .ibtn.add.muted{color:var(--muted);border:1px dashed var(--border);border-radius:6px;opacity:.85}
 .ibtn.add.muted:hover{opacity:1}
 
-/* tiga kartu (SPK sudah tender, Driver tender hari ini, Kode Absensi Semua Driver) kini di kanan kartu N/A pada Status All Driver */
+/* tiga kartu (SPK tender (by Unit), Driver tender hari ini, Kode Absensi Semua Driver) kini di kanan kartu N/A pada Status All Driver */
 .kpi-group .kpi-row{grid-template-columns:minmax(0,1fr)}
 .kf-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(350px,440px);gap:0 14px;align-items:stretch}
 .kf-side{display:flex;flex-direction:column;min-width:0;border-left:1px solid var(--border)}
 .kf-side > .kpi.kx{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;gap:8px;padding:5px 12px;border:none;background:transparent;flex:1 1 auto;min-height:34px}
 .kf-side > .kpi.kx + .kpi.kx{border-top:1px solid var(--border)}
-.kf-side .kx:last-child .l{min-width:168px}
+.kf-side .kx.kode .l{min-width:168px}
 @media(max-width:1280px){.kf-wrap{grid-template-columns:minmax(0,1fr)}.kf-side{border-left:none;border-top:1px solid var(--border);margin-top:8px}}
 .hd-info{font-size:11.5px;font-weight:500;color:var(--muted);margin-left:10px;display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
 .hd-info b{color:var(--text);font-weight:800}
@@ -526,7 +527,7 @@ table.t tr.so-ok td{background:rgba(67,163,90,.14)}
 table.t tr.so-ok:hover td{background:rgba(67,163,90,.24)}
 :root[data-theme="dark"] table.t tr.so-ok td{background:rgba(67,163,90,.2)}
 :root[data-theme="dark"] table.t tr.so-ok:hover td{background:rgba(67,163,90,.3)}
-/* History Antrian: tabel muat di layar tanpa scroll ke kanan; kedua tabel terlihat dalam satu layar (scroll hanya di dalam tabel) */
+/* Resume &amp; History: tabel muat di layar tanpa scroll ke kanan; kedua tabel terlihat dalam satu layar (scroll hanya di dalam tabel) */
 :root{--hh:354px}
 #v-history .tbl-wrap{max-height:max(150px,calc((100vh - var(--hh)) / 2))}
 #v-history table.t{width:100%;table-layout:auto}
@@ -552,12 +553,12 @@ table.t tr.so-ok:hover td{background:rgba(67,163,90,.24)}
 .sidebar-footer,.side-credit,.sidebar-footer .sharebar{min-width:0;overflow-wrap:anywhere}
 .sidebar-title{font-size:21px}
 
-/* kartu Kode Absensi Semua Driver: label, angka, dan lima chip dalam SATU baris */
-.kf-wrap{grid-template-columns:minmax(0,1fr) minmax(430px,490px)}
-.kf-side .kx:last-child{flex-wrap:nowrap;white-space:nowrap}
-.kf-side .kx:last-child .l{min-width:0;flex:0 0 auto}
-.kf-side .kx:last-child .kl-break{flex-wrap:nowrap;flex:0 1 auto;gap:3px}
-.kf-side .kx:last-child .ch{padding:1px 5px;font-size:9.5px;white-space:nowrap}
+/* kartu Kode Absensi Semua Driver: label, angka, dan enam chip dalam SATU baris (kolom kanan dilebarkan, tujuh kartu kiri dipersempit) */
+.kf-wrap{grid-template-columns:minmax(0,1fr) minmax(530px,550px)}
+.kf-side .kx.kode{flex-wrap:nowrap;white-space:nowrap}
+.kf-side .kx.kode .l{min-width:0;flex:0 0 auto}
+.kf-side .kx.kode .kl-break{flex-wrap:nowrap;flex:0 1 auto;gap:3px}
+.kf-side .kx.kode .ch{padding:1px 5px;font-size:9.5px;white-space:nowrap}
 /* latar hijau baris SUDAH lebih tegas */
 table.t tr.so-ok td{background:rgba(67,163,90,.32)}
 table.t tr.so-ok:hover td{background:rgba(67,163,90,.42)}
@@ -619,7 +620,7 @@ table.t tr.so-ok:hover td{background:rgba(67,163,90,.42)}
 /* Status Order: pil SUDAH / BELUM tepat di tengah sel; tombol centang menempel di kanan pil BELUM tanpa menggeser pil */
 .or-wrap{display:inline-block;position:relative;vertical-align:middle}
 .or-wrap .ibtn.chk{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:2px}
-#tblAntrian th:nth-child(11),#tblAntrian td:nth-child(11){min-width:114px}
+#tblAntrian th:nth-child(11),#tblAntrian td:nth-child(11){min-width:96px}   /* Status Order dikecilkan supaya kolom Aksi tidak terpotong */
 td.idc{width:1px;white-space:normal}   /* kolom ID Driver (List Driver) sempit: dipenggal DM- / 03668, sisa lebar untuk Nama */
 table.lt th,table.lt td{padding-left:3px;padding-right:3px}   /* List Driver: bantalan sel dirapatkan supaya Nama lebih lebar */
 table.lt .pill{padding-left:5px;padding-right:5px}
@@ -628,6 +629,104 @@ table.lt .pill{padding-left:5px;padding-right:5px}
 .page-h h2{display:inline-flex;align-items:center;gap:8px}
 .h2-ic{display:inline-flex;align-items:center;color:var(--accent)}
 .h2-ic svg.ic{width:20px;height:20px;stroke-width:2.1}
+.ch-adj{border-color:#7C3AED}
+#aktif-break{display:flex;gap:2px 3px;flex-wrap:wrap;min-width:0}
+#aktif-break .ch{padding:1px 3.5px;font-size:9px}   /* enam chip (X, OR, OFF, AIS, ADJ, N/A) tetap satu baris */
+.oth.clk{cursor:pointer}
+.oth.clk:hover,.oth.clk:focus-visible{color:var(--accent);border-bottom-color:var(--accent);outline:none}
+.oth.clk:hover b,.oth.clk:focus-visible b{color:var(--accent)}
+.v.clk,.num-clk.clk{cursor:pointer}
+.kf .v.clk:hover,.kf-side .v.clk:hover,.v.clk:focus-visible{color:var(--accent);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:4px;outline:none}
+.kf-split .clk:hover,.kf-split .clk:focus-visible,.ch.clk:hover,.ch.clk:focus-visible{color:var(--accent);border-color:var(--accent);outline:none}
+.kf-split .clk:hover b,.kf-split .clk:focus-visible b,.ch.clk:hover b{color:var(--accent)}
+.ch.clk{cursor:pointer}
+.resume{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;font-size:12px;margin:0 0 8px;padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.resume b{font-weight:800}
+.resume .rt{font-weight:700;color:var(--muted)}
+.modal-box.slim{width:min(520px,100%);max-height:84vh;overflow:auto;position:relative}
+.modal-box.slim h3{padding-right:40px}
+.pl{height:24px;display:flex;align-items:center;white-space:nowrap}
+.pl.c{justify-content:center}
+.modal-box.wide.xwide{width:min(1360px,96vw)}   /* popup dengan banyak kolom (SPK, Total driver OR, Menjalankan order) */
+.modal{padding-left:2vw;padding-right:2vw}
+.modal-box.wide.xwide{width:min(1560px,98vw)}
+.t.pop-tight th,.t.pop-tight td{padding:4px 4px;font-size:10.5px;line-height:1.25}
+.t.pop-tight .pill{font-size:9.5px;padding:1px 5px}
+/* RAW Data: garis kotak antar sel (seperti Excel) dan kolom alasan lebih lebar */
+#rawTable table.t th,#rawTable table.t td{border-right:1px solid var(--border);border-bottom:1px solid var(--border)}
+#rawTable table.t th:first-child,#rawTable table.t td:first-child{border-left:1px solid var(--border)}
+#rawTable table.t thead th{border-top:1px solid var(--border)}
+#rawTable table.t th.wd,#rawTable table.t td.wd{min-width:160px}
+.kf-side .kpi.kx .sub span.clk,.kf-side #ortot-detail span.clk{cursor:pointer}
+#ortot-detail span.clk:hover,#ortot-detail span.clk:focus-visible{color:var(--accent);outline:none}
+#ortot-detail span.clk:hover b,#ortot-detail span.clk:focus-visible b{color:var(--accent);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
+/* kolom Aksi List Antrian: logo Antri lagi di kiri (slot tetap), tempat sampah di kanan, sejajar dari atas ke bawah walau belum ada Antri lagi */
+.act2{display:flex;align-items:center;justify-content:center;gap:4px;width:58px;margin:0 auto}
+.act2 .rq-slot{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;flex:0 0 28px}
+.act2 .ibtn.rq{margin-right:0}
+.act2 .ibtn.del{flex:0 0 26px;width:26px;height:28px;align-items:center;justify-content:center}
+/* kartu SPK tender (by Unit): angka 20 FT / 40 FT / Lainnya / N/A berwarna biru dan bergaris titik-titik saat kursor didekatkan (seperti kartu Total driver OR hari ini) */
+#spk-detail span.clk{cursor:pointer}
+#spk-detail span.clk:hover,#spk-detail span.clk:focus-visible{color:var(--accent);outline:none}
+#spk-detail span.clk:hover b,#spk-detail span.clk:focus-visible b{color:var(--accent);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
+/* cadangan: bila layar lebih sempit dari lebar minimum tabel, List Antrian bisa digeser ke kanan (kolom Aksi tidak terpotong) */
+#tblAntrian{min-width:0}
+.tbl-wrap:has(> #tblAntrian){overflow-x:auto}
+/* RAW Data: warna dasar per kelompok kolom, bergantian muda (rg0) dan tua (rg1) */
+#rawTable table.t td.rg0{background:color-mix(in srgb,var(--accent) 5%,transparent)}
+#rawTable table.t td.rg1{background:color-mix(in srgb,var(--accent) 13%,transparent)}
+#rawTable table.t th.rg0{background:color-mix(in srgb,var(--accent) 9%,var(--surface2))}
+#rawTable table.t th.rg1{background:color-mix(in srgb,var(--accent) 19%,var(--surface2))}
+.raw-legend{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px;font-size:11px}
+.raw-legend .lg-t{color:var(--muted);font-weight:600}
+.raw-legend .lg{padding:2px 9px;border-radius:999px;border:1px solid var(--border);font-weight:600;color:var(--text)}
+.raw-legend .lg.rg0{background:color-mix(in srgb,var(--accent) 9%,var(--surface))}
+.raw-legend .lg.rg1{background:color-mix(in srgb,var(--accent) 22%,var(--surface))}
+/* History: Resume (kolom angka sama lebar, header 2 baris, header + kolom Tanggal + TOTAL / AVG lengket tanpa tumpang tindih) */
+.hs-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 10px}
+.hs-seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.hs-seg button{border:none;background:var(--surface);color:var(--muted);padding:5px 12px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.hs-seg button+button{border-left:1px solid var(--border)}
+.hs-seg button.on{background:var(--accent);color:#fff}
+.hs-bar select,.hs-bar input[type=date]{font:inherit;font-size:12px;padding:4px 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)}
+.hs-bar label{font-size:12px;color:var(--muted);display:inline-flex;gap:6px;align-items:center}
+#v-history .tbl-wrap.hs-wrap{max-height:340px}
+#v-history table.hs-t{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0}
+#v-history table.hs-t col.hs-c0{width:82px}
+#v-history table.hs-t col.hs-cn{width:112px}
+#v-history table.hs-t col.hs-ca{width:58px}
+#v-history table.hs-t col.hs-ct{width:68px}
+#v-history table.hs-t col.hs-cx{width:82px}
+#v-history table.hs-t col.hs-ck{width:52px}
+#v-history table.hs-t th,#v-history table.hs-t td{border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:5px 4px;text-align:center;font-size:12px;line-height:1.25;white-space:normal;overflow-wrap:normal;word-break:normal}
+#v-history table.hs-t thead th{position:sticky;z-index:3;background:var(--surface2);font-size:10.5px;vertical-align:middle}
+#v-history table.hs-t thead tr:first-child th{top:0}
+#v-history table.hs-t thead tr:nth-child(2) th{top:var(--hs-h1,30px)}
+#v-history table.hs-t th.hs-dt,#v-history table.hs-t td.hs-dt{text-align:left;white-space:nowrap;font-weight:600;position:sticky;left:0;background:var(--surface)}
+#v-history table.hs-t thead th.hs-dt{top:0;z-index:6;background:var(--surface2);text-align:center}
+#v-history table.hs-t tbody td.hs-dt{z-index:2}
+#v-history table.hs-t tbody td.g0{background:color-mix(in srgb,var(--accent) 5%,var(--surface))}
+#v-history table.hs-t tbody td.g1{background:color-mix(in srgb,var(--accent) 13%,var(--surface))}
+#v-history table.hs-t thead th.g0{background:color-mix(in srgb,var(--accent) 9%,var(--surface2))}
+#v-history table.hs-t thead th.g1{background:color-mix(in srgb,var(--accent) 19%,var(--surface2))}
+#v-history table.hs-t tr.hs-gap td{color:var(--muted)}
+#v-history table.hs-t tfoot td{position:sticky;z-index:3;font-weight:800;border-top:2px solid var(--border)}
+#v-history table.hs-t tfoot tr.hs-avg td{bottom:0}
+#v-history table.hs-t tfoot tr.hs-tot td{bottom:var(--hs-avg,32px)}
+#v-history table.hs-t tfoot td.g0{background:color-mix(in srgb,var(--accent) 9%,var(--surface))}
+#v-history table.hs-t tfoot td.g1{background:color-mix(in srgb,var(--accent) 19%,var(--surface))}
+#v-history table.hs-t tfoot td.hs-dt{z-index:5;background:var(--surface2)}
+#v-history .hist-ph{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px}
+#v-history .hist-ph .btn{margin-top:4px;white-space:nowrap}
+#v-history .hist-bar{margin-bottom:8px}
+/* judul kolom tabel Dashboard / History / Master: tata letak seragam (nama kolom di atas, panah urut dan filter selalu satu baris di bawahnya) */
+th.sfh{vertical-align:middle;text-align:center;white-space:normal;height:62px}   /* tinggi baris judul sama di List Driver dan List Antrian */
+th.sfh .sh-lbl{display:flex;align-items:flex-end;justify-content:center;min-height:2.5em;line-height:1.25;text-align:center}
+th.sfh .sh-tx{display:inline-block;max-width:100%}
+th.sfh .sh-ctl{display:flex;align-items:center;justify-content:center;gap:2px;height:18px;margin-top:2px}
+th.sfh .sh-arrow{margin-left:0;vertical-align:baseline;cursor:pointer}
+th.sfh .sh-f{margin-left:0}
+th.sfh .sh-lbl:hover{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -647,7 +746,7 @@ table.lt .pill{padding-left:5px;padding-right:5px}
     </nav>
     <div class="side-label">Data &amp; Info</div>
     <nav class="side-nav">
-      <button class="side-btn" data-v="history"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>History Antrian</button>
+      <button class="side-btn" data-v="history"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>Resume &amp; History</button>
       <button class="side-btn" data-v="raw"><svg class="ic" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>RAW Data</button>
       <button class="side-btn" data-v="asumsi"><svg class="ic" viewBox="0 0 24 24"><path d="M12 22a10 10 0 100-20 10 10 0 000 20zM12 16v-4M12 8h.01"/></svg>Asumsi</button>
       <button class="side-btn" data-v="data"><svg class="ic" viewBox="0 0 24 24"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>Upload</button>
@@ -681,10 +780,8 @@ table.lt .pill{padding-left:5px;padding-right:5px}
           <div class="kf-wrap">
             <div class="kf-grid" id="flow-grid"></div>
             <div class="kf-side">
-              <div class="kpi kx" title="Total driver OR hari ini = Absen OR + Tender hari ini. Absen OR: berkode absen OR dan belum punya shipment hari ini. Tender hari ini: semua driver yang punya shipment pada tanggal aplikasi, apa pun kode absennya, termasuk yang berkode OR dan sudah di-tender (tanggal = yang terbesar antara Execution Date dan Tanggal Tender di DOTS Report; semua tipe shipment, kecuali CANCEL). Satu driver dihitung satu kali."><div class="l"><i class="dot" style="background:#2F6FDE"></i>Total driver OR hari ini</div><div class="v" id="count-ortot">0</div><div class="sub split" id="ortot-detail"></div></div>
-              <div class="kpi kx" title="Driver tender hari ini: jumlah driver aktif di Master Driver yang punya minimal 1 shipment hari ini di DOTS Report (semua tipe shipment dan semua status FPT kecuali CANCEL), dihitung satu kali per driver. Rincian 20 FT / 40 FT menurut TIPE TRUCK shipment dengan tender terbaru hari itu."><div class="l"><i class="dot" style="background:#0E9AA7"></i>Driver tender hari ini</div><div class="v" id="count-or">0</div><div class="sub split" id="or-detail"></div></div>
-              <div class="kpi kx" title="SPK sudah tender: jumlah shipment SPK (armada sendiri) berstatus FPT NEW atau CARRY OVER yang onroad actual-nya hari ini (tanggal terbesar antara Execution Date dan Tanggal Tender), dihitung per shipment unik (CANCEL dan REPLAN tidak dihitung). Rincian 20 FT / 40 FT dari kolom TIPE TRUCK. Sumber: DOTS Report."><div class="l"><i class="dot" style="background:#8B5CF6"></i>SPK sudah tender</div><div class="v" id="count-spk">0</div><div class="sub split" id="spk-detail"></div></div>
-              <div class="kpi kx" title="Jumlah driver aktif menurut Master Driver pada tanggal aplikasi, dan sebaran Kode Absensi-nya (X, OR, OFF, AIS, N/A)"><div class="l"><i class="dot" style="background:#D6409F"></i>Kode Absensi Semua Driver</div><div class="v" id="count-aktif">0</div><div class="kl-break" id="aktif-break"></div></div>
+              <div class="kpi kx" title="Total driver OR hari ini = Absen OR + Tender hari ini (klik angka untuk daftar driver dan resume tipe unit). Absen OR: berkode absen OR dan belum punya shipment hari ini. Tender hari ini: semua driver yang punya shipment pada tanggal aplikasi, apa pun kode absennya, termasuk yang berkode OR dan sudah di-tender (tanggal = yang terbesar antara Execution Date dan Tanggal Tender di DOTS Report; semua tipe shipment, kecuali CANCEL). Satu driver dihitung satu kali."><div class="l"><i class="dot" style="background:#2F6FDE"></i>Total driver OR hari ini</div><div class="v clk" id="count-ortot" role="button" tabindex="0" data-tot="1">0</div><div class="sub split" id="ortot-detail"></div></div>
+              <div class="kpi kx kode" title="Jumlah driver aktif menurut Master Driver pada tanggal aplikasi, dan sebaran Kode Absensi-nya (X, OR, OFF, AIS, N/A). Klik angka atau chip untuk melihat daftar ID Driver dan Nama"><div class="l"><i class="dot" style="background:#D6409F"></i>Kode Absensi Semua Driver</div><div class="v clk" id="count-aktif" role="button" tabindex="0" data-kode="ALL">0</div><div class="kl-break" id="aktif-break"></div></div><div class="kpi kx" title="SPK tender (by Unit): jumlah shipment SPK (armada sendiri) berstatus FPT NEW atau CARRY OVER yang onroad actual-nya hari ini (tanggal terbesar antara Execution Date dan Tanggal Tender), dihitung per shipment unik (CANCEL dan REPLAN tidak dihitung). Rincian 20 FT / 40 FT dari Tipe Unit aktual (Tipe Trailer di Master Unit menurut nopol shipment; container 20 FT di unit 40 FT terbaca 40 FT). Klik angka untuk daftar shipment. Sumber: DOTS Report dan Master Unit."><div class="l"><i class="dot" style="background:#8B5CF6"></i>SPK tender (by Unit)</div><div class="v clk" id="count-spk" role="button" tabindex="0" data-spk="all">0</div><div class="sub split" id="spk-detail"></div></div>
             </div>
           </div>
         </div>
@@ -733,7 +830,7 @@ table.lt .pill{padding-left:5px;padding-right:5px}
             <label class="btn primary"><svg class="ic" viewBox="0 0 24 24"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>Upload Master<input type="file" id="fileMD" accept=".xlsx,.xls" hidden></label>
           </div>
         </div>
-        <div class="panel"><div class="toolbar mtool"><input type="search" id="searchMD" placeholder="Cari ID, nama, status, kode absensi, tanggal..." aria-label="Cari di Master Driver"></div><div class="tbl-wrap" style="max-height:72vh"><table class="t"><thead><tr class="flt"><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th><select id="fltStatusDriver" aria-label="Filter status driver"><option value="all">Semua</option><option value="aktif" selected>Aktif</option><option value="nonaktif">Nonaktif</option></select></th></tr><tr id="mdHead"></tr></thead><tbody id="tbMD"></tbody></table></div></div>
+        <div class="panel"><div class="toolbar mtool"><input type="search" id="searchMD" placeholder="Cari ID, nama, status, kode absensi, tanggal..." aria-label="Cari di Master Driver"></div><div class="tbl-wrap" style="max-height:72vh"><table class="t"><thead><tr class="flt"><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th><select id="fltStatusDriver" aria-label="Filter status driver"><option value="all">Semua</option><option value="aktif" selected>Aktif</option><option value="nonaktif">Nonaktif</option></select></th></tr><tr id="mdHead"></tr></thead><tbody id="tbMD"></tbody></table></div></div>
       </section>
 
       <!-- MASTER UNIT -->
@@ -745,7 +842,7 @@ table.lt .pill{padding-left:5px;padding-right:5px}
             <label class="btn primary"><svg class="ic" viewBox="0 0 24 24"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>Upload Master<input type="file" id="fileMU" accept=".xlsx,.xls" hidden></label>
           </div>
         </div>
-        <div class="panel"><div class="toolbar mtool"><input type="search" id="searchMU" placeholder="Cari nopol, tipe trailer, status P2H, FMS BD, tanggal..." aria-label="Cari di Master Unit"></div><div class="tbl-wrap" style="max-height:72vh"><table class="t"><thead><tr class="flt"><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th><select id="fltStatusUnit" aria-label="Filter status unit"><option value="all">Semua</option><option value="aktif" selected>Aktif</option><option value="nonaktif">Nonaktif</option></select></th></tr><tr id="muHead"></tr></thead><tbody id="tbMU"></tbody></table></div></div>
+        <div class="panel"><div class="toolbar mtool"><input type="search" id="searchMU" placeholder="Cari nopol, tipe trailer, status P2H, FMS BD, tanggal..." aria-label="Cari di Master Unit"></div><div class="tbl-wrap" style="max-height:72vh"><table class="t"><thead><tr class="flt"><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th><select id="fltStatusUnit" aria-label="Filter status unit"><option value="all">Semua</option><option value="aktif" selected>Aktif</option><option value="nonaktif">Nonaktif</option></select></th></tr><tr id="muHead"></tr></thead><tbody id="tbMU"></tbody></table></div></div>
       </section>
 
       <!-- UPLOAD & SETTING -->
@@ -767,9 +864,13 @@ table.lt .pill{padding-left:5px;padding-right:5px}
 const EMB_DRV = [];   // data bawaan HTML user dibuang (build): data dari database
 // [Nopol, Tipe Trailer, Sub Status, Tgl Aktif, Tgl Nonaktif]
 const EMB_UNIT = [];   // data bawaan HTML user dibuang (build): data dari database
+// POOL TETAP: hanya data milik pool ini yang dihitung / ditampilkan (DOTS: OWNERSHIP POOL, SJ: Pool, bd_export: Pool, Master Driver dan Master Unit: kolom POOL)
+const OWN_POOL = 'POOL NAGRAK TRAILER';
+const normPool = v => String(v == null ? '' : v).trim().replace(/\s+/g, ' ').toUpperCase();
+const inPool = r => normPool(r.pool) === OWN_POOL;
 const nmUp = s => String(s == null ? '' : s).toUpperCase();   // nama driver selalu ditulis huruf kapital semua (EDI, bukan Edi)
-const initialMasterDrivers = EMB_DRV.map(r => ({ id: r[0], nama: nmUp(r[1]), status: r[2] || '', aktif: r[3], nonaktif: r[4] }));
-const initialMasterUnits = EMB_UNIT.map(r => ({ nopol: r[0], type: r[1], sub: r[2] || '', aktif: r[3], nonaktif: r[4] }));
+const initialMasterDrivers = EMB_DRV.map(r => ({ id: r[0], nama: nmUp(r[1]), status: r[2] || '', aktif: r[3], nonaktif: r[4], pool: OWN_POOL }));   // data bawaan: semua POOL NAGRAK TRAILER
+const initialMasterUnits = EMB_UNIT.map(r => ({ nopol: r[0], type: r[1], sub: r[2] || '', aktif: r[3], nonaktif: r[4], pool: OWN_POOL }));
 
 
 // Data awal (snapshot dari artifact). Berisi data hanya pada file HTML mandiri; di versi artifact bernilai null.
@@ -813,15 +914,20 @@ const utcDate = s => new Date((s - 25569) * 86400000);
 // format tanggal aplikasi: dd-Mmm-yy
 function fmtSerial(s) { if (s == null) return '-'; const d = utcDate(s); return pad(d.getUTCDate()) + '-' + MON_EN[d.getUTCMonth()] + '-' + pad(d.getUTCFullYear() % 100); }
 const fmtDMY = fmtSerial;
+const fmtDTL = (day, hhmm) => fmtSerial(day) + ' | ' + hhmm;   // dd-Mmm-yy | HH:MM (RAW, History, popup)
+// versi tanpa tahun (dd-Mmm | HH:MM) hanya untuk tabel Dashboard (List Driver: Absen MTA; List Antrian: Absen MTA dan Antri) supaya muat
+const shortDT = s => String(s == null ? '' : s).replace(/^(\d{2}-[A-Za-z]{3})-\d{2}(?=\s*\||$)/, '$1');
+// tambahkan tahun pada teks tanpa tahun (snapshot History lama) menurut tanggal acuan
+const withYear = (s, ref) => { const m = /^(\d{1,2})-([A-Za-z]{3})(\s*\|\s*\d{1,2}:\d{2})?$/.exec(String(s == null ? '' : s)); if (!m || ref == null) return s; const mi = MON_EN.indexOf(m[2]); if (mi < 0) return s; let y = utcDate(ref).getUTCFullYear(); if (ymd(y, mi + 1, +m[1]) > ref + 60) y--; return pad(+m[1]) + '-' + m[2] + '-' + pad(y % 100) + (m[3] || ''); };
 function fmtDM(s) { const d = utcDate(s); return pad(d.getUTCDate()) + '-' + MON_EN[d.getUTCMonth()]; }              // dd-Mmm
 const dayOfDate = n => ymd(n.getFullYear(), n.getMonth() + 1, n.getDate());
 function fmtTs(ms) { const n = new Date(ms); return fmtSerial(dayOfDate(n)) + ' ' + pad(n.getHours()) + ':' + pad(n.getMinutes()); }  // dd-Mmm-yy HH:MM
 // kolom Absen MTA & Antri: dd-Mmm | HH:MM
-function antriStr(a) { const n = new Date(a.antri_at || a.seq || Date.now()); return fmtDM(dayOfDate(n)) + ' | ' + pad(n.getHours()) + ':' + pad(n.getMinutes()); }
+function antriStr(a) { const n = new Date(a.antri_at || a.seq || Date.now()); return fmtDTL(dayOfDate(n), pad(n.getHours()) + ':' + pad(n.getMinutes())); }
 // tanggal dan jam masing-masing tidak dipotong di tengah, sehingga paling banyak 2 baris: "06-Oct |" / "15:57"
 function dtHtml(s) { s = String(s == null ? '' : s); if (!s) return '-'; const m = /^(.*\|)\s(\S+)$/.exec(s); return m ? `<span class="nb">${esc(m[1])}</span> <span class="nb">${esc(m[2])}</span>` : esc(s); }
 // Absen MTA: dd-Mmm | HH:MM bila catatan absensi punya jam (Masuk / Dalam Perjalanan), selain itu hanya dd-Mmm
-function absenStr(a) { const day = a.absen_day != null ? a.absen_day : dayOfDate(new Date(a.seq || Date.now())); if (!a.jam_absen && a.absen_day == null) return '-'; return a.jam_absen ? fmtDM(day) + ' | ' + a.jam_absen : fmtDM(day); }
+function absenStr(a) { const day = a.absen_day != null ? a.absen_day : dayOfDate(new Date(a.seq || Date.now())); if (!a.jam_absen && a.absen_day == null) return '-'; return a.jam_absen ? fmtDTL(day, a.jam_absen) : fmtSerial(day); }
 function dateKey(s) { const d = utcDate(s); return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()); }
 function serialOfKey(k) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(k); return m ? ymd(+m[1], +m[2], +m[3]) : null; }
 // {d: hari serial, m: menit dalam hari} atau null
@@ -852,10 +958,11 @@ const keyOf = s => String(s).replace(/[^A-Za-z0-9_\-]/g, '_');
 const COLS = {
   dId: ['DRIVER ID', 'ID DRIVER'], dNama: ['NAMA DRIVER', 'NAMA'], dStatus: ['STATUS'],
   uNopol: ['NOPOL', 'NOPOL UNIT'], uTipe: ['TIPE TRAILER', 'TYPE UNIT', 'TIPE UNIT', 'TYPE', 'TIPE'], uSub: ['SUB STATUS'],
+  pool: ['POOL', 'OWNERSHIP POOL', 'NAMA POOL'],
   aktif: ['TANGGAL AKTIF', 'START AKTIF', 'TGL AKTIF', 'MULAI AKTIF'],
   nonaktif: ['TANGGAL NONAKTIF', 'TANGGAL NON AKTIF', 'NONAKTIF', 'TGL NONAKTIF', 'END AKTIF']
 };
-const DEFAULTS = { sjPool: 'POOL NAGRAK TRAILER', agingSrc: 'tender', agingRed: 3, orRollover: 'keep', gpsClosed: 'CLOSED, FORCECLOSED', bdSkipDeleted: true, nopolUnique: true };
+const DEFAULTS = { sjPool: OWN_POOL, agingSrc: 'tender', agingRed: 3, orRollover: 'keep', gpsClosed: 'CLOSED, FORCECLOSED', bdSkipDeleted: true, nopolUnique: true };
 let toastTimer = null;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3600); }
 function debounce(fn, ms) { let t = null; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
@@ -934,8 +1041,9 @@ const S = {
   queueItems: {}, pending: {}, config: {}, settings: { ...DEFAULTS },
   dotsRows: [], dotsIds: [], sjRows: [], sjIds: [], p2hRows: [], p2hIds: [], p2h: new Map(), klinikRows: [], klinikIds: [], klinik: new Map(), p2hBy: new Map(), klinikBy: new Map(), gpsRows: [], gpsIds: [], gpsBy: new Map(), bdRows: [], bdIds: [], bdBy: new Map(), att: [], ship: new Map(), loaded: {}, notes: { drivers: {}, units: {} }
 };
-const activeDrivers = () => { const t = todaySerial(); return S.masterDB.filter(r => isActive(r, t)); };
-const activeUnits = () => { const t = todaySerial(); return S.unitDB.filter(r => isActive(r, t)); };
+const activeDriversAt = day => S.masterDB.filter(r => inPool(r) && isActive(r, day));   // hanya driver ber-POOL NAGRAK TRAILER
+const activeDrivers = () => activeDriversAt(todaySerial());
+const activeUnits = () => { const t = todaySerial(); return S.unitDB.filter(r => inPool(r) && isActive(r, t)); };
 const queueMap = () => { const m = { ...S.queueItems }; for (const k of Object.keys(S.pending)) if (!m[k]) m[k] = S.pending[k]; return m; };
 // setiap baris punya key penyimpanan (a.key), dipasang pada SALINAN baris (objek asli dari database bisa tidak dapat diubah); satu driver bisa punya beberapa baris = putaran antri (round 1, 2, ...). Putaran yang sudah diganti ditandai retired dan tetap terlihat.
 const antrian = () => {
@@ -956,7 +1064,7 @@ const qkey = a => a.key || keyOf(a.id);
 const settingWords = (s, fb) => String(s == null || String(s).trim() === '' ? fb : s).split(/[,;\n]/).map(x => x.trim().toUpperCase()).filter(Boolean);
 const closeSet = () => new Set(settingWords(S.settings.gpsClosed, DEFAULTS.gpsClosed));
 const ABS_CLS = { X: 'c-OR', OR: 'c-ONR', O: 'c-O', AIS: 'c-AIS', S: 'c-S' };
-const ABS_SET = new Set(['X', 'OR', 'O', 'AIS', 'S', 'N/A']);
+const ABS_SET = new Set(['X', 'OR', 'O', 'AIS', 'S', 'N/A']);   // ADJ tidak pernah tampil: langsung dianggap OR
 // Data yang tidak ada ditulis N/A (bukan "-") supaya jelas bahwa datanya memang tidak ada: tim menghubungi driver (belum absen / klinik / P2H) atau tim IT (data seharusnya sudah masuk).
 const naPill = tip => `<span class="pill c-NA"${tip ? ` title="${esc(tip)}"` : ''}>N/A</span>`;
 const NA_ABSEN = 'Jam absen tidak ada di file Monitoring Attendance (atau belum ada kode absensi pada tanggal ini). Hubungi driver bila belum absen, atau tim IT bila datanya seharusnya sudah masuk.';
@@ -991,31 +1099,26 @@ function monTime(id, day, kode) {
   const t = {}; best.cell.split(';').forEach(p => { const [c, tm] = p.split('@'); if (tm) t[c] = tm; });
   return { time: kode === 'OR' ? (t.OR || t.X || '') : (t.X || t.OR || ''), file: best.file };
 }
-// kode = hasil baca file Attendance (A/I/S digabung AIS; ADJ = OR bila ada shipment valid H-3 s/d H, selain itu X); status = kode setelah aturan "X + shipment DOTS -> OR" (informasi di RAW Data)
+// kode = hasil baca file Attendance (A/I/S digabung AIS; ADJ = adjustment: langsung dianggap OR pada tanggal ADJ-nya)
 function absensiOf(id, day) {
   const a = gridCode(id, day);
-  const na = why => ({ status: 'N/A', kode: 'N/A', raw: a.code || '', time: '', file: a.file, why });
+  const na = why => ({ kode: 'N/A', raw: a.code || '', time: '', file: a.file, why });
   if (!a.found || !a.code) return na(a.noFile ? 'Tanggal ini tidak ada di file Attendance yang diupload' : !a.found ? 'Driver tidak ada di file Attendance' : 'Kolom absensi kosong pada tanggal ini (belum absen)');
   const raw = a.code; let code = raw, pre = '';
-  if (code === 'ADJ') {
-    let ok = false; for (let d = day - 3; d <= day; d++) if (shipCount(id, d) > 0) { ok = true; break; }
-    code = ok ? 'OR' : 'X'; pre = ok ? 'ADJ + ada shipment valid pada H-3 s/d H, dianggap OR. ' : 'ADJ tanpa shipment H-3 s/d H, dianggap X. ';
-  }
+  if (code === 'ADJ') { code = 'OR'; pre = 'ADJ (adjustment: driver tidak absen pada tanggal ini, mis. HP rusak atau lupa, lalu Pool mengubah statusnya menjadi ADJ karena ada bukti shipment seperti foto surat jalan / SPK), langsung dianggap OR. '; }
   let kode;
   if (code === 'X' || code === 'OR' || code === 'O') kode = code;
   else if (code === 'A' || code === 'I' || code === 'S') kode = 'AIS';
   else return na('Kode "' + raw + '" tidak dikenal');
   let time = '', monFile = '';
   if (kode === 'X' || kode === 'OR') { const m = monTime(id, day, kode); time = m.time; monFile = m.file; }
-  const status = kode === 'X' && shipCount(id, day) > 0 ? 'OR' : kode;
-  const why = pre + ({ X: 'X (masuk, absen di pool)', OR: 'OR (on road)', O: 'O (Off)', AIS: 'A / I / S (alpha, izin, sakit) digabung menjadi AIS' }[kode]) + ' dari file Attendance' + (status !== kode ? '; ada shipment valid pada tanggal ini, Status Absensi di RAW Data = ' + status : '');
-  return { kode, status, raw, time, file: a.file, monFile, why };
+  const why = pre + ({ X: 'X (masuk, absen di pool)', OR: 'OR (on road)', O: 'O (Off)', AIS: 'A / I / S (alpha, izin, sakit) digabung menjadi AIS' }[kode]) + ' dari file Attendance';
+  return { kode, raw, time, file: a.file, monFile, why };
 }
 const kodeWhy = (ab, day) => {
   if (ab.kode === 'N/A') return ab.why;
-  let s = ab.why.replace(/; ada shipment valid.*$/, '');
+  let s = ab.why;
   if (ab.kode === 'X' || ab.kode === 'OR') s += ab.time ? ' · jam ' + ab.time + ' dari Monitoring Attendance' : ' · jam belum ada di file Monitoring Attendance';
-  if (ab.status !== ab.kode) s += ` | Di RAW Data Status Absensi = ${ab.status} (ada shipment valid pada tanggal ini); Status Antrian tidak terpengaruh`;
   return s;
 };
 // shipment valid driver pada tanggal onroad tertentu dari DOTS
@@ -1039,7 +1142,7 @@ function lastGps(id, day) {
 // Kode OR menjadi AVA hanya jika shipment terakhirnya di GPS Tracking berstatus CLOSED / FORCECLOSED. Kode lain = NOT AVA.
 function statusAntrianOf(id, day) {
   const ab = absensiOf(id, day), res = { status: 'NOT AVA', ab, why: '', gps: lastGps(id, day) };
-  if (ab.kode === 'X') { res.status = 'AVA'; res.why = 'Kode Absensi X (Masuk): wajib AVA' + (ab.status === 'OR' ? ', walau sudah punya shipment hari ini (bisa mendapat order baru)' : ''); return res; }
+  if (ab.kode === 'X') { res.status = 'AVA'; res.why = 'Kode Absensi X (Masuk): wajib AVA' + (shipCount(id, day) > 0 ? ', walau sudah punya shipment hari ini (bisa mendapat order baru)' : ''); return res; }
   if (ab.kode !== 'OR') { res.why = 'Kode Absensi ' + ab.kode + ' (bukan X)'; return res; }
   if (!S.gpsRows.length) { res.why = 'Kode OR; file GPS Tracking belum diupload'; return res; }
   const g = res.gps;
@@ -1055,10 +1158,10 @@ function attCoverage() {
   return { ok: true, msg: '' };
 }
 // Absen MTA: kode X / OR -> "dd-Mmm | HH:MM" dari Monitoring Attendance (kosong = N/A bila jamnya tidak ada); kode O / AIS -> "-" (tidak perlu jam); kode N/A -> kosong (N/A)
-const absenMtaOf = (ab, day) => ((ab.kode === 'X' || ab.kode === 'OR') ? (ab.time ? fmtDM(day) + ' | ' + ab.time : '') : (ab.kode === 'O' || ab.kode === 'AIS') ? '-' : '');
+const absenMtaOf = (ab, day) => ((ab.kode === 'X' || ab.kode === 'OR') ? (ab.time ? fmtDTL(day, ab.time) : '') : (ab.kode === 'O' || ab.kode === 'AIS') ? '-' : '');
 function driverListToday() {
   const t = todaySerial();
-  return activeDrivers().map(d => { const sa = statusAntrianOf(d.id, t), ab = sa.ab; return { id_driver: d.id, nama: d.nama, jam_absen: ab.time || '', absen_mta: absenMtaOf(ab, t), kode: ab.kode, kode_why: kodeWhy(ab, t), absensi: ab.status, absensi_raw: ab.raw, absensi_why: ab.why, status_lokasi: sa.status, why: sa.why, closed: sa.closed || null }; });
+  return activeDrivers().map(d => { const sa = statusAntrianOf(d.id, t), ab = sa.ab; return { id_driver: d.id, nama: d.nama, jam_absen: ab.time || '', absen_mta: shortDT(absenMtaOf(ab, t)), kode: ab.kode, kode_why: kodeWhy(ab, t), status_lokasi: sa.status, why: sa.why, closed: sa.closed || null }; });
 }
 function onDay(td, tm, ex) { let on = td; if (ex != null && ex > on) on = ex; return on; }   // tanggal onroad = tanggal terbesar antara Execution Date dan Tanggal Tender (aturan cut-off tender sudah dihapus)
 // daftar shipment satu driver pada satu tanggal onroad (aturan sama dengan rebuildShip)
@@ -1073,32 +1176,150 @@ function shipList(id, day) {
   return out;
 }
 // pengelompokan tipe truk: 20 FT / 40 FT / lainnya (memuat 20 dan 40 sekaligus atau selain itu)
+// Tipe unit AKTUAL = Tipe Trailer pada Master Unit menurut nopol shipment (kolom NOPOL di DOTS). Bukan TIPE TRUCK di DOTS:
+// container 20 FT yang diangkut unit 40 FT tetap terbaca 40 FT. Nopol kosong / tidak ada di Master Unit = N/A.
+let _utm = { ref: null, n: -1, map: null };
+const unitTypeMap = () => { if (_utm.ref !== S.unitDB || _utm.n !== S.unitDB.length) _utm = { ref: S.unitDB, n: S.unitDB.length, map: new Map(S.unitDB.filter(inPool).map(u => [normPlat(u.nopol), String(u.type || '').trim()])) }; return _utm.map; };   // unit pool lain = N/A
+const unitTypeOf = np => { const k = normPlat(np); return k ? (unitTypeMap().get(k) || '') : ''; };
+// nopol shipment = kolom NOPOL di DOTS (shipment yang sudah di-tender selalu punya nopol di DOTS; GPS Tracking tidak dipakai untuk mencari nopol)
+const shipNopol = (ship, nopolDots) => String(nopolDots || '').trim();
 function truckGroup(tp) { const u = String(tp || '').toUpperCase(), a = /20/.test(u), b = /40/.test(u); return a && !b ? '20' : b && !a ? '40' : 'o'; }
+const unitGroup = ty => (String(ty || '').trim() ? truckGroup(ty) : 'n');   // '20' | '40' | 'o' (Lainnya) | 'n' (N/A)
 const grpKey = g => (g === '20' ? 't20' : g === '40' ? 't40' : 'oth');
 // satu putaran data DOTS untuk tanggal onroad `day`:
 //  - OR: driver aktif Master yang punya shipment; tiap driver dihitung SEKALI menurut tipe truk shipment dengan tender terbaru
 //  - SPK / SPO: jumlah shipment unik menurut kolom TIPE SHIPMENT, dirinci per tipe truk; HANYA STATUS FPT NEW & CARRY OVER (CANCEL, REPLAN, dan status lain tidak dihitung)
-function dayTotals(day) {
-  const act = new Set(activeDrivers().map(d => d.id)), seen = new Set(), best = new Map();
-  const mk = () => ({ n: 0, t20: 0, t40: 0, oth: 0, types: {} }), sp = { SPK: mk(), SPO: mk() };
+function dayTotals(day, actSet) {   // actSet: himpunan ID driver (riwayat); bawaan = driver aktif pada tanggal itu
+  const act = actSet || new Set(activeDriversAt(day).map(d => d.id)), seen = new Set(), best = new Map();
+  const mk = () => ({ n: 0, t20: 0, t40: 0, oth: 0, np: 0, types: {} }), sp = { SPK: mk(), SPO: mk() };
   const addType = (o, tp) => { const k = String(tp || '').trim() || '(kosong)'; o.types[k] = (o.types[k] || 0) + 1; };
   const first = S.dotsRows[0], hasFPT = !first || first.length > 11;
   for (const r of S.dotsRows) {
-    const [ship, d1, d2, td, tm, ex, , , , tp, ts, fpt] = r;
+    const [ship, d1, d2, td, tm, ex, , , , tp, ts, fpt, nopolD] = r;
     if (onDay(td, tm, ex) !== day) continue;
-    const g = truckGroup(tp);
+    const np = shipNopol(ship, nopolD), ut = unitTypeOf(np), g = unitGroup(ut);
     // data lama (belum menyimpan STATUS FPT) tetap dihitung seperti sebelumnya sampai DOTS Report diupload ulang
     const counted = !hasFPT || fpt === 'NEW' || fpt === 'CARRY OVER';
-    if (counted && !seen.has(ship)) { seen.add(ship); const o = sp[ts]; if (o) { o.n++; o[grpKey(g)]++; if (g === 'o') addType(o, tp); } }
+    if (counted && !seen.has(ship)) { seen.add(ship); const o = sp[ts]; if (o) { o.n++; if (g === 'n') o.np++; else o[grpKey(g)]++; if (g === 'o') addType(o, ut); } }
     const key = td * 1440 + tm;
-    for (const d of [d1, d2]) if (d && act.has(d)) { const c = best.get(d); if (!c || key >= c.key) best.set(d, { key, g, tp }); }
+    for (const d of [d1, d2]) if (d && act.has(d)) { const c = best.get(d); if (!c || key >= c.key) best.set(d, { key, g, tp, ut, np, ship, td, tm, cust: r[6] || '', order: r[7] || '', route: r[8] || '', ts: ts || '', fpt: fpt || '' }); }
   }
-  const or = mk(); or.n = best.size; best.forEach(v => { or[grpKey(v.g)]++; if (v.g === 'o') addType(or, v.tp); });
-  return { sp, or, best, hasType: !first || first.length > 9, hasTS: !first || first.length > 10, hasFPT };
+  const or = mk(); or.n = best.size; best.forEach(v => { if (v.g === 'n') or.np++; else or[grpKey(v.g)]++; if (v.g === 'o') addType(or, v.ut); });
+  return { sp, or, best, hasType: !first || first.length > 12, hasTS: !first || first.length > 10, hasFPT };
 }
 // "Lainnya" = TIPE TRUCK yang tidak memuat 20 maupun 40, atau memuat keduanya; tooltip merinci nilai TIPE TRUCK aslinya
-const othTip = o => 'Tipe truk di luar 20 FT / 40 FT: ' + Object.entries(o.types || {}).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([k, v]) => k + ' ' + v).join(', ');
-const detailHtml = o => `<span>20 FT <b>${o.t20}</b></span><span>40 FT <b>${o.t40}</b></span>${o.oth ? `<span class="oth" title="${esc(othTip(o))}">Lainnya <b>${o.oth}</b></span>` : ''}`;
+const othTip = o => 'Tipe unit (Master Unit) di luar 20 FT / 40 FT: ' + Object.entries(o.types || {}).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([k, v]) => k + ' ' + v).join(', ');
+const detailHtml = (o, kind) => {
+  const sp = (lab, n, g, tip) => (kind && n ? `<span class="num-clk clk" role="button" tabindex="0" data-spk="${g}" title="${esc(tip || 'Klik untuk melihat daftar shipment ' + lab)}">${lab} <b>${n}</b></span>` : `<span>${lab} <b>${n}</b></span>`);
+  return sp('20 FT', o.t20, '20') + sp('40 FT', o.t40, '40') + (o.oth ? (kind ? `<span class="oth clk" role="button" tabindex="0" data-spk="o" title="${esc(othTip(o))} · klik untuk melihat daftar shipment">Lainnya <b>${o.oth}</b></span>` : `<span class="oth" title="${esc(othTip(o))}">Lainnya <b>${o.oth}</b></span>`) : '') + (o.np ? sp('N/A', o.np, 'n', 'N/A = nopol shipment kosong atau tidak ada di Master Unit, jadi tipe unitnya tidak diketahui · klik untuk melihat daftar shipment') : '');
+};
+
+// ====== popup rincian: kartu Status All Driver (7 kelompok), Kode Absensi Semua Driver, Total driver OR hari ini, dan SPK tender (by Unit) ======
+const driverNameMap = () => new Map(S.masterDB.map(d => [d.id, d.nama]));
+const unitLabel = g => (g === '20' ? '20 FT' : g === '40' ? '40 FT' : g === 'n' ? 'N/A' : 'Lainnya');
+function popOpen(title, count, desc, heads, rows, top, slim) {
+  $('.modal-box').classList.remove('wide', 'slim', 'xwide'); if (slim === 'xwide') $('.modal-box').classList.add('wide', 'xwide'); else $('.modal-box').classList.add(slim ? 'slim' : 'wide');
+  $('#modalBody').innerHTML = `<button class="modal-x" id="mx" aria-label="Tutup">×</button><h3>${esc(title)} <span class="note">${count}</span></h3><p class="desc">${desc}</p>${top || ''}
+  <div class="tbl-wrap" style="max-height:52vh"><table class="t wrapall${slim === 'xwide' ? ' pop-tight' : ''}"><thead><tr><th>No</th>${heads.map(x => `<th${x.l ? ' class="l"' : ''}>${esc(x.t)}</th>`).join('')}</tr></thead><tbody>${typeof rows === 'string' ? rows : (rows.map((r, i) => `<tr><td class="num">${i + 1}</td>${r.map((c, j) => `<td${heads[j].l ? ' class="l"' : ''}>${c}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${heads.length + 1}" class="empty-row">Tidak ada</td></tr>`)}</tbody></table></div>`;
+  $('#modal').hidden = false; $('#mx').onclick = closeModal; $('#mx').focus();
+}
+const resumeHtml = (label, parts, extra) => `<div class="resume"><span class="rt">${esc(label)}</span>${parts.map(([k, v]) => `<span>${esc(k)} <b>${v}</b></span>`).join('')}${extra ? `<span class="note">${extra}</span>` : ''}</div>`;
+const typesText = types => Object.entries(types).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([k, v]) => `${esc(k)} ${v}`).join(', ');
+// shipment SPK (NEW / CARRY OVER, unik) pada satu tanggal onroad, dikelompokkan menurut tipe truk
+function spkShips(day, grp) {
+  const first = S.dotsRows[0], hasFPT = !first || first.length > 11, seen = new Set(), nm = driverNameMap(), out = [];
+  for (const r of S.dotsRows) {
+    const [ship, d1, d2, td, tm, ex, cu, no, rt, tp, ts, fpt, nopolD] = r;
+    if (onDay(td, tm, ex) !== day || ts !== 'SPK' || seen.has(ship)) continue;
+    if (!(!hasFPT || fpt === 'NEW' || fpt === 'CARRY OVER')) continue;
+    seen.add(ship); const np = shipNopol(ship, nopolD), ut = unitTypeOf(np), g = unitGroup(ut); if (grp !== 'all' && g !== grp) continue;
+    out.push({ drv: [d1, d2].filter(Boolean), ship, cust: cu || '', order: no || '', route: rt || '', np, ut, ts, fpt: fpt || '', td, tm, g });
+  }
+  out.forEach(x => { x.names = x.drv.map(id => nm.get(id) || ''); });
+  return out.sort((a, b) => String(a.ut).localeCompare(String(b.ut)) || (a.td * 1440 + a.tm) - (b.td * 1440 + b.tm) || String(a.ship).localeCompare(String(b.ship)));
+}
+function showSpk(grp) {
+  const t = todaySerial(), list = spkShips(t, grp), hhm = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+  const lab = grp === 'all' ? '' : ' · ' + unitLabel(grp), types = {}, cnt = { '20 FT': 0, '40 FT': 0, Lainnya: 0, 'N/A': 0 };
+  list.forEach(x => { cnt[unitLabel(x.g)]++; if (x.g === 'o') { const k = String(x.ut).trim(); types[k] = (types[k] || 0) + 1; } });
+  const old = list.length && list.every(x => !x.cust && !x.route);
+  const heads = [{ t: 'Customer', l: 1 }, { t: 'No. Order', l: 1 }, { t: 'No. Shipment', l: 1 }, { t: 'Rute', l: 1 }, { t: 'Nopol' }, { t: 'Tipe Unit' }, { t: 'Tipe Shipment' }, { t: 'Tender' }, { t: 'Status FPT' }, { t: 'ID Driver', l: 1 }, { t: 'Nama', l: 1 }];
+  const idC = x => x.drv.map(id => `<div>${esc(id)}</div>`).join(''), nmC = x => x.drv.map((id, i) => `<div>${esc(x.names[i]) || '-'}</div>`).join('');
+  const rows = list.map(x => [esc(x.cust) || '-', esc(x.order) || '-', esc(x.ship), esc(x.route) || '-', esc(x.np) || '-', esc(x.ut) || 'N/A', esc(x.ts) || '-', `<span class="mono dt">${dtHtml(fmtDTL(x.td, hhm(x.tm)))}</span>`, esc(x.fpt) || '-', idC(x), nmC(x)]);
+  popOpen('SPK tender (by Unit)' + lab, `${list.length} shipment`, `Shipment SPK (TIPE SHIPMENT SPK) dengan STATUS FPT NEW atau CARRY OVER pada ${esc(fmtSerial(t))} (tanggal = terbesar antara Execution Date dan Tanggal Tender), per shipment unik. <b>Tipe Unit</b> = Tipe Trailer di Master Unit menurut nopol shipment (unit aktual), bukan TIPE TRUCK di DOTS.${(grp === 'all' || grp === 'o') && Object.keys(types).length ? ' Rincian tipe unit Lainnya: ' + typesText(types) + '.' : ''}`, heads, rows,
+    (old ? '<div class="alert-note">Data DOTS lama belum memuat customer, nomor order, rute, dan nopol. Upload ulang DOTS Report di menu Upload.</div>' : '') + (grp === 'all' ? resumeHtml('Resume tipe unit', Object.entries(cnt)) : ''), 'xwide');
+}
+// tabel shipment dengan rowspan per driver (dipakai popup Menjalankan order, Total driver OR hari ini, dan Antri & sudah diorder)
+const SHIP_HEADS = [{ t: 'Customer', l: 1 }, { t: 'No. Order', l: 1 }, { t: 'No. Shipment', l: 1 }, { t: 'Rute', l: 1 }, { t: 'Nopol' }, { t: 'Tipe Unit' }, { t: 'Tender' }, { t: 'Status GPS' }, { t: 'Jam Status' }];
+function shipPopupRows(items, hasKel) {
+  const gm = gpsStatusMap(), gend = gpsEndMap(), csx = closeSet(), hh2 = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60), inf = new Map(S.dotsRows.map(r => [r[0], { cust: r[6] || '', order: r[7] || '', route: r[8] || '' }]));
+  const stP = s => { const st = gm.get(s); return st ? `<span class="pill ${csx.has(st) ? 'c-OR' : st === 'CANCEL' ? 'c-O' : 'c-S'}">${esc(st.toLowerCase())}</span>` : naPill('Shipment ini tidak ada di file GPS Tracking (atau file belum diupload). Hubungi tim IT.'); };
+  const jamP = s => { const e = gend.get(s); return e ? esc(fmtDTL(Math.floor(e / 1440), hh2(e % 1440))) : (gm.has(s) ? '<span class="note" title="Belum ada ATA / ATD di GPS Tracking">-</span>' : naPill('Shipment ini tidak ada di file GPS Tracking.')); };
+  return items.map((it, i) => {
+    const sh = it.ships, n = Math.max(sh.length, 1);
+    const lead = `<td class="num" rowspan="${n}">${i + 1}</td><td class="l" rowspan="${n}">${esc(it.id)}</td><td class="l" rowspan="${n}">${esc(it.nama)}</td>` + (hasKel ? `<td rowspan="${n}">${esc(it.kel)}</td>` : '') + `<td rowspan="${n}">${absensiPill(it.kode, '')}</td>` + (it.extra || []).map(c => `<td rowspan="${n}">${c}</td>`).join('');
+    if (!sh.length) return `<tr>${lead}<td class="l" colspan="${SHIP_HEADS.length}"><span class="note">${it.note || '-'}</span></td></tr>`;
+    return sh.map((s, j) => { const f = inf.get(s.ship) || {}, np = shipNopol(s.ship, s.nopol), ut = unitTypeOf(np);
+      return `<tr>${j === 0 ? lead : ''}<td class="l">${esc(f.cust || '') || '-'}</td><td class="l">${esc(f.order || '') || '-'}</td><td class="l">${esc(s.ship)}${s.tag ? `<div class="note">${esc(s.tag)}</div>` : ''}</td><td class="l">${esc(f.route || '') || '-'}</td><td>${esc(np) || '-'}</td><td>${esc(ut) || 'N/A'}</td><td class="mono wrap dt">${dtHtml(fmtDTL(s.td, hh2(s.tm)))}</td><td>${stP(s.ship)}</td><td class="mono wrap dt">${jamP(s.ship)}</td></tr>`; }).join('');
+  }).join('');
+}
+// shipment hari itu milik driver, tender terbaru diberi tanda
+const dayShipsOf = (id, t, best) => { const sh = shipCount(id, t) > 0 ? shipRowsOn(id, t) : []; return sh.map(s => ({ ship: s.ship, td: s.td, tm: s.tm, nopol: s.nopol, tag: sh.length > 1 && best && best.ship === s.ship ? 'tender terbaru' : '' })); };
+// shipment dengan tender terakhir (sampai tanggal aplikasi) milik sekelompok driver, dari seluruh DOTS
+function lastTenderMap(idSet, t) {
+  const m = new Map();
+  for (const r of S.dotsRows) { if (r[3] > t) continue; const key = r[3] * 1440 + r[4]; for (const d of [r[1], r[2]]) if (d && idSet.has(d)) { const c = m.get(d); if (!c || key >= c.key) m.set(d, { key, ship: r[0], td: r[3], tm: r[4], nopol: r[12] || '', tag: 'tender terakhir' }); } }
+  return m;
+}
+// shipment yang membuat status Antri & sudah diorder (tender sesudah jam antri, bukan shipment putaran sebelumnya)
+const orderShipsOf = (a, day) => { const ak = antriKeyOf(a), ig = new Set(a.ignore || []); return (shipCount(a.id, day) > 0 ? shipRowsOn(a.id, day) : []).filter(s => !ig.has(s.ship) && s.td * 1440 + s.tm >= ak).map(s => ({ ship: s.ship, td: s.td, tm: s.tm, nopol: s.nopol, tag: '' })); };
+// Total driver OR hari ini = Absen OR (kode OR tanpa shipment hari ini) + Tender hari ini (punya shipment, semua kode)
+function showTot(part) {   // part: 'absen' (hanya Absen OR), 'tender' (hanya Tender hari ini), selain itu semuanya
+  const t = todaySerial(), dt = dayTotals(t), cnt = { '20 FT': 0, '40 FT': 0, Lainnya: 0, 'N/A': 0 }, types = {}, tender = [], absen = [];
+  for (const d of activeDrivers()) {
+    const b = dt.best.get(d.id), kode = absensiOf(d.id, t).kode;
+    if (b) { cnt[unitLabel(b.g)]++; if (b.g === 'o') { const k = String(b.ut).trim(); types[k] = (types[k] || 0) + 1; } tender.push({ id: d.id, nama: d.nama, kel: 'Tender hari ini', kode, ships: dayShipsOf(d.id, t, b) }); }
+    else if (kode === 'OR') { cnt['N/A']++; absen.push({ id: d.id, nama: d.nama, kel: 'Absen OR', kode, ships: [] }); }
+  }
+  const lt = lastTenderMap(new Set(absen.map(x => x.id)), t); absen.forEach(x => { const l = lt.get(x.id); x.ships = l ? [l] : []; x.note = 'Belum ada shipment di DOTS'; });
+  const onlyAbsen = part === 'absen', onlyTender = part === 'tender';
+  if (onlyAbsen) { for (const k of Object.keys(cnt)) cnt[k] = k === 'N/A' ? absen.length : 0; }
+  if (onlyTender) cnt['N/A'] -= absen.length;
+  const items = (onlyAbsen ? absen : onlyTender ? tender : absen.concat(tender)).sort((a, b) => (a.kel === b.kel ? 0 : a.kel === 'Absen OR' ? -1 : 1) || (a.id < b.id ? -1 : 1));
+  const heads = [{ t: 'ID Driver', l: 1 }, { t: 'Nama', l: 1 }, { t: 'Kelompok' }, { t: 'Kode Absensi' }].concat(SHIP_HEADS);
+  popOpen(onlyAbsen ? 'Absen OR' : onlyTender ? 'Tender hari ini' : 'Total driver OR hari ini', `${items.length} driver`, `${onlyAbsen || onlyTender ? '<b>Bagian dari kartu Total driver OR hari ini</b> (Absen OR + Tender hari ini). ' : ''}<b>Absen OR</b>: berkode absen OR dan belum punya shipment hari ini; kolom shipment memuat shipment dengan <b>tender terakhir</b> driver itu (bisa dari hari sebelumnya). <b>Tender hari ini</b>: punya shipment pada ${esc(fmtSerial(t))} (apa pun kode absennya); tiap driver dihitung satu kali dan semua shipment hari itu ditampilkan. <b>Tipe Unit</b> = Tipe Trailer di Master Unit menurut nopol (unit aktual, bukan TIPE TRUCK di DOTS); resume tipe unit dihitung dari shipment tender terbaru hari ini, dan N/A = Absen OR (belum punya shipment hari ini) atau nopol kosong / tidak ada di Master Unit.`, heads,
+    shipPopupRows(items, true), resumeHtml('Resume tipe unit', Object.entries(cnt), Object.keys(types).length ? 'Lainnya: ' + typesText(types) : ''), 'xwide');
+}
+// daftar driver per Kode Absensi (X, OR, OFF = kode O, AIS, N/A) atau semua driver aktif
+function showKode(k) {
+  const t = todaySerial(), want = k === 'OFF' ? 'O' : k, list = activeDrivers().map(d => ({ d, ab: absensiOf(d.id, t) })).filter(x => k === 'ALL' || x.ab.kode === want);
+  const all = k === 'ALL', heads = [{ t: 'ID Driver', l: 1 }, { t: 'Nama', l: 1 }].concat(all ? [{ t: 'Kode Absensi' }] : []);
+  popOpen(all ? 'Kode Absensi Semua Driver' : 'Kode Absensi ' + k, `${list.length} driver`, `${all ? 'Seluruh driver aktif menurut Master Driver' : esc(KODE_TIP[k])} pada ${esc(fmtSerial(t))}.`, heads,
+    list.map(x => [esc(x.d.id), esc(x.d.nama)].concat(all ? [x.ab.kode === 'O' ? absensiPill('O', '').replace('>O<', '>OFF<') : absensiPill(x.ab.kode, '')] : [])), '', true);
+}
+// daftar driver di balik angka besar tiap kelompok Status All Driver; kolom disesuaikan dengan kelompoknya
+function showFlow(k) {
+  const t = todaySerial(), fl = flowTotals(t), f = FLOW.find(x => x.k === k), ids = fl.mem[k], nm = driverNameMap(), qm = new Map(antriAktif().map(a => [a.id, a])), gm = gpsStatusMap(), dt = dayTotals(t);
+  const sp = fl.sp[k], resume = sp ? resumeHtml('Resume tipe unit', [['20 FT', sp.t20], ['40 FT', sp.t40]].concat(sp.oth ? [['Lainnya', sp.oth]] : [], [['N/A', sp.np]]), sp.oth ? 'Lainnya: ' + typesText(sp.types || {}) : '') : '';
+  let heads, rows;
+  const base = id => [esc(id), esc(nm.get(id) || '')];
+  if (k === 'xBelum') { heads = [{ t: 'ID Driver', l: 1 }, { t: 'Nama', l: 1 }, { t: 'Absen MTA' }, { t: 'Status Antrian' }]; rows = ids.map(id => { const sa = statusAntrianOf(id, t); return base(id).concat([`<span class="mono dt">${dtHtml(absenMtaOf(sa.ab, t) || '')}</span>`.replace('<span class="mono dt"></span>', naPill('')), `<span class="pill ${sa.status === 'AVA' ? 'c-OR' : 'c-O'}">${esc(sa.status)}</span>`]); }); }
+  else if (k === 'xAntri') { heads = [{ t: 'ID Driver', l: 1 }, { t: 'Nama', l: 1 }, { t: 'Nopol Unit' }, { t: 'Tipe Unit' }, { t: 'Antri' }, { t: 'Status Order' }, { t: 'Putaran' }]; rows = ids.map(id => { const q = qm.get(id), o = orderState(q, t); return base(id).concat([esc(q.nopol_unit || '') || '-', esc(q.type_unit || '') || '-', `<span class="mono dt">${dtHtml(antriStr(q))}</span>`, esc(orderLabel(o)), 'Ke-' + (q.round || 1)]); }); }
+  else if (k === 'antriOrder') {
+    heads = [{ t: 'ID Driver', l: 1 }, { t: 'Nama', l: 1 }, { t: 'Kode Absensi' }, { t: 'Antri' }, { t: 'Status Order' }].concat(SHIP_HEADS);
+    rows = shipPopupRows(ids.map(id => { const q = qm.get(id), o = orderState(q, t), ships = orderShipsOf(q, t);
+      return { id, nama: nm.get(id) || '', kode: absensiOf(id, t).kode, extra: [`<span class="mono dt">${dtHtml(antriStr(q))}</span>`, esc(orderLabel(o)) + (o.n ? ` · ${o.n} shipment` : '') + (q.round > 1 ? `<div class="note">Ke-${q.round}</div>` : '')], ships, note: q.manual_ok ? 'Ditandai SUDAH manual' + (q.manual_ok.remark ? ': ' + esc(q.manual_ok.remark) : '') : '-' }; }), false);
+  }
+  else if (k === 'runOpen' || k === 'runDone') {
+    heads = [{ t: 'ID Driver', l: 1 }, { t: 'Nama', l: 1 }, { t: 'Kode Absensi' }].concat(SHIP_HEADS);
+    rows = shipPopupRows(ids.map(id => ({ id, nama: nm.get(id) || '', kode: absensiOf(id, t).kode, ships: dayShipsOf(id, t, dt.best.get(id)), note: 'Kode OR, shipment tidak terbaca di DOTS' })), false);
+  }
+  else if (k === 'offAis') { heads = [{ t: 'ID Driver', l: 1 }, { t: 'Nama', l: 1 }, { t: 'Kode Absensi' }]; rows = ids.map(id => { const kd = absensiOf(id, t).kode; return base(id).concat([kd === 'O' ? absensiPill('O', '').replace('>O<', '>OFF<') : absensiPill(kd, '')]); }); }
+  else { heads = [{ t: 'ID Driver', l: 1 }, { t: 'Nama', l: 1 }, { t: 'Kode Absensi' }, { t: 'Keterangan', l: 1 }]; rows = ids.map(id => { const ab = absensiOf(id, t); return base(id).concat([absensiPill(ab.kode, ''), esc(ab.why)]); }); }
+  popOpen(f.label, `${ids.length} driver`, esc(f.tip), heads, rows, (k === 'runOpen' || k === 'runDone' || k === 'antriOrder') ? resume.replace('</div>', '<span class="note">tiap driver dihitung menurut shipment dengan tender terbaru</span></div>') : resume, k === 'offAis' ? true : (k === 'runOpen' || k === 'runDone' || k === 'antriOrder') ? 'xwide' : false);
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-spk],[data-tot],[data-kode],[data-flow]'); if (!b) return; if (b.dataset.spk) showSpk(b.dataset.spk); else if (b.dataset.tot) showTot(b.dataset.tot); else if (b.dataset.kode) showKode(b.dataset.kode); else if (b.dataset.flow) showFlow(b.dataset.flow); });
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-spk],[data-tot],[data-kode],[data-flow]')) { e.preventDefault(); e.target.click(); } });
 // ---- Status P2H per UNIT (kunci = nopol, spasi/strip/titik diabaikan) ----
 const normPlat = s => String(s == null ? '' : s).toUpperCase().replace(/[^A-Z0-9]/g, '');
 // catatan terbaru pada/ sebelum akhir tanggal aplikasi (baris format lama tanpa waktu dianggap selalu berlaku)
@@ -1194,7 +1415,7 @@ function p2hCell(nopol, day) {
   const tip = [r.key >= 0 ? 'Inspeksi ' + soTxt(r.key) + ', berlaku sampai ' + untilTxt(r.key) : '', r.note ? 'Item tidak OK: ' + r.note : ''].filter(Boolean).join(' · ');
   return `<span class="pill ${p2hClass(r.st)}"${tip ? ` title="${esc(tip)}"` : ''}>${esc(r.st)}</span>`;
 }
-// ---- Aging SJ Outs. per driver (angka terbesar = SJ terlama) ----
+// ---- SJ Outs. (hari) per driver (angka terbesar = SJ terlama) ----
 const sjUsable = () => S.sjRows.length > 0 && S.sjRows[0].length >= 7;
 function sjByDriver(day) { const m = new Map(); if (!sjUsable()) return m; for (const r of sjRowsView(day)) { if (!m.has(r.id)) m.set(r.id, []); m.get(r.id).push(r); } return m; }
 function sjCell(id, m) {
@@ -1225,9 +1446,9 @@ function applyLogo() { const b = $('#brandIcon'); if (!b || b.dataset.logo === '
 function applySettings() { S.settings = { ...DEFAULTS }; applyLogo(); }   // parameter DIKUNCI (tidak bisa diubah pengguna): nilai tetap = DEFAULTS; isi lama di server diabaikan
 function applyMasters() {
   S.masterDB = S.mDriverDoc && Array.isArray(S.mDriverDoc.rows)
-    ? S.mDriverDoc.rows.map(r => ({ id: r[0], nama: nmUp(r[1]), status: r[2] || '', aktif: r[3], nonaktif: r[4] })) : [...initialMasterDrivers];
+    ? S.mDriverDoc.rows.map(r => ({ id: r[0], nama: nmUp(r[1]), status: r[2] || '', aktif: r[3], nonaktif: r[4], pool: normPool(r[5]) || OWN_POOL })) : [...initialMasterDrivers];   // kolom POOL kosong / data lama tanpa kolom POOL = POOL NAGRAK TRAILER
   S.unitDB = S.mUnitDoc && Array.isArray(S.mUnitDoc.rows)
-    ? S.mUnitDoc.rows.map(r => ({ nopol: r[0], type: r[1], sub: r[2] || '', aktif: r[3], nonaktif: r[4] })) : [...initialMasterUnits];
+    ? S.mUnitDoc.rows.map(r => ({ nopol: r[0], type: r[1], sub: r[2] || '', aktif: r[3], nonaktif: r[4], pool: normPool(r[5]) || OWN_POOL })) : [...initialMasterUnits];
 }
 applyMasters();
 
@@ -1299,7 +1520,7 @@ function renderListDriver() {
   $('#ldInfo').innerHTML = `<span class="pill c-OR" title="Driver yang bisa langsung masuk antrian">AVA</span> <b>${nAva}</b> · <span class="pill c-O" title="Belum bisa langsung masuk antrian">NOT AVA</span> <b>${rowsAll.length - nAva}</b>`;
   const rows = rowsAll.filter(d => !q || d.id_driver.toLowerCase().includes(q) || d.nama.toLowerCase().includes(q) || noteDriver(d.id_driver).toLowerCase().includes(q));
   // urutan: kode X di atas, lalu OR, AIS, S, O, N/A; dalam tiap kode, absen tertua (jam Absen MTA paling awal) di atas, yang tanpa jam di bawahnya
-  const KO = { X: 0, OR: 1, AIS: 2, O: 3, S: 4, 'N/A': 5 };
+  const KO = { X: 0, OR: 1, AIS: 3, O: 4, S: 5, 'N/A': 6 };
   // X di atas; lalu OR yang sudah AVA (shipment terakhir closed di GPS Tracking) diurutkan menurut JAM CLOSED, bukan jam absen; lalu OR lain, AIS, O, N/A menurut jam absen
   const grp = d => (d.kode === 'X' ? 0 : d.kode === 'OR' ? (d.status_lokasi === 'AVA' ? 1 : 2) : (KO[d.kode] ?? 9) + 1);
   const byTime = (x, y) => (x && y ? (x < y ? -1 : x > y ? 1 : 0) : x ? -1 : y ? 1 : 0);
@@ -1432,8 +1653,8 @@ const laCols = sjm => [
   { label: 'Nopol Unit', cls: 'l', get: x => x.d.nopol_unit || '-' }, { label: 'Tipe Unit', cls: 'l', get: x => x.d.type_unit || 'Otomatis' },
   { label: 'Status P2H', get: x => (String(x.d.nopol_unit || '').trim() ? (p2hOf(x.d.nopol_unit) || 'N/A') : '') },
   { label: 'Status FMS BD', get: x => (String(x.d.nopol_unit || '').trim() ? unitStatus(x.d.nopol_unit) : '') },
-  { label: 'Absen MTA', get: x => absenStr(x.d) }, { label: 'Antri', get: x => antriStr(x.d) }, { label: 'Status Order', get: x => orderLabel(x.o) },
-  { label: 'Aging SJ Outs.(hari)', get: x => agingOf(x.d.id, sjm) }, { label: 'Depo', cls: 'l', get: x => x.d.depo || '-' }, { label: 'Keterangan', cls: 'l', get: x => x.d.keterangan || '-' },
+  { label: 'Absen MTA', get: x => shortDT(absenStr(x.d)) }, { label: 'Antri', get: x => shortDT(antriStr(x.d)) }, { label: 'Status Order', get: x => orderLabel(x.o) },
+  { label: 'SJ Outs. (hari)', get: x => agingOf(x.d.id, sjm) }, { label: 'Depo', cls: 'l', get: x => x.d.depo || '-' }, { label: 'Keterangan', cls: 'l', get: x => x.d.keterangan || '-' },
   { label: 'Putaran', get: x => `Ke-${x.d.round || 1}${x.d.retired ? ' (selesai)' : ''}` }
 ];
 function renderListAntrian() {
@@ -1459,14 +1680,14 @@ function renderListAntrian() {
     <td class="l">${typeCell(d.type_unit, 'Otomatis')}</td>
     <td class="wrap">${p2hCell(d.nopol_unit)}</td>
     <td class="wrap">${unitCell(d.nopol_unit)}</td>
-    <td class="mono wrap dt">${dtHtml(absenStr(d))}</td>
-    <td class="mono wrap dt"><b>${dtHtml(antriStr(d))}</b>${d.antri_edit ? '<div class="note" title="Jam antri diubah manual">diedit</div>' : ''}${d.retired ? '' : `<button class="ibtn ed" data-act="edit-antri" data-key="${esc(qkey(d))}" title="Ubah jam antri (jaga-jaga lupa klik +)" aria-label="Ubah jam antri">${IC_EDIT}</button>`}</td>
+    <td class="mono wrap dt">${dtHtml(shortDT(absenStr(d)))}</td>
+    <td class="mono wrap dt"><b>${dtHtml(shortDT(antriStr(d)))}</b>${d.antri_edit ? '<div class="note" title="Jam antri diubah manual">diedit</div>' : ''}${d.retired ? '' : `<button class="ibtn ed" data-act="edit-antri" data-key="${esc(qkey(d))}" title="Ubah jam antri (jaga-jaga lupa klik +)" aria-label="Ubah jam antri">${IC_EDIT}</button>`}</td>
     <td>${orCell(d, o)}</td>
     <td>${sjCell(d.id, sjm)}</td>
     <td class="l ft">${qdDepoCell(d)}</td>
     <td class="l ft2"><input type="text" class="cell-in" data-id="${esc(d.id)}" data-key="${esc(qkey(d))}" data-f="keterangan" value="${esc(d.keterangan)}" title="${esc(d.keterangan)}" placeholder="Keterangan..."${d.retired ? ' disabled' : ''}></td>
     <td>${rndCell(d)}</td>
-    <td class="act">${(!d.retired && o.st === 'SUDAH') ? requeueBtn(d, t) : ''}<button class="ibtn del" data-act="del" data-id="${esc(d.id)}" data-key="${esc(qkey(d))}" title="${d.retired ? 'Hapus baris putaran ini' : 'Hapus dari antrian'}" aria-label="Hapus dari antrian">${IC_DEL}</button></td>
+    <td class="act"><div class="act2"><span class="rq-slot">${(!d.retired && o.st === 'SUDAH') ? requeueBtn(d, t) : ''}</span><button class="ibtn del" data-act="del" data-id="${esc(d.id)}" data-key="${esc(qkey(d))}" title="${d.retired ? 'Hapus baris putaran ini' : 'Hapus dari antrian'}" aria-label="Hapus dari antrian">${IC_DEL}</button></div></td>
   </tr>`).join('');
   list.forEach(d => { if (d.isNew && S.pending[d.key]) S.pending[d.key].isNew = false; });
   refreshUnitList();
@@ -1495,7 +1716,7 @@ async function removeFromAntrian(idOrKey) {
 }
 function clearAntrian() {
   if (!antrian().length) return;
-  askConfirm('Reset antrian?', 'Semua driver di List Antrian akan dihapus untuk <b>semua orang</b> yang membuka aplikasi ini. Riwayat hari ini tetap tersimpan di History Antrian.', 'Reset Antrian', async () => {
+  askConfirm('Reset antrian?', 'Semua driver di List Antrian akan dihapus untuk <b>semua orang</b> yang membuka aplikasi ini. Riwayat hari ini tetap tersimpan di Resume &amp; History.', 'Reset Antrian', async () => {
     const ok = await dbWrite(() => dbSet('app/queue', { items: {} }));
     if (ok) { toast('Antrian berhasil direset.'); scheduleHistorySave(); }
   });
@@ -1523,10 +1744,26 @@ async function handleUnitChange(idOrKey, input) {
 
 /* ---------- kartu status ---------- */
 // sebaran Kode Absensi seluruh driver aktif (OFF = kode O; N/A = tidak ada kode absensi hari itu)
-function kodeTotals(t) {
+function kodeTotals(t, pop) {
   const c = { X: 0, OR: 0, OFF: 0, AIS: 0, 'N/A': 0 };
-  activeDrivers().forEach(d => { const k = absensiOf(d.id, t).kode; if (k === 'X') c.X++; else if (k === 'OR') c.OR++; else if (k === 'O') c.OFF++; else if (k === 'AIS') c.AIS++; else c['N/A']++; });
+  (pop || activeDriversAt(t)).forEach(d => { const k = absensiOf(d.id, t).kode; if (k === 'X') c.X++; else if (k === 'OR') c.OR++; else if (k === 'O') c.OFF++; else if (k === 'AIS') c.AIS++; else c['N/A']++; });
   return c;
+}
+// nomor shipment (DOTS) milik driver pada tanggal onroad `day` (= terbesar antara Tanggal Tender dan Execution Date), diurut menurut jam tender, dipisah koma
+const dayShipNos = (id, day) => (shipCount(id, day) > 0 ? shipRowsOn(id, day) : []).slice().sort((a, b) => (a.td * 1440 + a.tm) - (b.td * 1440 + b.tm) || (a.ship < b.ship ? -1 : 1)).map(s => s.ship).join(',');
+// ringkasan harian (tab History): angka kartu Dashboard untuk satu tanggal. snap = snapshot riwayat tanpa ringkasan tersimpan: populasi driver dan antrian diambil dari snapshot
+function daySummary(day, snap) {
+  let pop = null, q = null, actSet = null;
+  if (snap) {
+    const ids = new Set(); (snap.drivers || []).forEach(r => ids.add(r[0])); (snap.antrian || []).forEach(r => ids.add(r[0]));
+    pop = [...ids].map(id => ({ id })); actSet = ids; q = new Map();
+    (snap.antrian || []).filter(r => !r[16]).forEach(r => q.set(r[0], { ov: { st: /^SUDAH/.test(histOrder(r)) ? 'SUDAH' : 'BELUM' }, nopol_unit: r[4], type_unit: r[5] }));
+  }
+  const dt = dayTotals(day, actSet), fl = flowTotals(day, dt.best, q, pop), kt = kodeTotals(day, pop);
+  let nOr = 0; for (const d of (pop || activeDriversAt(day))) if (!dt.best.has(d.id) && absensiOf(d.id, day).kode === 'OR') nOr++;
+  const sp = dt.sp.SPK; let xa = 0, xb = 0;   // driver berkode X menurut jam absen (jam Masuk terbaru dari Monitoring): 00.00-11.59 dan 12.00-23.59; X tanpa jam tidak masuk keduanya
+  for (const d of (pop || activeDriversAt(day))) { const ab = absensiOf(d.id, day); if (ab.kode === 'X' && ab.time) { if (+String(ab.time).slice(0, 2) < 12) xa++; else xb++; } }
+  return { v: 1, a: [fl.xBelum, fl.xAntri, fl.antriOrder, fl.runOpen, fl.runDone], b: [nOr, dt.best.size], c: [kt.X, kt.OR, kt.OFF, kt.AIS, kt['N/A']], x: [xa, xb], d: [sp.t20, sp.t40, sp.np, sp.oth] };
 }
 // ---- Status All Driver: setiap driver aktif masuk TEPAT SATU kelompok (jumlah semua kelompok = jumlah driver aktif) ----
 // urutan penentuan: kode N/A -> N/A; kode AIS / O -> AIS + OFF; sudah di List Antrian -> Antri & sudah diorder / Absen X & sudah antri;
@@ -1546,22 +1783,22 @@ const FLOW = [
 const mkSplit = () => ({ t20: 0, t40: 0, oth: 0, np: 0, types: {} });
 const addSplit = (o, key, tp) => { o[key]++; if (key === 'oth') { const k = String(tp || '').trim() || '(kosong)'; o.types[k] = (o.types[k] || 0) + 1; } };
 const queueSplitKey = it => (!String(it.nopol_unit || '').trim() || !String(it.type_unit || '').trim() ? 'np' : grpKey(truckGroup(it.type_unit)));
-const NP_TIP = { xAntri: 'N/A = nopolnya belum diisi di List Antrian, jadi tipe unitnya belum diketahui', antriOrder: 'N/A = nopolnya belum diisi di List Antrian, jadi tipe unitnya belum diketahui', runOpen: 'N/A = tanpa shipment hari ini di DOTS Report (mis. OR dari hari sebelumnya), jadi nopol dan tipe unitnya belum diketahui', runDone: 'N/A = tanpa shipment hari ini di DOTS Report, jadi nopol dan tipe unitnya belum diketahui' };
+const NP_TIP = { xAntri: 'N/A = nopolnya belum diisi di List Antrian, jadi tipe unitnya belum diketahui', antriOrder: 'N/A = nopolnya belum diisi di List Antrian, jadi tipe unitnya belum diketahui', runOpen: 'N/A = tanpa shipment hari ini di DOTS Report (mis. OR dari hari sebelumnya), atau nopol shipment kosong / tidak ada di Master Unit, jadi tipe unitnya belum diketahui', runDone: 'N/A = nopol shipment kosong atau tidak ada di Master Unit, jadi tipe unitnya belum diketahui' };
 const splitHtml = (k, sp) => sp ? `<div class="kf-split"><span>20 FT <b>${sp.t20}</b></span> <span>40 FT <b>${sp.t40}</b></span>${sp.oth ? ` <span class="oth" title="${esc(othTip(sp))}">Lainnya <b>${sp.oth}</b></span>` : ''} <span class="np" title="${esc(NP_TIP[k])}">N/A <b>${sp.np}</b></span></div>` : '';
-function flowTotals(t, best) {
-  const c = { xBelum: 0, xAntri: 0, antriOrder: 0, runOpen: 0, runDone: 0, offAis: 0, na: 0, late: 0, sp: { xAntri: mkSplit(), antriOrder: mkSplit(), runOpen: mkSplit(), runDone: mkSplit() } };
+function flowTotals(t, best, qOv, pop) {   // qOv: Map antrian riwayat {ov: {st}, nopol_unit, type_unit}; pop: populasi driver riwayat
+  const c = { xBelum: 0, xAntri: 0, antriOrder: 0, runOpen: 0, runDone: 0, offAis: 0, na: 0, late: 0, mem: { xBelum: [], xAntri: [], antriOrder: [], runOpen: [], runDone: [], offAis: [], na: [] }, sp: { xAntri: mkSplit(), antriOrder: mkSplit(), runOpen: mkSplit(), runDone: mkSplit() } };
   best = best || dayTotals(t).best;
-  const q = new Map(antriAktif().map(a => [a.id, a])), cs = closeSet(), gst = new Map(S.gpsRows.map(r => [r[0], r[4]]));
-  for (const d of activeDrivers()) {
+  const q = qOv || new Map(antriAktif().map(a => [a.id, a])), cs = closeSet(), gst = new Map(S.gpsRows.map(r => [r[0], r[4]]));
+  for (const d of (pop || activeDriversAt(t))) {
     const ab = absensiOf(d.id, t);
-    if (ab.kode === 'N/A') { c.na++; continue; }
-    if (ab.kode === 'AIS' || ab.kode === 'O' || ab.kode === 'S') { c.offAis++; continue; }
+    if (ab.kode === 'N/A') { c.na++; c.mem.na.push(d.id); continue; }
+    if (ab.kode === 'AIS' || ab.kode === 'O' || ab.kode === 'S') { c.offAis++; c.mem.offAis.push(d.id); continue; }
     const sh = shipCount(d.id, t) > 0 ? shipRowsOn(d.id, t) : [], item = q.get(d.id);
-    if (item) { const o = orderState(item, t), k = o.st === 'SUDAH' ? 'antriOrder' : 'xAntri'; c[k]++; addSplit(c.sp[k], queueSplitKey(item), item.type_unit); continue; }
+    if (item) { const o = item.ov || orderState(item, t), k = o.st === 'SUDAH' ? 'antriOrder' : 'xAntri'; c[k]++; c.mem[k].push(d.id); addSplit(c.sp[k], queueSplitKey(item), item.type_unit); continue; }
     const bt = best.get(d.id);
-    if (sh.length) { const k = sh.every(s => cs.has(gst.get(s.ship))) ? 'runDone' : 'runOpen'; c[k]++; if (bt) addSplit(c.sp[k], grpKey(bt.g), bt.tp); else c.sp[k].np++; continue; }
-    if (ab.kode === 'OR') { c.runOpen++; c.sp.runOpen.np++; continue; }
-    c.xBelum++;
+    if (sh.length) { const k = sh.every(s => cs.has(gst.get(s.ship))) ? 'runDone' : 'runOpen'; c[k]++; c.mem[k].push(d.id); if (bt && bt.g !== 'n') addSplit(c.sp[k], grpKey(bt.g), bt.ut); else c.sp[k].np++; continue; }
+    if (ab.kode === 'OR') { c.runOpen++; c.mem.runOpen.push(d.id); c.sp.runOpen.np++; continue; }
+    c.xBelum++; c.mem.xBelum.push(d.id);
   }
   return c;
 }
@@ -1576,22 +1813,20 @@ function updateDashboard() {
   const t = todaySerial(), act = activeDrivers(), inQ = new Set(antriAktif().map(a => a.id)), kt = kodeTotals(t), dt = dayTotals(t);
   $('#count-aktif').textContent = act.length;
   { let nOr = 0, nShip = 0; for (const d of act) { if (dt.best.has(d.id)) nShip++; else if (absensiOf(d.id, t).kode === 'OR') nOr++; }   // Total driver OR hari ini = Absen OR (kode OR yang belum ber-shipment) + Tender hari ini (semua kode, termasuk OR yang sudah di-tender); 1 driver 1x
-    $('#count-ortot').textContent = nOr + nShip; $('#ortot-detail').innerHTML = `<span title="Driver berkode absen OR yang belum punya shipment hari ini (yang sudah di-tender pindah ke Tender hari ini)">Absen OR <b>${nOr}</b></span> <span title="Semua driver yang punya shipment hari ini, apa pun Kode Absensinya (termasuk yang berkode OR)">+ Tender hari ini <b>${nShip}</b></span>`; }
+    $('#count-ortot').textContent = nOr + nShip; $('#ortot-detail').innerHTML = `<span class="clk" role="button" tabindex="0" data-tot="absen" title="Driver berkode absen OR yang belum punya shipment hari ini (yang sudah di-tender pindah ke Tender hari ini) · klik untuk melihat daftar driver">Absen OR <b id="ortot-absen">${nOr}</b></span> <span class="clk" role="button" tabindex="0" data-tot="tender" title="Semua driver yang punya shipment hari ini, apa pun Kode Absensinya (termasuk yang berkode OR) · klik untuk melihat daftar driver">+ Tender hari ini <b id="ortot-ship">${nShip}</b></span>`; }
   const fl = flowTotals(t, dt.best), flN = FLOW.reduce((a, f) => a + fl[f.k], 0);
   $('#flow-sub').innerHTML = `dari <b class="kf-n">${act.length}</b> driver aktif` + (flN !== act.length ? ` <span style="color:var(--danger)">· jumlah status ${flN} tidak sama dengan total</span>` : '');
   const totQ = antriAktif().length;
-  $('#flow-grid').innerHTML = FLOW.map(f => `<div class="kf${f.k === 'na' ? ' na' : ''}" title="${esc(f.tip)}"><div class="l"><i class="dot" style="background:${f.color || 'transparent'}"></i>${esc(f.label)}</div><div class="vrow"><div class="v" data-k="${f.k}">${fl[f.k]}</div>${splitHtml(f.k, fl.sp[f.k])}</div><div class="ps">${(f.k === 'xAntri' || f.k === 'antriOrder') ? `<div class="p">${totQ ? (fl[f.k] / totQ * 100).toFixed(1) : '0.0'}% dari antrian</div>` : `<div class="p">${act.length ? (fl[f.k] / act.length * 100).toFixed(1) : '0.0'}% dari total</div>`}</div></div>`).join('');
-  $('#aktif-break').innerHTML = ['X', 'OR', 'OFF', 'AIS', 'N/A'].map(k => `<span class="ch ch-${k === 'N/A' ? 'na' : k.toLowerCase()}" title="${esc(KODE_TIP[k])}">${k} <b>${kt[k]}</b></span>`).join('');
+  $('#flow-grid').innerHTML = FLOW.map(f => `<div class="kf${f.k === 'na' ? ' na' : ''}" title="${esc(f.tip)}"><div class="l"><i class="dot" style="background:${f.color || 'transparent'}"></i>${esc(f.label)}</div><div class="vrow"><div class="v clk" data-k="${f.k}" data-flow="${f.k}" role="button" tabindex="0" title="Klik untuk melihat daftar driver">${fl[f.k]}</div>${splitHtml(f.k, fl.sp[f.k])}</div><div class="ps">${(f.k === 'xAntri' || f.k === 'antriOrder') ? `<div class="p">${totQ ? (fl[f.k] / totQ * 100).toFixed(1) : '0.0'}% dari antrian</div>` : `<div class="p">${act.length ? (fl[f.k] / act.length * 100).toFixed(1) : '0.0'}% dari total</div>`}</div></div>`).join('');
+  $('#aktif-break').innerHTML = ['X', 'OR', 'OFF', 'AIS', 'N/A'].map(k => `<span class="ch clk ch-${k === 'N/A' ? 'na' : k.toLowerCase()}" role="button" tabindex="0" data-kode="${k}" title="${esc(KODE_TIP[k])} · klik untuk melihat daftar driver">${k} <b>${kt[k]}</b></span>`).join('');
   const hint = 'Upload ulang DOTS Report untuk rincian';
   const q = antriAktif(), total = q.length, nOld = antrian().length - total, oc = { SUDAH: 0, BELUM: 0 }; q.forEach(a => { const o = orderState(a, t); oc[o.st]++; });
   const rp = repeatParts();
   $('#laInfo').innerHTML = rp.map(p => `<b>${p.n}</b> driver yang sudah ${p.k}x antri`).join(' · ');   // hanya tampil bila ada driver yang antri lebih dari 1x
-  $('#count-or').textContent = dt.or.n;
-  $('#or-detail').innerHTML = !dt.or.n ? '' : dt.hasType ? detailHtml(dt.or) : hint + ' 20/40 FT';
-  for (const k of ['SPK']) {
+    for (const k of ['SPK']) {
     const id = k.toLowerCase(), o = dt.sp[k], any = S.dotsRows.length > 0;
     $('#count-' + id).textContent = o.n;
-    $('#' + id + '-detail').innerHTML = !any ? '' : !dt.hasTS || !dt.hasFPT ? hint + ' SPK/SPO (status FPT)' : (o.n && dt.hasType ? detailHtml(o) : '');
+    $('#' + id + '-detail').innerHTML = !any ? '' : !dt.hasTS || !dt.hasFPT ? hint + ' SPK/SPO (status FPT)' : (o.n && dt.hasType ? detailHtml(o, 'spk') : '');
   }
 }
 
@@ -1625,7 +1860,7 @@ function buildSnapshot(day) {
   const q = antrian(), inQ = new Set(q.filter(a => !a.retired).map(a => a.id)), sjm = sjByDriver(day);
   const sjOf = id => { const rs = sjm.get(id) || [], ag = rs.map(r => r.aging).filter(x => x != null); return [ag.length ? Math.max(...ag) : null, rs.length]; };
   return {
-    date: dateKey(day), savedAt: Date.now(),
+    date: dateKey(day), savedAt: Date.now(), summary: daySummary(day),
     drivers: activeDrivers().filter(d => !inQ.has(d.id)).map(d => { const sa = statusAntrianOf(d.id, day); return [d.id, d.nama, sa.ab.kode, sa.status, absenMtaOf(sa.ab, day)]; }),
     antrian: q.map(a => [a.id, a.nama, absenStr(a) === '-' ? '' : absenStr(a), a.depo || '', a.nopol_unit || '', a.type_unit || '', a.keterangan || '', antriStr(a), shipCount(a.id, day), ...sjOf(a.id), p2hOf(a.nopol_unit, day), klinikOf(a.id, day), unitStatus(a.nopol_unit, day), orderLabel(orderState(a, day)), a.round || 1, a.retired ? 1 : 0, (orderState(a, day).remark || '')])
   };
@@ -1648,7 +1883,7 @@ const histOrder = r => { const s = r[14] || orLabel(r[8]); return (s === 'LEWAT 
 const histOrderCell = r => { const s = histOrder(r); return s === 'SUDAH (manual)' ? `<span class="pill c-OR" title="${esc('Ditandai SUDAH manual' + (r[17] ? ': ' + r[17] : ''))}">SUDAH</span><div class="note">manual</div>` : s === 'SUDAH' ? `<span class="pill c-OR">SUDAH</span><div class="note">${r[8]} shipment</div>` : '<span class="pill c-O">BELUM</span>'; };
 async function loadHistory(k) {
   if (H.cache[k]) return H.cache[k];
-  try { const s = await DB.doc('history/' + k).get(); H.cache[k] = s.exists ? s.data() : { date: k, drivers: [], antrian: [], missing: true }; const c = H.cache[k]; ['drivers', 'antrian'].forEach(f => { c[f] = (c[f] || []).map(r => { r = [...r]; r[1] = nmUp(r[1]); return r; }); }); }
+  try { const s = await DB.doc('history/' + k).get(); H.cache[k] = s.exists ? s.data() : { date: k, drivers: [], antrian: [], missing: true }; const c = H.cache[k]; const refD = serialOfKey(k); /* snapshot lama berkode ADJ dibaca sebagai OR */ c.drivers = (c.drivers || []).map(r => { r = [...r]; r[1] = nmUp(r[1]); if (r[2] === 'ADJ') r[2] = 'OR'; r[4] = withYear(r[4], refD); return r; }); c.antrian = (c.antrian || []).map(r => { r = [...r]; r[1] = nmUp(r[1]); r[2] = withYear(r[2], refD); r[7] = withYear(r[7], refD); return r; }); }
   catch (e) { H.cache[k] = { date: k, drivers: [], antrian: [], missing: true }; }
   return H.cache[k];
 }
@@ -1667,7 +1902,7 @@ async function renderHistory() {
   const colsHA = [{ label: 'ID Driver', cls: 'l', get: r => r[0] }, { label: 'Nama', cls: 'l', get: r => r[1] }, { label: 'Status Klinik', get: r => r[12] || 'N/A' }, { label: 'Nopol Unit', cls: 'l', get: r => r[4] || '-' }, { label: 'Tipe Unit', cls: 'l', get: r => r[5] || '-' },
     { label: 'Status P2H', get: r => r[11] || (r[4] ? 'N/A' : '') }, { label: 'Status FMS BD', get: r => ((r[13] && r[13] !== '-' && r[13] !== 'N/A') ? r[13] : (r[4] ? 'N/A' : '')) },
     { label: 'Absen MTA', get: r => r[2] || '-' }, { label: 'Antri', get: r => r[7] || '-' }, { label: 'Status Order', get: r => histOrder(r) },
-    { label: 'Aging SJ Outs.(hari)', get: r => (r[9] == null ? '-' : r[9]) }, { label: 'Depo', cls: 'l', get: r => r[3] || '-' }, { label: 'Keterangan', cls: 'l', get: r => r[6] || '-' }, { label: 'Putaran', get: r => histRound(r) }];
+    { label: 'SJ Outs. (hari)', get: r => (r[9] == null ? '-' : r[9]) }, { label: 'Depo', cls: 'l', get: r => r[3] || '-' }, { label: 'Keterangan', cls: 'l', get: r => r[6] || '-' }, { label: 'Putaran', get: r => histRound(r) }];
   SFREG.hd = { names: colsHD.map(c => c.label), matrix: () => sfMatrix(d.drivers, colsHD), render: renderHistory };
   SFREG.ha = { names: colsHA.map(c => c.label), matrix: () => sfMatrix(d.antrian, colsHA), render: renderHistory };
   const viewD = sfApply('hd', d.drivers, colsHD), viewA = sfApply('ha', d.antrian, colsHA);
@@ -1679,16 +1914,87 @@ async function renderHistory() {
   const infoD = d.missing ? '' : `<span class="hd-info" id="hDInfo"><span class="pill c-OR" title="Driver yang bisa langsung masuk antrian">AVA</span> <b>${nAvaH}</b> · <span class="pill c-O" title="Belum bisa langsung masuk antrian">NOT AVA</span> <b>${d.drivers.length - nAvaH}</b></span>`;
   const dr = viewD.map((r, i) => `<tr><td class="num">${i + 1}</td><td class="l">${esc(r[0])}</td><td class="l">${esc(r[1])}</td><td>${ABS_SET.has(r[2]) ? absensiPill(r[2], '') : naPill('')}</td><td class="mono wrap dt">${mtaHtml(r[4])}</td><td><span class="pill ${r[3] === 'AVA' ? 'c-OR' : 'c-O'}">${esc(r[3])}</span></td></tr>`).join('') || `<tr><td colspan="6" class="empty-row">Tidak ada data</td></tr>`;
   const an = viewA.map((r, i) => `<tr class="${r[16] ? 'retired' : ''}${/^SUDAH/.test(histOrder(r)) ? ' so-ok' : ''}"><td class="num">${i + 1}</td><td class="l">${esc(r[0])}</td><td class="l">${esc(r[1])}</td><td class="wrap">${r[12] ? `<span class="pill ${stClass(r[12])}">${esc(r[12])}</span>` : naPill('')}</td><td class="l">${esc(r[4]) || '-'}</td><td class="l">${typeCell(r[5], '-')}</td><td class="wrap">${r[11] ? `<span class="pill ${p2hClass(r[11])}">${esc(r[11])}</span>` : (r[4] ? naPill('') : '')}</td><td class="wrap">${r[13] && r[13] !== '-' && r[13] !== 'N/A' ? `<span class="pill ${r[13] === 'BD' ? 'c-NG' : 'c-OR'}">${esc(r[13])}</span>` : (r[4] ? naPill('') : '')}</td><td class="mono wrap dt">${dtHtml(r[2])}</td><td class="mono wrap dt">${dtHtml(r[7])}</td><td class="wrap">${histOrderCell(r)}</td><td class="wrap">${r[9] == null ? '<span class="note">-</span>' : `<span class="age${r[9] >= S.settings.agingRed ? ' red' : ''}">${r[9]}</span>${r[10] > 1 ? `<div class="note">${r[10]} SJ</div>` : ''}`}</td><td class="l">${esc(r[3]) || '-'}</td><td class="l">${esc(r[6]) || '-'}</td><td>${rndCell({ round: r[15] || 1, retired: !!r[16] })}</td></tr>`).join('') || `<tr><td colspan="15" class="empty-row">Tidak ada driver di antrian pada tanggal ini</td></tr>`;
-  el.innerHTML = `<div class="page-h"><h2>History Antrian</h2><p>List Driver &amp; List Antrian beserta remarks per tanggal.</p></div>
+  el.innerHTML = `<div class="page-h hist-ph"><div><h2>Resume &amp; History</h2><p>Resume harian, List Driver &amp; List Antrian beserta remarks per tanggal.</p></div><button class="btn primary" id="histDl" title="Excel berisi Resume (rentang terpilih), List Driver, dan List Antrian pada tanggal terpilih">${IC_DL}Download Excel</button></div>
+  <div class="panel" id="hSum"><h3><span class="tt" title="Angka kartu Dashboard per tanggal: Status All Driver, Total driver OR hari ini, Kode Absensi Semua Driver, dan SPK tender (by Unit). Tanggal tanpa data tersimpan ditulis -."><span>Resume</span><i class="tti">i</i></span></h3><div id="hsBody"></div></div>
   <div class="hist-bar"><label>Tanggal <input type="date" id="histSel" value="${H.sel}" max="${tk}" aria-label="Pilih tanggal"></label>
-    <span class="note">${esc(saved)}</span>
-    <button class="btn primary grow" id="histDl">${IC_DL}Download Excel</button></div>
+    <span class="note">${esc(saved)}</span><span class="note">Tanggal ini berlaku untuk List Driver dan List Antrian di bawah.</span></div>
   <div class="panel"><h3>List Driver${infoD}<span class="grow">${sfResetBtn('hd')}<span class="badge-n">${viewD.length !== d.drivers.length ? viewD.length + ' dari ' : ''}${d.drivers.length} driver</span></span></h3><p class="desc">Driver yang tidak sedang berada di antrian pada tanggal tersebut.</p>
     <div class="tbl-wrap"><table class="t">${sfHead('hd', colsHD)}<tbody>${dr}</tbody></table></div></div>
 <div class="panel"><h3>List Antrian${infoA}<span class="grow">${sfResetBtn('ha')}<span class="badge-n">${viewA.length !== d.antrian.length ? viewA.length + ' dari ' : ''}${d.antrian.length} driver</span></span></h3><p class="desc">Kolom sama dengan Dashboard Antrian (tanpa Aksi). Remarks (Depo, Nopol, Keterangan) sesuai yang diisi di Dashboard Antrian. Baris berlatar hijau = Status Order SUDAH.</p>
     <div class="tbl-wrap"><table class="t">${sfHead('ha', colsHA)}<tbody>${an}</tbody></table></div></div>`;
   $('#histSel').onchange = e => { H.sel = serialOfKey(e.target.value) != null ? e.target.value : tk; renderHistory(); };
   $('#histDl').onclick = () => downloadHistory(d);
+  renderHistSum();
+}
+// ===== Resume: angka kartu Dashboard per tanggal (14 hari terakhir / bulan / rentang tanggal) =====
+const HS = { mode: '14', y: null, m: null, from: null, to: null };
+const MON_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const HS_A = ['Absen X & belum antri', 'Sudah antri & belum diorder', 'Antri & sudah diorder', 'Menjalankan order & belum selesai', 'Menjalankan order & sudah selesai'];
+const histAvail = () => [...new Set([...(S.config.historyDates || []), dateKey(todaySerial())])].sort();
+async function histSummaryOf(k) {
+  if (k === dateKey(todaySerial())) return daySummary(todaySerial());
+  const d = await loadHistory(k);
+  if (!d || d.missing || !((d.drivers || []).length || (d.antrian || []).length)) return null;
+  if (d.summary && d.summary.v === 1) return d.summary.x ? d.summary : Object.assign({}, d.summary, { x: daySummary(serialOfKey(k), d).x });   // ringkasan lama tanpa pembagian X: dihitung dari snapshot + data sekarang
+  return daySummary(serialOfKey(k), d);
+}
+function histRange(avail) {
+  const today = todaySerial(), minS = serialOfKey(avail[0]), maxS = serialOfKey(avail[avail.length - 1]);
+  if (HS.mode === 'bulan') {
+    const months = new Set(avail.map(k => k.slice(0, 7))); let y = HS.y, m = HS.m;
+    if (y == null || !months.has(y + '-' + pad(m))) { const last = [...months].sort().pop().split('-'); y = +last[0]; m = +last[1]; }
+    HS.y = y; HS.m = m;
+    return { a: ymd(y, m, 1), b: Math.min(ymd(y, m + 1, 1) - 1, today), months };
+  }
+  if (HS.mode === 'tanggal') {
+    let a = HS.from != null ? HS.from : Math.max(minS, maxS - 13), b = HS.to != null ? HS.to : maxS;
+    a = Math.min(Math.max(a, minS), maxS); b = Math.min(Math.max(b, minS), maxS); if (a > b) [a, b] = [b, a];
+    HS.from = a; HS.to = b; return { a, b };
+  }
+  return { a: today - 13, b: today };
+}
+async function histSumCompute() {
+  const avail = histAvail(), R = histRange(avail), days = []; for (let s = R.a; s <= R.b; s++) days.push(s);
+  const have = new Set(avail), sums = await Promise.all(days.map(s => (have.has(dateKey(s)) ? histSummaryOf(dateKey(s)) : null)));
+  const rows = days.map((s, i) => ({ s, sum: sums[i] })), ok = rows.filter(r => r.sum), hasOth = ok.some(r => r.sum.d[3] > 0);
+  const flat = sm => [...sm.a, ...sm.b, sm.x[0], sm.x[1], sm.c[1], sm.c[2], sm.c[3], sm.c[4], sm.d[0], sm.d[1], ...(hasOth ? [sm.d[3]] : []), sm.d[2]];
+  const tot = ok.reduce((a, r) => flat(r.sum).map((v, i) => (a[i] || 0) + v), []), heads = [...HS_A, 'Absen OR', 'Tender hari ini', 'X (00.00-11.59)', 'X (12.00-23.59)', 'OR', 'OFF', 'AIS', 'N/A', '20 FT', '40 FT', ...(hasOth ? ['Lainnya'] : []), 'N/A'];
+  return { avail, R, days, rows, nOk: ok.length, hasOth, flat, tot, heads, NC: heads.length, groups: [['Status All Driver', 5], ['Total driver OR hari ini', 2], ['Kode Absensi Semua Driver', 6], ['SPK tender (by Unit)', hasOth ? 4 : 3]] };
+}
+async function renderHistSum() {
+  const box = $('#hsBody'); if (!box) return;
+  const D = await histSumCompute(); if (!$('#hsBody')) return;
+  const { avail, R, days, rows, nOk, flat, tot, heads, NC, groups } = D, g = i => (i < 5 ? 'g0' : i < 7 ? 'g1' : i < 13 ? 'g0' : 'g1');
+  const head = `<tr><th rowspan="2" class="hs-dt">Tanggal</th>${groups.map(([n, c], gi) => `<th colspan="${c}" class="${gi % 2 ? 'g1' : 'g0'}">${esc(n)}</th>`).join('')}</tr>
+    <tr>${heads.map((n, i) => `<th class="${g(i)}">${esc(n).replace(/\((\d\d\.\d\d-\d\d\.\d\d)\)/, '<span style="white-space:nowrap">($1)</span>')}</th>`).join('')}</tr>`;
+  const body = rows.map(r => `<tr${r.sum ? '' : ' class="hs-gap"'}><td class="hs-dt">${esc(fmtSerial(r.s))}</td>${r.sum ? flat(r.sum).map((v, i) => `<td class="${g(i)}">${v}</td>`).join('') : Array.from({ length: NC }, (_, i) => `<td class="${g(i)}" title="Tidak ada data tersimpan pada tanggal ini">-</td>`).join('')}</tr>`).join('');
+  const foot = `<tr class="hs-tot"><td class="hs-dt">TOTAL</td>${nOk ? tot.map((v, i) => `<td class="${g(i)}">${v}</td>`).join('') : Array.from({ length: NC }, (_, i) => `<td class="${g(i)}">-</td>`).join('')}</tr><tr class="hs-avg"><td class="hs-dt">AVG</td>${nOk ? tot.map((v, i) => `<td class="${g(i)}">${(v / nOk).toFixed(1)}</td>`).join('') : Array.from({ length: NC }, (_, i) => `<td class="${g(i)}">-</td>`).join('')}</tr>`;
+  const minK = avail[0], maxK = avail[avail.length - 1], yrs = [...new Set(avail.map(k => +k.slice(0, 4)))].sort(), mset = R.months || new Set(avail.map(k => k.slice(0, 7)));
+  const ctl = `<div class="hs-bar"><div class="hs-seg" id="hsMode" role="group" aria-label="Rentang tanggal">${[['14', '14 Hari Terakhir'], ['bulan', 'Bulan'], ['tanggal', 'Tanggal']].map(([m, l]) => `<button type="button" class="${HS.mode === m ? 'on' : ''}" data-m="${m}">${l}</button>`).join('')}</div>
+    ${HS.mode === 'bulan' ? `<select id="hsMon" aria-label="Bulan">${MON_ID.map((n, i) => `<option value="${i + 1}"${HS.m === i + 1 ? ' selected' : ''}${mset.has(HS.y + '-' + pad(i + 1)) ? '' : ' disabled'}>${n}</option>`).join('')}</select><select id="hsYr" aria-label="Tahun">${yrs.map(y => `<option value="${y}"${HS.y === y ? ' selected' : ''}>${y}</option>`).join('')}</select>` : ''}
+    ${HS.mode === 'tanggal' ? `<label>Dari <input type="date" id="hsFrom" value="${dateKey(R.a)}" min="${minK}" max="${maxK}"></label><label>Sampai <input type="date" id="hsTo" value="${dateKey(R.b)}" min="${minK}" max="${maxK}"></label>` : ''}
+    <button type="button" class="btn sm" id="hsReset" title="Kembali ke 14 Hari Terakhir">Reset</button>
+    <span class="note" id="hsInfo">${esc(fmtSerial(R.a))} s.d. ${esc(fmtSerial(R.b))} · ${nOk} dari ${days.length} hari ada data tersimpan</span></div>`;
+  box.innerHTML = ctl + (nOk ? '' : '<div class="alert-note">Belum ada data riwayat pada rentang ini.</div>') + `<div class="tbl-wrap hs-wrap" id="hsWrap"><table class="t hs-t" id="hsTable" style="min-width:${82 + 5 * 112 + 58 + 68 + 2 * 82 + (NC - 9) * 52}px"><colgroup><col class="hs-c0">${heads.map((_, i) => `<col class="${i < 5 ? 'hs-cn' : i === 5 ? 'hs-ca' : i === 6 ? 'hs-ct' : i < 9 ? 'hs-cx' : 'hs-ck'}">`).join('')}</colgroup><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>`;
+  const tb = $('#hsTable'); tb.style.setProperty('--hs-h1', tb.querySelector('thead tr:first-child').offsetHeight + 'px'); tb.style.setProperty('--hs-avg', tb.querySelector('tfoot tr.hs-avg').offsetHeight + 'px');   // posisi lengket baris ke-2 header dan baris TOTAL
+  { const wrap = $('#hsWrap'), r0 = tb.querySelector('tbody tr'); if (r0) wrap.style.maxHeight = (tb.querySelector('thead').offsetHeight + r0.offsetHeight * Math.min(7, rows.length) + tb.querySelector('tfoot').offsetHeight + 3) + 'px'; }   // bawaan: 7 baris tanggal terlihat sebelum digulir
+  document.querySelectorAll('#hsMode button').forEach(b => { b.onclick = () => { HS.mode = b.dataset.m; renderHistSum(); }; });
+  if ($('#hsMon')) { $('#hsMon').onchange = e => { HS.m = +e.target.value; renderHistSum(); }; $('#hsYr').onchange = e => { HS.y = +e.target.value; const ms = avail.filter(k => +k.slice(0, 4) === HS.y).map(k => +k.slice(5, 7)); HS.m = Math.max(...ms); renderHistSum(); }; }
+  if ($('#hsFrom')) { $('#hsFrom').onchange = e => { HS.from = serialOfKey(e.target.value); renderHistSum(); }; $('#hsTo').onchange = e => { HS.to = serialOfKey(e.target.value); renderHistSum(); }; }
+  $('#hsReset').onclick = () => { HS.mode = '14'; HS.y = HS.m = HS.from = HS.to = null; renderHistSum(); };
+}
+// sheet Excel "Resume": judul kelompok digabung kiri ke kanan, tanggal Excel asli, baris TOTAL dan AVG di bawah
+function histSumSheet(D) {
+  const r1 = ['Tanggal'], merges = [{ s: { r: 0, c: 0 }, e: { r: 1, c: 0 } }]; let c = 1;
+  D.groups.forEach(([n, k]) => { r1.push(n); for (let i = 1; i < k; i++) r1.push(''); merges.push({ s: { r: 0, c }, e: { r: 0, c: c + k - 1 } }); c += k; });
+  const aoa = [r1, ['', ...D.heads]];
+  D.rows.forEach(r => aoa.push([r.s, ...(r.sum ? D.flat(r.sum) : Array.from({ length: D.NC }, () => '-'))]));
+  aoa.push(['TOTAL', ...(D.nOk ? D.tot : Array.from({ length: D.NC }, () => '-'))]);
+  aoa.push(['AVG', ...(D.nOk ? D.tot.map(v => Math.round(v / D.nOk * 10) / 10) : Array.from({ length: D.NC }, () => '-'))]);
+  const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!merges'] = merges; ws['!cols'] = [{ wch: 12 }, ...D.heads.map(() => ({ wch: 14 }))];
+  for (let i = 0; i < D.rows.length; i++) { const cell = ws['A' + (i + 3)]; if (cell) { cell.t = 'n'; cell.v = D.rows[i].s; cell.z = 'dd-mmm-yy'; } }
+  if (D.nOk) for (let j = 0; j < D.NC; j++) { const cell = ws[XLSX.utils.encode_cell({ r: aoa.length - 1, c: j + 1 })]; if (cell && cell.t === 'n') cell.z = '0.0'; }
+  return ws;
 }
 // Excel: tanggal-jam ditulis sebagai tanggal sungguhan berformat dd-mmm-yy hh:mm (tanpa tanda |); yang hanya tanggal berformat dd-mmm-yy.
 // Teks di layar "28-Oct | 05:08" / "28-Oct" tidak punya tahun, jadi tahunnya diambil dari tanggal acuan (tanggal data / tanggal aplikasi).
@@ -1701,18 +2007,21 @@ function xlsDate(s, refDay) {
   return { t: 'n', v: day + (hasT ? (+m[4] * 60 + +m[5]) / 1440 : 0), z: hasT ? 'dd-mmm-yy hh:mm' : 'dd-mmm-yy' };
 }
 const xlsRows = (rows, refDay) => rows.map(r => r.map(c => (typeof c === 'string' ? xlsDate(c, refDay) : c)));
-function downloadHistory(d) {
-  if (d.missing) { toast('Belum ada data tersimpan untuk tanggal ini.'); return; }
-  const wb = XLSX.utils.book_new();
+async function downloadHistory(d) {
+  const D = await histSumCompute(), wb = XLSX.utils.book_new();
+  if (D.nOk) XLSX.utils.book_append_sheet(wb, histSumSheet(D), 'Resume');
+  if (!d.missing) {
   const ref = serialOfKey(d.date) || todaySerial();
   const w1 = XLSX.utils.aoa_to_sheet([['No', 'ID Driver', 'Nama', 'Kode Absensi', 'Absen MTA', 'Status Antrian'], ...xlsRows(d.drivers.map((r, i) => [i + 1, r[0], r[1], ABS_SET.has(r[2]) ? r[2] : '', r[4] || '', r[3]]), ref)]);
   w1['!cols'] = [6, 14, 30, 11, 17].map(w => ({ wch: w }));
-  const w2 = XLSX.utils.aoa_to_sheet([['No', 'ID Driver', 'Nama', 'Status Klinik', 'Nopol Unit', 'Tipe Unit', 'Status P2H', 'Status FMS BD', 'Absen MTA', 'Antri', 'Status Order', 'Jumlah Shipment', 'Aging SJ Outs.(hari)', 'Depo', 'Keterangan', 'Putaran'],
+  const w2 = XLSX.utils.aoa_to_sheet([['No', 'ID Driver', 'Nama', 'Status Klinik', 'Nopol Unit', 'Tipe Unit', 'Status P2H', 'Status FMS BD', 'Absen MTA', 'Antri', 'Status Order', 'Jumlah Shipment', 'SJ Outs. (hari)', 'Depo', 'Keterangan', 'Putaran'],
     ...xlsRows(d.antrian.map((r, i) => [i + 1, r[0], r[1], r[12] || 'N/A', r[4], r[5], r[11] || (r[4] ? 'N/A' : ''), (r[13] && r[13] !== '-') ? r[13] : (r[4] ? 'N/A' : ''), r[2], r[7], histOrder(r), r[8], r[9] == null ? '' : r[9], r[3], r[6], histRound(r)]), ref)]);
   w2['!cols'] = [6, 14, 28, 14, 16, 12, 14, 12, 17, 17, 12, 10, 12, 16, 30, 10].map(w => ({ wch: w }));
-  XLSX.utils.book_append_sheet(wb, w2, 'List Antrian');
   XLSX.utils.book_append_sheet(wb, w1, 'List Driver');
-  saveWb(wb, 'History Antrian - Quedrive ' + d.date + '.xlsx');
+  XLSX.utils.book_append_sheet(wb, w2, 'List Antrian');
+  }
+  if (!wb.SheetNames.length) { toast('Belum ada data tersimpan.'); return; }
+  saveWb(wb, 'Resume & History - Quedrive ' + (d.missing ? dateKey(todaySerial()) : d.date) + '.xlsx');
 }
 
 /* =====================================================================
@@ -1809,7 +2118,7 @@ async function saveNote(kind, key, text) {
 const MSEARCH = { md: '', mu: '' };   // kata kunci kotak cari di Master Driver / Master Unit (semua kata harus ada di salah satu kolom)
 const msearch = (list, cols, q) => { const ws = String(q || '').trim().toLowerCase().split(/\s+/).filter(Boolean); return ws.length ? list.filter(r => { const tx = cols.map(c => String(c.get(r))).join(' | ').toLowerCase(); return ws.every(w => tx.includes(w)); }) : list; };
 const mdCols = t => [
-  { label: 'ID Driver', cls: 'l', get: d => d.id }, { label: 'Nama Driver', cls: 'l', get: d => d.nama }, { label: 'Catatan', cls: 'l', get: d => noteDriver(d.id, t) }, { label: 'Status', get: d => d.status || '-' },
+  { label: 'ID Driver', cls: 'l', get: d => d.id }, { label: 'Nama Driver', cls: 'l', get: d => d.nama }, { label: 'Catatan', cls: 'l', get: d => noteDriver(d.id, t) }, { label: 'Status', get: d => d.status || '-' }, { label: 'Pool', get: d => d.pool || OWN_POOL },
   { label: 'Status Klinik', get: d => klinikOf(d.id) || 'N/A' }, { label: 'Kode Absensi', get: d => absensiOf(d.id, t).kode },
   { label: 'Tanggal Aktif', get: d => fmtSerial(d.aktif) }, { label: 'Tanggal Nonaktif', get: d => fmtSerial(d.nonaktif) }, { label: 'Status Driver', get: d => (isActive(d, t) ? 'Aktif' : 'Nonaktif') }
 ];
@@ -1821,13 +2130,13 @@ function renderMasterDriver() {
   const view = sfApply('md', list, cols);
   $('#tbMD').innerHTML = view.length ? view.map((d, i) => {
     const a = isActive(d, t);
-    return `<tr style="${a ? '' : 'opacity:.55'}"><td class="num">${i + 1}</td><td class="l">${esc(d.id)}</td><td class="l">${esc(d.nama)}</td><td class="l"><input type="text" class="cell-in note-in" data-note="drivers" data-k="${esc(d.id)}" value="${esc(noteDriver(d.id, t))}" title="${esc(noteDriver(d.id, t))}" placeholder="Tulis catatan..."${CAN_WRITE ? '' : ' disabled'}></td><td>${esc(d.status || '-')}</td><td>${klinikCell(d.id)}</td><td>${(() => { const ab = absensiOf(d.id, t); return absensiPill(ab.kode, kodeWhy(ab, t)); })()}</td><td class="num">${fmtSerial(d.aktif)}</td><td class="num">${fmtSerial(d.nonaktif)}</td><td><span class="pill ${a ? 'c-OR' : 'c-O'}">${a ? 'Aktif' : 'Nonaktif'}</span></td></tr>`;
-  }).join('') : `<tr><td colspan="10" class="empty-row">Tidak ada driver yang cocok dengan filter</td></tr>`;
-  $('#cntMD').textContent = S.masterDB.length + ' driver · ' + activeDrivers().length + ' aktif hari ini' + (S.mDriverDoc ? ' · hasil upload' : ' · data bawaan') + (view.length === S.masterDB.length ? '' : ` · menampilkan ${view.length}`);
+    return `<tr style="${a && inPool(d) ? '' : 'opacity:.55'}"><td class="num">${i + 1}</td><td class="l">${esc(d.id)}</td><td class="l">${esc(d.nama)}</td><td class="l"><input type="text" class="cell-in note-in" data-note="drivers" data-k="${esc(d.id)}" value="${esc(noteDriver(d.id, t))}" title="${esc(noteDriver(d.id, t))}" placeholder="Tulis catatan..."${CAN_WRITE ? '' : ' disabled'}></td><td>${esc(d.status || '-')}</td><td>${esc(d.pool || OWN_POOL)}</td><td>${klinikCell(d.id)}</td><td>${(() => { const ab = absensiOf(d.id, t); return absensiPill(ab.kode, kodeWhy(ab, t)); })()}</td><td class="num">${fmtSerial(d.aktif)}</td><td class="num">${fmtSerial(d.nonaktif)}</td><td><span class="pill ${a ? 'c-OR' : 'c-O'}">${a ? 'Aktif' : 'Nonaktif'}</span></td></tr>`;
+  }).join('') : `<tr><td colspan="11" class="empty-row">Tidak ada driver yang cocok dengan filter</td></tr>`;
+  $('#cntMD').textContent = S.masterDB.length + ' driver · ' + activeDrivers().length + ' aktif hari ini (' + OWN_POOL + ')' + (S.mDriverDoc ? ' · hasil upload' : ' · data bawaan') + (view.length === S.masterDB.length ? '' : ` · menampilkan ${view.length}`);
   $('#resetMD').hidden = !(sfActive('md') || MSEARCH.md.trim());
 }
 const muCols = t => [
-  { label: 'Nopol Unit', cls: 'l', get: u => u.nopol }, { label: 'Tipe Trailer', cls: 'l', get: u => u.type }, { label: 'Catatan', cls: 'l', get: u => noteUnit(u.nopol, t) }, { label: 'Sub Status', get: u => u.sub || '-' },
+  { label: 'Nopol Unit', cls: 'l', get: u => u.nopol }, { label: 'Tipe Trailer', cls: 'l', get: u => u.type }, { label: 'Catatan', cls: 'l', get: u => noteUnit(u.nopol, t) }, { label: 'Sub Status', get: u => u.sub || '-' }, { label: 'Pool', get: u => u.pool || OWN_POOL },
   { label: 'Status P2H', get: u => p2hOf(u.nopol) || 'N/A' }, { label: 'Status FMS BD', get: u => unitStatus(u.nopol) },
   { label: 'Tanggal Aktif', get: u => fmtSerial(u.aktif) }, { label: 'Tanggal Nonaktif', get: u => fmtSerial(u.nonaktif) }, { label: 'Status Unit', get: u => (isActive(u, t) ? 'Aktif' : 'Nonaktif') }
 ];
@@ -1839,10 +2148,10 @@ function renderMasterUnit() {
   const view = sfApply('mu', list, cols);
   $('#tbMU').innerHTML = view.length ? view.map((u, i) => {
     const a = isActive(u, t);
-    return `<tr style="${a ? '' : 'opacity:.55'}"><td class="num">${i + 1}</td><td class="l">${esc(u.nopol)}</td><td class="l">${esc(u.type)}</td><td class="l"><input type="text" class="cell-in note-in" data-note="units" data-k="${esc(normPlat(u.nopol))}" value="${esc(noteUnit(u.nopol, t))}" title="${esc(noteUnit(u.nopol, t))}" placeholder="Tulis catatan..."${CAN_WRITE ? '' : ' disabled'}></td><td>${esc(u.sub || '-')}</td><td class="wrap">${p2hCell(u.nopol)}</td><td class="wrap">${unitCell(u.nopol)}</td><td class="num">${fmtSerial(u.aktif)}</td><td class="num">${fmtSerial(u.nonaktif)}</td><td><span class="pill ${a ? 'c-OR' : 'c-O'}">${a ? 'Aktif' : 'Nonaktif'}</span></td></tr>`;
-  }).join('') : `<tr><td colspan="10" class="empty-row">Tidak ada unit yang cocok dengan filter</td></tr>`;
+    return `<tr style="${a && inPool(u) ? '' : 'opacity:.55'}"><td class="num">${i + 1}</td><td class="l">${esc(u.nopol)}</td><td class="l">${esc(u.type)}</td><td class="l"><input type="text" class="cell-in note-in" data-note="units" data-k="${esc(normPlat(u.nopol))}" value="${esc(noteUnit(u.nopol, t))}" title="${esc(noteUnit(u.nopol, t))}" placeholder="Tulis catatan..."${CAN_WRITE ? '' : ' disabled'}></td><td>${esc(u.sub || '-')}</td><td>${esc(u.pool || OWN_POOL)}</td><td class="wrap">${p2hCell(u.nopol)}</td><td class="wrap">${unitCell(u.nopol)}</td><td class="num">${fmtSerial(u.aktif)}</td><td class="num">${fmtSerial(u.nonaktif)}</td><td><span class="pill ${a ? 'c-OR' : 'c-O'}">${a ? 'Aktif' : 'Nonaktif'}</span></td></tr>`;
+  }).join('') : `<tr><td colspan="11" class="empty-row">Tidak ada unit yang cocok dengan filter</td></tr>`;
   const act = activeUnits();
-  $('#cntMU').textContent = S.unitDB.length + ' unit · ' + act.length + ' aktif hari ini' + (S.mUnitDoc ? ' · hasil upload' : ' · data bawaan') + (view.length === S.unitDB.length ? '' : ` · menampilkan ${view.length}`);
+  $('#cntMU').textContent = S.unitDB.length + ' unit · ' + act.length + ' aktif hari ini (' + OWN_POOL + ')' + (S.mUnitDoc ? ' · hasil upload' : ' · data bawaan') + (view.length === S.unitDB.length ? '' : ` · menampilkan ${view.length}`);
   $('#resetMU').hidden = !(sfActive('mu') || MSEARCH.mu.trim());
   refreshUnitList();
 }
@@ -1861,19 +2170,19 @@ async function saveWb(wb, filename) {
 }
 function downloadTemplate(type) {
   const drv = type === 'driver';
-  const head = drv ? ['DRIVER ID', 'NAMA DRIVER', 'STATUS', 'TANGGAL AKTIF', 'TANGGAL NONAKTIF'] : ['Nopol', 'Tipe Trailer', 'Sub Status', 'TANGGAL AKTIF', 'TANGGAL NONAKTIF'];
-  const rows = drv ? S.masterDB.map(r => [r.id, r.nama, r.status || '', r.aktif, r.nonaktif]) : S.unitDB.map(r => [r.nopol, r.type, r.sub || '', r.aktif, r.nonaktif]);
+  const head = drv ? ['DRIVER ID', 'NAMA DRIVER', 'STATUS', 'POOL', 'TANGGAL AKTIF', 'TANGGAL NONAKTIF'] : ['Nopol', 'Tipe Trailer', 'Sub Status', 'POOL', 'TANGGAL AKTIF', 'TANGGAL NONAKTIF'];
+  const rows = drv ? S.masterDB.map(r => [r.id, r.nama, r.status || '', r.pool || OWN_POOL, r.aktif, r.nonaktif]) : S.unitDB.map(r => [r.nopol, r.type, r.sub || '', r.pool || OWN_POOL, r.aktif, r.nonaktif]);
   const ws = XLSX.utils.aoa_to_sheet([head, ...rows]);
-  for (let i = 0; i < rows.length; i++) for (const c of ['D', 'E']) { const cell = ws[c + (i + 2)]; if (cell && typeof cell.v === 'number') cell.z = 'dd-mmm-yy'; }
+  for (let i = 0; i < rows.length; i++) for (const c of ['E', 'F']) { const cell = ws[c + (i + 2)]; if (cell && typeof cell.v === 'number') cell.z = 'dd-mmm-yy'; }
   ws['!cols'] = head.map((_, i) => ({ wch: i === 1 && drv ? 30 : 16 }));
   const guide = drv ? [
-    ['Kolom', 'Keterangan'], ['DRIVER ID', 'Wajib, unik per driver'], ['NAMA DRIVER', 'Wajib. Nama driver'], ['STATUS', 'DM / DOS (informasi)'],
+    ['Kolom', 'Keterangan'], ['DRIVER ID', 'Wajib, unik per driver'], ['NAMA DRIVER', 'Wajib. Nama driver'], ['STATUS', 'DM / DOS (informasi)'], ['POOL', 'Pool driver, mis. POOL NAGRAK TRAILER. Hanya driver ber-POOL NAGRAK TRAILER yang tampil di List Driver, kartu, SJ Outstanding, dan RAW Data. Kosong = POOL NAGRAK TRAILER'],
     ['TANGGAL AKTIF', 'Tanggal driver mulai bekerja (driver baru). Kosong = aktif sejak awal. Format tanggal Excel, mis. 01-Oct-26'],
     ['TANGGAL NONAKTIF', 'Tanggal driver TIDAK lagi dihitung (mis. tanggal efektif resign). Driver masih aktif s/d H-1. Kosong = masih aktif. Driver yang tidak aktif hari ini tidak tampil di List Driver'],
     ['Catatan', 'Judul kolom lama (ID_Driver, Nama_Driver) juga masih dibaca saat upload. Hanya sheet pertama yang dibaca']
   ] : [
     ['Kolom', 'Keterangan'], ['Nopol', 'Wajib, unik per unit'], ['Tipe Trailer', 'Wajib. Mis. 20 FT / 40 FT / 40FT-ENGKEL'],
-    ['Sub Status', 'MONTHLY_RENT untuk unit sewa bulanan; kosong untuk reguler (informasi)'],
+    ['Sub Status', 'MONTHLY_RENT untuk unit sewa bulanan; kosong untuk reguler (informasi)'], ['POOL', 'Pool unit, mis. POOL NAGRAK TRAILER. Hanya unit ber-POOL NAGRAK TRAILER yang muncul di pilihan Nopol dan dipakai untuk Tipe Unit. Kosong = POOL NAGRAK TRAILER'],
     ['TANGGAL AKTIF', 'Tanggal unit mulai dihitung (unit baru masuk pool). Kosong = aktif sejak awal'],
     ['TANGGAL NONAKTIF', 'Tanggal unit TIDAK lagi dihitung (mis. dijual / pindah pool). Unit masih aktif s/d H-1. Kosong = masih aktif. Unit yang tidak aktif hari ini tidak muncul di pilihan Nopol'],
     ['Catatan', 'Judul kolom lama (Nopol_Unit, Type_Unit) juga masih dibaca saat upload. Hanya sheet pertama yang dibaca']
@@ -1917,17 +2226,18 @@ async function handleMasterUpload(e, type) {
   if (type === 'driver') {
     rows.forEach(r => {
       const id = pickCol(r, COLS.dId), nama = pickCol(r, COLS.dNama);
-      if (id && nama) out.push([String(id).trim(), String(nama).trim(), String(pickCol(r, COLS.dStatus)).trim(), dt(pickCol(r, COLS.aktif)), dt(pickCol(r, COLS.nonaktif))]);
+      if (id && nama) out.push([String(id).trim(), String(nama).trim(), String(pickCol(r, COLS.dStatus)).trim(), dt(pickCol(r, COLS.aktif)), dt(pickCol(r, COLS.nonaktif)), normPool(pickCol(r, COLS.pool)) || OWN_POOL]);
     });
   } else {
     rows.forEach(r => {
       const np = pickCol(r, COLS.uNopol), tp = pickCol(r, COLS.uTipe);
-      if (np && tp) out.push([String(np).trim(), String(tp).trim(), String(pickCol(r, COLS.uSub)).trim(), dt(pickCol(r, COLS.aktif)), dt(pickCol(r, COLS.nonaktif))]);
+      if (np && tp) out.push([String(np).trim(), String(tp).trim(), String(pickCol(r, COLS.uSub)).trim(), dt(pickCol(r, COLS.aktif)), dt(pickCol(r, COLS.nonaktif)), normPool(pickCol(r, COLS.pool)) || OWN_POOL]);
     });
   }
   if (!out.length) { toast('Tidak ada baris valid di file. Master tidak diubah. Cek judul kolom (lihat Download (template)).'); return; }
   const ok = await dbWrite(() => dbSet(type === 'driver' ? 'app/master_driver' : 'app/master_unit', { rows: out, meta: { name: f.name, at: Date.now() } }));
-  if (ok) toast('Master ' + (type === 'driver' ? 'Driver' : 'Unit') + ' berhasil diupload! (' + out.length + ' data)' + (bad ? ' · ' + bad + ' tanggal tidak terbaca (dianggap kosong)' : ''));
+  const nOther = out.filter(r => r[5] !== OWN_POOL).length;
+  if (ok) toast('Master ' + (type === 'driver' ? 'Driver' : 'Unit') + ' berhasil diupload! (' + out.length + ' data)' + (nOther ? ' · ' + nOther + ' ber-pool selain ' + OWN_POOL + ' (tidak ditampilkan di Dashboard)' : '') + (bad ? ' · ' + bad + ' tanggal tidak terbaca (dianggap kosong)' : ''));
 }
 function aoaToObjects(aoa) {
   const hdr = (aoa[0] || []).map(h => (h == null ? '' : String(h)));
@@ -2163,25 +2473,26 @@ function findBd(aoa) {
   return null;
 }
 async function ingestBd(aoa, h, name) {
-  const I = h.ix, hoCol = I['HANDOVER TIME'] != null ? I['HANDOVER TIME'] : I['HO TIME'], rows = [];
+  const I = h.ix, hoCol = I['HANDOVER TIME'] != null ? I['HANDOVER TIME'] : I['HO TIME'], rows = []; let otherPool = 0;
   const g = (a, k) => (I[k] != null ? clean(a[I[k]]) : '');
   for (let r = h.r + 1; r < aoa.length; r++) {
     const a = aoa[r]; if (!a || !a.length) continue;
     const nopol = clean(a[I['NOPOL']]), key = normPlat(nopol), sd = parseDT(a[I['SO DATE']]); if (!key || !sd) continue;
+    if (I['POOL'] != null && normPool(a[I['POOL']]) !== OWN_POOL) { otherPool++; continue; }   // hanya Pool = POOL NAGRAK TRAILER
     const hv = a[hoCol], hp = (typeof hv === 'string' && /belum/i.test(hv)) ? null : parseDT(hv);   // kosong / "belum" / tidak terbaca = belum handover
     rows.push([key, nopol, sd.d * 1440 + sd.m, hp ? hp.d * 1440 + hp.m : null, g(a, 'SO DELETE') ? 1 : 0, g(a, 'STATUS'), g(a, 'POOL'), g(a, 'PROBLEM DESCRIPTION').slice(0, 80), g(a, 'SO ID')]);
   }
-  if (!rows.length) return `${name}: tidak ada baris dengan Nopol dan SO Date terisi`;
+  if (!rows.length) return `${name}: tidak ada baris dengan Nopol dan SO Date terisi${otherPool ? ' untuk ' + OWN_POOL + ' (' + otherPool + ' SO pool lain diabaikan)' : ''}`;
   const last = new Map(); let deleted = 0, soMin = null, soMax = null;
   rows.forEach(r => { if (r[4]) deleted++; if (soMin == null || r[2] < soMin) soMin = r[2]; if (soMax == null || r[2] > soMax) soMax = r[2]; if (r[4]) return; const c = last.get(r[0]); if (!c || r[2] >= c[2]) last.set(r[0], r); });
   const nBd = [...last.values()].filter(r => r[3] == null).length, nopols = new Set(rows.map(r => r[0])).size;
   const ok = await dbWrite(async () => {
     await writeChunks('bd', rows, 800, S.bdIds);
-    await upsert('app/config', { bdMeta: { name, at: Date.now(), total: rows.length, nopols, deleted, bd: nBd, soMin: Math.floor(soMin / 1440), soMax: Math.floor(soMax / 1440) } });
+    await upsert('app/config', { bdMeta: { name, at: Date.now(), total: rows.length, nopols, deleted, bd: nBd, otherPool, hasPool: I['POOL'] != null, soMin: Math.floor(soMin / 1440), soMax: Math.floor(soMax / 1440) } });
   });
   if (!ok) return `${name}: gagal disimpan`;
   scheduleHistorySave();
-  return `Breakdown Unit terbaca: ${rows.length} SO dari ${nopols} nopol (${nBd} nopol berstatus BD menurut SO terakhir, ${deleted} SO terhapus diabaikan)`;
+  return `Breakdown Unit terbaca: ${rows.length} SO dari ${nopols} nopol (${nBd} nopol berstatus BD menurut SO terakhir, ${deleted} SO terhapus diabaikan; ${I['POOL'] != null ? otherPool + ' SO pool lain diabaikan, hanya ' + OWN_POOL + ' yang dihitung' : 'kolom Pool tidak ada, semua SO dihitung'})`;
 }
 // ---- Attendance (grid): baris = driver, kolom = tanggal, sel = kode (X, OR, O, A, I, S, ADJ). Sumber KODE ABSENSI. ----
 function findAttendance(aoa) {
@@ -2239,11 +2550,12 @@ async function ingestFile(file, forced) {
 }
 async function ingestDots(aoa, h, name) {
   const c = k => (h.idx[k] == null ? -1 : h.idx[k]);
-  const I = { s: c('SHIPMENT'), d1: c('ID DRIVER 1'), d2: c('ID DRIVER 2'), tt: c('TANGGAL TENDER'), ex: c('EXECUTION DATE'), fpt: c('STATUS FPT'), cu: c('CUSTOMER'), no: c('NOMOR ORDER'), ob: c('ORDER BASE'), rt: c('NAMA RUTE'), tp: c('TIPE TRUCK'), ts: c('TIPE SHIPMENT'), np: c('NOPOL'), ss: c('STATUS SHIPMENT'), pr: c('PROSES STATUS') };
-  const rows = []; let total = 0, cancel = 0, replan = 0, noTender = 0, noDrv = 0, tMin = null, tMax = null;
+  const I = { s: c('SHIPMENT'), d1: c('ID DRIVER 1'), d2: c('ID DRIVER 2'), tt: c('TANGGAL TENDER'), ex: c('EXECUTION DATE'), fpt: c('STATUS FPT'), cu: c('CUSTOMER'), no: c('NOMOR ORDER'), ob: c('ORDER BASE'), rt: c('NAMA RUTE'), tp: c('TIPE TRUCK'), ts: c('TIPE SHIPMENT'), np: c('NOPOL'), ss: c('STATUS SHIPMENT'), pr: c('PROSES STATUS'), op: c('OWNERSHIP POOL') };
+  const rows = []; let total = 0, cancel = 0, replan = 0, noTender = 0, noDrv = 0, tMin = null, tMax = null, otherPool = 0; const otherMap = {};
   for (let r = h.r + 1; r < aoa.length; r++) {
     const a = aoa[r]; if (!a || !a.length) continue;
     const ship = clean(a[I.s]); if (!ship) continue; total++;
+    if (I.op >= 0 && normPool(a[I.op]) !== OWN_POOL) { otherPool++; const pn = normPool(a[I.op]) || '(kosong)'; otherMap[pn] = (otherMap[pn] || 0) + 1; continue; }   // hanya OWNERSHIP POOL = POOL NAGRAK TRAILER yang dihitung (kosong / pool lain diabaikan)
     const t = parseDT(a[I.tt]); if (!t) { noTender++; continue; }
     const fp = I.fpt >= 0 ? clean(a[I.fpt]).toUpperCase() : '';
     if (fp === 'CANCEL') { cancel++; continue; }
@@ -2254,14 +2566,14 @@ async function ingestDots(aoa, h, name) {
     if (fp === 'REPLAN') replan++;
     if (tMin == null || t.d < tMin) tMin = t.d; if (tMax == null || t.d > tMax) tMax = t.d;
   }
-  if (!rows.length) return `${name}: tidak ada shipment valid (cek kolom TANGGAL TENDER dan ID DRIVER)`;
+  if (!rows.length) return `${name}: tidak ada shipment valid (cek kolom TANGGAL TENDER, ID DRIVER, dan OWNERSHIP POOL = ${OWN_POOL}${otherPool ? '; ' + otherPool + ' baris pool lain diabaikan' : ''})`;
   const ok = await dbWrite(async () => {
     await writeChunks('dots', rows, 600, S.dotsIds);
-    await upsert('app/config', { dotsMeta: { name, at: Date.now(), total, valid: rows.length, cancel, replan, noTender, noDrv, tMin, tMax } });
+    await upsert('app/config', { dotsMeta: { name, at: Date.now(), total, valid: rows.length, cancel, replan, noTender, noDrv, tMin, tMax, otherPool, hasPool: I.op >= 0, otherPools: Object.entries(otherMap).sort((x, y) => y[1] - x[1]).slice(0, 8) } });
   });
   if (!ok) return `${name}: gagal disimpan`;
   scheduleHistorySave();
-  return `DOTS Report terbaca: ${rows.length} shipment valid (${cancel} CANCEL dan ${noTender} tanpa tender diabaikan; ${replan} REPLAN tidak dihitung di SPK/SPO)`;
+  return `DOTS Report terbaca: ${rows.length} shipment valid (${cancel} CANCEL dan ${noTender} tanpa tender diabaikan; ${replan} REPLAN tidak dihitung di SPK/SPO; ${I.op >= 0 ? otherPool + ' baris pool lain diabaikan, hanya ' + OWN_POOL + ' yang dihitung' + (otherPool ? '; pool yang diabaikan: ' + Object.entries(otherMap).sort((x, y) => y[1] - x[1]).slice(0, 8).map(x => x[0] + ' ' + x[1]).join(', ') : '') : 'kolom OWNERSHIP POOL tidak ada, semua baris dihitung'})`;
 }
 async function ingestSJ(aoa, h, name) {
   const c = k => (h.idx[k] == null ? -1 : h.idx[k]);
@@ -2313,7 +2625,7 @@ function renderData() {
   const slot = (k, n, title, ex, need, meta, info) => `<div class="slot"><div class="slot-h"><span class="n">${n}</span>${title}</div><div class="fn">Contoh: ${esc(ex)}<br>Kolom: ${esc(need)}</div>
     ${meta ? `<div class="ok">✓ ${esc(meta.name)}</div><div class="fn">${info}<br>Diupload ${fmtTs(meta.at)}</div>` : `<div class="miss">Belum diupload</div>`}
     <div class="slot-actions"><button class="btn" data-pick="${k}">${meta ? 'Ganti file' : 'Pilih file'}</button>${meta ? `<button class="btn" data-clear="${k}">Hapus</button>` : ''}</div></div>`;
-  const mcard = (type, title, n, doc, ex) => `<div class="slot"><div class="slot-h"><span class="n">${n}</span>${title}</div><div class="ok">✓ ${n === 1 ? S.masterDB.length + ' driver · ' + activeDrivers().length + ' aktif hari ini' : S.unitDB.length + ' unit · ' + activeUnits().length + ' aktif hari ini'}</div>
+  const mcard = (type, title, n, doc, ex) => `<div class="slot"><div class="slot-h"><span class="n">${n}</span>${title}</div><div class="ok">✓ ${n === 1 ? S.masterDB.length + ' driver · ' + activeDrivers().length + ' aktif hari ini (' + OWN_POOL + ')' : S.unitDB.length + ' unit · ' + activeUnits().length + ' aktif hari ini (' + OWN_POOL + ')'}</div>
     <div class="fn">${doc ? `Diperbarui dari <b>${esc(doc.meta.name)}</b> (${fmtSerial(dayOfDate(new Date(doc.meta.at)))})` : 'Data bawaan (diambil dari SIGAP)'}<br>Kolom: ${esc(ex)}</div>
     <div class="slot-actions"><button class="btn" data-tpl="${type}">${IC_DL}Download (template)</button><button class="btn" data-mup="${type}">${IC_UP}Upload update</button>${doc ? `<button class="btn" data-mreset="${type}">Pakai bawaan</button>` : ''}</div></div>`;
   const pm = S.config.p2hMeta, km = S.config.klinikMeta, gm = S.config.gpsMeta, bm = S.config.bdMeta;
@@ -2329,18 +2641,18 @@ function renderData() {
   el.innerHTML = `<div class="page-h"><h2>Upload</h2><p>Data yang diupload di sini tersimpan di server dan dipakai bersama oleh semua yang membuka aplikasi ini.</p></div>
   <div class="drop" id="drop" tabindex="0" role="button" aria-label="Pilih file untuk diupload"><b>Tarik file harian ke sini, atau klik untuk memilih</b><div class="note">DOTS Report, Download Detail SJ, Attendance, Monitoring Attendance, GPS Tracking Report, bd_export (CSV atau Excel), Status P2H Unit, dan Status Klinik Driver dikenali otomatis dari nama kolomnya. Bisa pilih beberapa file sekaligus. Jika file absensi, GPS, P2H, atau Klinik tidak terdeteksi, pakai tombol \"Pilih file\" di kartu masing-masing.</div></div>
   <div class="panel"><h3>File harian</h3><p class="desc">Upload ulang kapan saja untuk memperbarui; data lama akan diganti.</p><div class="slots">
-    ${slot('dots', 1, 'DOTS Report', 'DOTS_Report_ALL_06-Oct-2026_14_00.xlsx', 'SHIPMENT, ID DRIVER 1/2, TANGGAL TENDER, EXECUTION DATE, STATUS FPT, CUSTOMER, ORDER BASE, NAMA RUTE, TIPE TRUCK, TIPE SHIPMENT, NOPOL, PROSES STATUS', dm, dm ? `${dm.valid} shipment valid dari ${dm.total} baris (${dm.cancel} CANCEL, ${dm.noTender} tanpa tender diabaikan)${fmtRange(dm.tMin, dm.tMax)}${dm.replan != null ? `. Kartu SPK sudah tender hanya menghitung NEW &amp; CARRY OVER, jadi ${dm.replan} REPLAN dan CANCEL tidak dihitung` : ''}` : '')}
+    ${slot('dots', 1, 'DOTS Report', 'DOTS_Report_ALL_06-Oct-2026_14_00.xlsx', 'SHIPMENT, OWNERSHIP POOL (hanya POOL NAGRAK TRAILER yang dihitung), ID DRIVER 1/2, TANGGAL TENDER, EXECUTION DATE, STATUS FPT, CUSTOMER, ORDER BASE, NAMA RUTE, TIPE TRUCK, TIPE SHIPMENT, NOPOL, PROSES STATUS', dm, dm ? `${dm.valid} shipment valid dari ${dm.total} baris (${dm.cancel} CANCEL, ${dm.noTender} tanpa tender diabaikan${dm.hasPool === false ? '; kolom OWNERSHIP POOL tidak ada, semua baris dihitung' : dm.otherPool != null ? '; <b>' + dm.otherPool + ' baris pool lain diabaikan</b>, hanya ' + OWN_POOL + ' yang dihitung' + (dm.otherPools && dm.otherPools.length ? ' (pool yang diabaikan: ' + dm.otherPools.map(x => esc(x[0]) + ' ' + x[1]).join(', ') + ')' : '') : '; upload ulang untuk menerapkan filter pool'})${fmtRange(dm.tMin, dm.tMax)}${dm.replan != null ? `. Kartu SPK tender (by Unit) hanya menghitung NEW &amp; CARRY OVER, jadi ${dm.replan} REPLAN dan CANCEL tidak dihitung` : ''}` : '')}
     ${slot('sj', 2, 'Download Detail SJ', '_Download_Detail_SJ.xlsx', 'Shipment No, Pool, Customer, NID, Driver, Tender Time, Aging, Status', sm, sm ? `${sm.kept} SJ outstanding dari ${sm.total} baris, ${st.sjPool === 'ALL' ? 'semua pool' : S.sjRows.filter(r => r[1] === st.sjPool).length + ' di ' + esc(st.sjPool)}; yang ditampilkan hanya milik driver aktif` : '')}
     ${attCard}
     ${monCard}
     ${slot('p2h', 5, 'Status P2H Unit', 'P2H_inspection_records_29_Oct_2026.xlsx', 'vehicle license number, status (READY / BREAKDOWN / PREVENTIVE), created date, not ok items. Format sederhana (Nopol + Status P2H) juga dikenali', pm, pm ? (pm.records ? `${pm.records} catatan inspeksi dari ${pm.units} unit (${fmtSerial(pm.dMin)} s/d ${fmtSerial(pm.dMax)}). Status terbaru per unit: ${(pm.dist || []).map(d => esc(d[0]) + ' ' + d[1]).join(', ')}. Berlaku 24 jam sejak waktu inspeksi (08.00 sampai 07.59 keesokan harinya), lalu menjadi N/A; mengikuti Tanggal aplikasi (inspeksi sesudahnya diabaikan).` : `${pm.units} unit memiliki status P2H${pm.byDate ? ' (status terbaru per nopol)' : ''}. Kolom terbaca: Nopol = "${esc(pm.colN)}", Status = "${esc(pm.colS)}". Sebaran: ${(pm.dist || []).map(d => esc(d[0]) + ' ' + d[1]).join(', ')}`) : '')}
     ${slot('klinik', 6, 'Status Klinik Driver', 'Clinic_checkup_records_29_Oct_2026.xlsx', 'No DM, Tanggal Pemeriksaan, Time Pemeriksaan, Status (fit / FOM), Note. Format sederhana (ID Driver + Status Klinik) juga dikenali', km, km ? (km.records ? `${km.records} catatan pemeriksaan dari ${km.units} driver (${fmtSerial(km.dMin)} s/d ${fmtSerial(km.dMax)}). Status terbaru per driver: ${(km.dist || []).map(d => esc(d[0]) + ' ' + d[1]).join(', ')}. FOM = Fit On Medication. Berlaku 24 jam sejak waktu pemeriksaan (08.00 sampai 07.59 keesokan harinya), lalu menjadi N/A; mengikuti Tanggal aplikasi (pemeriksaan sesudahnya diabaikan).` : `${km.units} driver memiliki status klinik${km.byDate ? ' (status terbaru per driver)' : ''}. Kolom terbaca: ID Driver = "${esc(km.colN)}", Status = "${esc(km.colS)}". Sebaran: ${(km.dist || []).map(d => esc(d[0]) + ' ' + d[1]).join(', ')}`) : '')}
     ${slot('gps', 7, 'GPS Tracking Report', 'GPS_Tracking_Report_28-Oct-2026.xlsx', 'Shipment Number, License Number, Driver Number, Shipment Date, Status (closed, cancel, onprogress, ready, forceclosed), Stop No, PTD', gm, gm ? `${gm.ships} shipment dari ${gm.drivers} driver (${fmtSerial(gm.dMin)} s/d ${fmtSerial(gm.dMax)}). Sebaran status: ${(gm.dist || []).map(d => esc(d[0]) + ' ' + d[1]).join(', ')}. Status shipment terakhir tiap driver dipakai untuk Status Antrian.` : '')}
-    ${slot('bd', 8, 'Breakdown Unit (bd_export)', 'bd_export_20261028_1937.csv', 'Nopol, SO Date, Handover Time (opsional: SO Delete, Status, Pool, Problem Description)', bm, bm ? `${bm.total} SO dari ${bm.nopols} nopol (SO ${fmtSerial(bm.soMin)} s/d ${fmtSerial(bm.soMax)}). Nopol yang SO terakhirnya belum handover (BD): ${bm.bd}. ${bm.deleted} SO terhapus (kolom SO Delete terisi).` : '')}
+    ${slot('bd', 8, 'Breakdown Unit (bd_export)', 'bd_export_20261028_1937.csv', 'Nopol, SO Date, Handover Time (opsional: SO Delete, Status, Pool = hanya POOL NAGRAK TRAILER yang dihitung, Problem Description)', bm, bm ? `${bm.total} SO dari ${bm.nopols} nopol (SO ${fmtSerial(bm.soMin)} s/d ${fmtSerial(bm.soMax)}). Nopol yang SO terakhirnya belum handover (BD): ${bm.bd}. ${bm.deleted} SO terhapus (kolom SO Delete terisi). ${bm.hasPool === false ? 'Kolom Pool tidak ada, semua SO dihitung.' : bm.otherPool != null ? '<b>' + bm.otherPool + ' SO pool lain diabaikan</b>, hanya ' + OWN_POOL + ' yang dihitung.' : 'Upload ulang untuk menerapkan filter pool.'}` : '')}
   </div></div>
   <div class="panel"><h3>Data master</h3><p class="desc">Sudah tertanam di aplikasi (diambil dari SIGAP). Untuk memperbarui: download sebagai template, ubah di Excel, lalu upload update.</p><div class="slots">
-    ${mcard('driver', 'Master Driver', 1, S.mDriverDoc, 'DRIVER ID, NAMA DRIVER, STATUS, TANGGAL AKTIF, TANGGAL NONAKTIF')}
-    ${mcard('unit', 'Master Unit', 2, S.mUnitDoc, 'Nopol, Tipe Trailer, Sub Status, TANGGAL AKTIF, TANGGAL NONAKTIF')}
+    ${mcard('driver', 'Master Driver', 1, S.mDriverDoc, 'DRIVER ID, NAMA DRIVER, STATUS, POOL, TANGGAL AKTIF, TANGGAL NONAKTIF')}
+    ${mcard('unit', 'Master Unit', 2, S.mUnitDoc, 'Nopol, Tipe Trailer, Sub Status, POOL, TANGGAL AKTIF, TANGGAL NONAKTIF')}
   </div></div>`;
   const dz = $('#drop');
   dz.onclick = () => { $('#fileAny').value = ''; $('#fileAny').click(); };
@@ -2357,7 +2669,8 @@ function renderData() {
 /* =====================================================================
    DIALOG, NAVIGASI, TEMA, BAR STATUS
    ===================================================================== */
-function closeModal() { $('#modal').hidden = true; }
+function closeModal() {
+  $('.modal-box').classList.remove('slim', 'xwide'); $('#modal').hidden = true; }
 function showSJ(id) {
   const rows = sjRowsView().filter(r => r.id === id), st = S.settings, q = antrian().find(a => a.id === id), nama = q ? q.nama : id;
   $('.modal-box').classList.add('wide');
@@ -2383,17 +2696,18 @@ function showShipments(id, mode) {
   const rel = s => { const x = tmap.get(s); if (!x || ak == null) return ''; const d = x.td * 1440 + x.tm - ak, ab = Math.abs(d), tx = `${Math.floor(ab / 60)} j ${ab % 60} m`; return d < 0 ? `${tx} sebelum antri (tidak dihitung)` : `${tx} sesudah antri (dihitung)`; };
   const gmap = gpsStatusMap(), gend = gpsEndMap(), csx = closeSet(), os = q ? orderState(q, t) : null;
   const stCell = s => { const st = gmap.get(s); return st ? `<span class="pill ${csx.has(st) ? 'c-OR' : st === 'CANCEL' ? 'c-O' : 'c-S'}">${esc(st.toLowerCase())}</span>` : naPill('Shipment ini tidak ada di file GPS Tracking (atau file belum diupload). Hubungi tim IT.'); };
-  const jamCell = s => { const e = gend.get(s); return e ? esc(fmtDM(Math.floor(e / 1440)) + ' | ' + pad(Math.floor((e % 1440) / 60)) + ':' + pad(e % 60)) : (gmap.has(s) ? '<span class="note" title="Belum ada ATA / ATD di GPS Tracking">-</span>' : naPill('Shipment ini tidak ada di file GPS Tracking.')); };
-  const hhm = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60), tdTxt = s => { const x = tmap.get(s); return x ? fmtDM(x.td) + ' | ' + hhm(x.tm) : '-'; };
-  const rc = q ? 9 : 8;
+  const jamCell = s => { const e = gend.get(s); return e ? esc(fmtDTL(Math.floor(e / 1440), pad(Math.floor((e % 1440) / 60)) + ':' + pad(e % 60))) : (gmap.has(s) ? '<span class="note" title="Belum ada ATA / ATD di GPS Tracking">-</span>' : naPill('Shipment ini tidak ada di file GPS Tracking.')); };
+  const hhm = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60), tdTxt = s => { const x = tmap.get(s); return x ? fmtDTL(x.td, hhm(x.tm)) : '-'; };
+  const rc = q ? 11 : 10, nopMap = new Map(S.dotsRows.map(r => [r[0], r[12] || '']));
+  const npOf = s => { const x = tmap.get(s); return shipNopol(s, (x && x.nopol) || nopMap.get(s) || ''); };
   $('.modal-box').classList.add('wide');
   $('#modalBody').innerHTML = `<button class="modal-x" id="mx" aria-label="Tutup">×</button><h3>${last ? 'Order terakhir' : 'Shipment'} ${esc(nama)} <span class="note">${esc(id)}</span></h3>
   <p class="desc">${last ? (list.length ? `1 order terakhir dalam 7 hari terakhir (${esc(fmtSerial(t - 6))} s/d ${esc(fmtSerial(t))}) menurut jam tender terbaru: ${list.length} shipment` : `Tidak ada order dalam 7 hari terakhir (${esc(fmtSerial(t - 6))} s/d ${esc(fmtSerial(t))})`) : `${list.length} shipment pada ${esc(fmtSerial(t))} (tanggal terbesar Execution Date &amp; Tanggal Tender)`}, dari DOTS Report${S.config.dotsMeta ? ' ' + esc(S.config.dotsMeta.name) : ''}.${q ? ` Jam antri: <b>${esc(antriStr(q))}</b>. Order dihitung bila jam tendernya sesudah jam antri; shipment yang di-tender sebelum jam antri tidak dihitung.` : ''}</p>
   ${q && q.retired ? '<div class="alert-note">Putaran sebelumnya: Status Order dibekukan saat driver antri lagi, sehingga jumlah shipment di pil bisa berbeda dengan daftar di bawah (yang memakai data DOTS terbaru).</div>' : ''}
   ${last && q ? '<div class="alert-note">Status Order <b>BELUM</b>: tidak ada shipment yang di-tender sesudah jam antri. Tabel ini hanya riwayat 1 order terakhir.</div>' : ''}
   ${old ? '<div class="alert-note">Data DOTS lama belum memuat customer, nomor order, dan rute. Upload ulang DOTS Report di menu Upload.</div>' : ''}
-  <div class="tbl-wrap" style="max-height:52vh"><table class="t wrapall"><thead><tr><th>No</th><th class="l">Customer</th><th class="l">No. Order</th><th class="l">No. Shipment</th><th class="l">Rute</th><th>Tender</th>${q ? '<th>Terhadap jam antri</th>' : ''}<th>Status Shipment</th><th title="ATA / ATD terbaru dari GPS Tracking (untuk shipment closed = jam closed)">Jam Status</th></tr></thead><tbody>${
-    list.map((x, i) => `<tr><td class="num">${i + 1}</td><td class="l">${esc(x.cust) || '-'}</td><td class="l">${esc(x.order) || '-'}</td><td class="l">${esc(x.ship)}</td><td class="l">${esc(x.route) || '-'}</td><td class="mono wrap dt">${dtHtml(tdTxt(x.ship))}</td>${q ? `<td class="wrap">${esc(rel(x.ship))}</td>` : ''}<td class="wrap">${stCell(x.ship)}</td><td class="mono wrap dt">${jamCell(x.ship)}</td></tr>`).join('') || `<tr><td colspan="${rc}" class="empty-row">Tidak ada shipment</td></tr>`}</tbody></table></div>`;
+  <div class="tbl-wrap" style="max-height:52vh"><table class="t wrapall"><thead><tr><th>No</th><th class="l">Customer</th><th class="l">No. Order</th><th class="l">No. Shipment</th><th class="l">Rute</th><th>Nopol</th><th>Tipe Unit</th><th>Tender</th>${q ? '<th>Terhadap jam antri</th>' : ''}<th>Status GPS</th><th title="ATA / ATD terbaru dari GPS Tracking (untuk shipment closed = jam closed)">Jam Status</th></tr></thead><tbody>${
+    list.map((x, i) => `<tr><td class="num">${i + 1}</td><td class="l">${esc(x.cust) || '-'}</td><td class="l">${esc(x.order) || '-'}</td><td class="l">${esc(x.ship)}</td><td class="l">${esc(x.route) || '-'}</td><td>${esc(npOf(x.ship)) || '-'}</td><td>${esc(unitTypeOf(npOf(x.ship))) || 'N/A'}</td><td class="mono wrap dt">${dtHtml(tdTxt(x.ship))}</td>${q ? `<td class="wrap">${esc(rel(x.ship))}</td>` : ''}<td class="wrap">${stCell(x.ship)}</td><td class="mono wrap dt">${jamCell(x.ship)}</td></tr>`).join('') || `<tr><td colspan="${rc}" class="empty-row">Tidak ada shipment</td></tr>`}</tbody></table></div>`;
   $('#modal').hidden = false; $('#mx').onclick = closeModal; $('#mx').focus();
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
@@ -2502,19 +2816,22 @@ function rawDefs() {
   const day = RAWSEL.day != null ? RAWSEL.day : todaySerial();
   const md = S.config.dotsMeta, sm = S.config.sjMeta, pm = S.config.p2hMeta, km = S.config.klinikMeta, gm = S.config.gpsMeta, bm = S.config.bdMeta;
   const nm = m => (m ? m.name : 'belum diupload');
-  const actAt = () => S.masterDB.filter(r => isActive(r, day));
+  const actAt = () => S.masterDB.filter(r => inPool(r) && isActive(r, day));
   return [
-    { key: 'status', label: 'Status Driver (hasil hitung)', date: true, src: `dihitung aplikasi untuk tanggal ${fmtSerial(day)} dari Master Driver + absensi + DOTS + GPS Tracking + bd_export + P2H + Klinik + SJ; kolom Nopol Unit dan Ada di Antrian memakai antrian saat ini`,
-      cols: ['ID Driver', 'Nama', 'File Absensi', 'Kode File Absensi', 'Status Absensi', 'Absen MTA', 'Alasan Status Absensi', 'Jumlah Shipment (DOTS)', 'Shipment GPS Terakhir', 'Status GPS', 'Nopol GPS', 'Status Antrian', 'Alasan Status Antrian', 'Status Klinik', 'Ada di Antrian', 'Nopol Unit', 'Sumber Nopol', 'Status P2H', 'Status FMS BD', 'Alasan Status FMS BD', 'Status Order', 'Aging SJ Outs.(hari)', 'Jumlah SJ Outs.', 'Kode Absensi (Dashboard)'],
+    { key: 'status', label: 'Status Driver (hasil hitung)', date: true, src: `dihitung aplikasi untuk tanggal ${fmtSerial(day)} dari Master Driver + absensi + DOTS + GPS Tracking + bd_export + P2H + Klinik + SJ; kolom yang berkaitan dengan antrian (Ada di Antrian, Jam Antri, Putaran, Depo, Keterangan, Tipe Unit, Nopol Antrian) memakai antrian saat ini; Catatan Unit, Status P2H, dan Status FMS BD hanya terisi bila Nopol Antrian terisi; hanya driver yang AKTIF pada tanggal itu`,
+      cols: ['ID Driver', 'Nama', 'Status', 'Catatan Driver', 'Kode Absensi', 'Absen MTA', 'Alasan Kode Absensi', 'Ada di Antrian', 'Jam Antri', 'Putaran', 'Depo', 'Keterangan', 'Tipe Unit', 'Nopol Antrian', 'Status Antrian', 'Alasan Status Antrian', 'Catatan Unit', 'Status Klinik', 'Status P2H', 'Status FMS BD', 'Alasan Status FMS BD', 'SJ Outs. (hari)', 'Jumlah SJ Outs.', 'Nopol GPS', 'Shipment GPS Terakhir', 'Status GPS', 'Shipment tender hari ini'],
       n: () => actAt().length,
       rows: () => {
         const inQ = new Map(antriAktif().map(a => [a.id, a])), sjm = sjByDriver(day);
         return actAt().map(d => {
-          const sa = statusAntrianOf(d.id, day), ab = sa.ab, g = sa.gps, q = inQ.get(d.id), qn = q && String(q.nopol_unit || '').trim() ? q.nopol_unit : '';
-          const np = qn || (g ? g.nopol : ''), src = qn ? 'Antrian' : (g && g.nopol ? 'GPS Tracking' : ''), ui = unitInfo(np, day);
-          const sj = sjm.get(d.id) || [], ag = sj.map(r => r.aging).filter(x => x != null);
-          return [d.id, d.nama, ab.file || '', ab.raw || 'N/A', ab.status, absenMtaOf(ab, day) || 'N/A', ab.why, shipCount(d.id, day), g ? g.ship : '', g ? g.status.toLowerCase() : '', g ? g.nopol : '', sa.status, sa.why, klinikOf(d.id, day) || 'N/A', q ? 'Ya' : 'Tidak',
-            np, src, np ? (p2hOf(np, day) || 'N/A') : '', ui.status, unitWhy(ui, np), shipCount(d.id, day) > 0 ? 'SUDAH' : 'BELUM', ag.length ? Math.max(...ag) : '', sj.length, ab.kode];
+          const sa = statusAntrianOf(d.id, day), ab = sa.ab, g = sa.gps, q = inQ.get(d.id), qn = q && String(q.nopol_unit || '').trim() ? String(q.nopol_unit).trim() : '';   // Nopol Antrian: kosong bila driver tidak di antrian / nopol belum diisi
+          const ui = qn ? unitInfo(qn, day) : null, sj = sjm.get(d.id) || [], ag = sj.map(r => r.aging).filter(x => x != null);
+          return [d.id, d.nama, d.status || '', noteDriver(d.id, day), ab.kode, absenMtaOf(ab, day) || 'N/A', ab.why,
+            q ? 'Ya' : 'Tidak', q ? antriStr(q) : '', q ? (q.round || 1) : '', q ? (q.depo || '') : '', q ? (q.keterangan || '') : '', q ? (q.type_unit || '') : '', qn,
+            sa.status, (g ? sa.why.replace(' ' + g.ship, '') : sa.why),   // nomor shipment sudah ada di kolom Shipment GPS Terakhir
+            qn ? noteUnit(qn, day) : '', klinikOf(d.id, day) || 'N/A', qn ? (p2hOf(qn, day) || 'N/A') : '', qn ? ui.status : '', qn ? unitWhy(ui, qn) : '',   // unit: hanya dari Nopol Antrian (tanpa nopol GPS)
+            ag.length ? Math.max(...ag) : '', sj.length,
+            g ? g.nopol : '', g ? g.ship : '', g ? g.status.toLowerCase() : '', dayShipNos(d.id, day)];
         });
       } }
   ];   // RAW Data hanya menampilkan hasil hitung per driver aktif (Master Driver)
@@ -2538,7 +2855,13 @@ function rawCmp(a, b, dir) {
 }
 // Kolom Absen MTA dan Antri difilter per TANGGAL saja (jam tidak ikut), supaya daftar centang tidak terlalu banyak; urut tetap memakai nilai lengkap
 const dateOnly = v => { const s = String(v), m = /^(.*?)\s*\|\s*\d{1,2}:\d{2}(?::\d{2})?$/.exec(s); return m ? m[1].trim() : s; };
-const isDateCol = n => n === 'Absen MTA' || n === 'Antri';
+const isDateCol = n => n === 'Absen MTA' || n === 'Antri' || n === 'Jam Antri';
+const RAW_TIPS = { 'Shipment tender hari ini': 'Nomor shipment dari DOTS yang tanggalnya (terbesar antara Tanggal Tender dan Execution Date) = tanggal yang dipilih; bila lebih dari satu dipisah koma', 'Nopol Antrian': 'Nopol pada baris antrian. Kosong bila driver tidak di antrian atau nopol belum diisi', 'Nopol GPS': 'Nopol pada shipment terakhir menurut GPS Tracking (pembanding)', 'Catatan Unit': 'Mengikuti Nopol Antrian: kosong bila Nopol Antrian kosong', 'Status P2H': 'Mengikuti Nopol Antrian: kosong bila Nopol Antrian kosong', 'Status FMS BD': 'Mengikuti Nopol Antrian: kosong bila Nopol Antrian kosong', 'Alasan Status FMS BD': 'Mengikuti Nopol Antrian: kosong bila Nopol Antrian kosong' };
+// kelompok kolom RAW (urutan kiri ke kanan); warna dasar bergantian muda / tua per kelompok
+const RAW_GROUPS = [['Identitas', ['ID Driver', 'Nama', 'Status', 'Catatan Driver']], ['Absensi', ['Kode Absensi', 'Absen MTA', 'Alasan Kode Absensi']], ['Antrian', ['Ada di Antrian', 'Jam Antri', 'Putaran', 'Depo', 'Keterangan', 'Tipe Unit', 'Nopol Antrian']], ['Status Antrian', ['Status Antrian', 'Alasan Status Antrian']], ['Unit & Klinik', ['Catatan Unit', 'Status Klinik', 'Status P2H', 'Status FMS BD', 'Alasan Status FMS BD']], ['SJ', ['SJ Outs. (hari)', 'Jumlah SJ Outs.']], ['Shipment & GPS', ['Nopol GPS', 'Shipment GPS Terakhir', 'Status GPS', 'Shipment tender hari ini']]];
+const RAW_GIDX = new Map(); RAW_GROUPS.forEach((g, gi) => g[1].forEach(c => RAW_GIDX.set(c, gi)));
+const rawGrp = c => (RAW_GIDX.has(c) ? ' rg' + (RAW_GIDX.get(c) % 2) : '');
+const RAW_WIDE = new Set(['Alasan Kode Absensi', 'Alasan Status Antrian']);   // kolom berkalimat panjang: dilebarkan
 let RAWFK = new Set();   // indeks kolom (pada tabel yang sedang difilter) yang difilter per tanggal
 const setFK = names => { RAWFK = new Set(names.map((n, i) => (isDateCol(n) ? i : -1)).filter(i => i >= 0)); };
 const fv = (i, v) => (RAWFK.has(+i) ? dateOnly(v) : String(v));
@@ -2595,9 +2918,10 @@ function sfApply(id, items, cols) {
   if (st.sort) { const { c, dir } = st.sort; idx.sort((a, b) => rawCmp(vals[a][c], vals[b][c], dir) || a - b); }
   return idx.map(k => items[k]);
 }
-function sfTh(id, i, label, cls) {
+const sfLbl = l => esc(l).replace('SJ Outs.', 'SJ&nbsp;Outs.').replace(/^Nopol Unit$/, 'Nopol <br>Unit');   // pemenggalan judul: SJ Outs. / (hari) dan Nopol / Unit
+function sfTh(id, i, label, cls) {   // judul kolom seragam: nama kolom (maks 2 baris, rata bawah) di atas, lalu satu baris kontrol (panah urut + filter) di tengah
   const st = sfState(id), s = st.sort && st.sort.c === i, f = st.ex[i] && st.ex[i].size;
-  return `<th class="rawh${cls ? ' ' + cls : ''}"><span class="sh-lbl" data-sfs="${id}:${i}" title="Klik untuk mengurutkan">${esc(label)}<span class="sh-arrow${s ? '' : ' idle'}">${s ? (st.sort.dir > 0 ? '▲' : '▼') : '↕'}</span></span><button type="button" class="sh-f${f ? ' on' : ''}" data-sff="${id}:${i}" title="Filter kolom ${esc(label)}">▾</button></th>`;
+  return `<th class="rawh sfh${cls ? ' ' + cls : ''}"><span class="sh-lbl" data-sfs="${id}:${i}" title="Klik untuk mengurutkan"><span class="sh-tx">${sfLbl(label)}</span></span><span class="sh-ctl"><span class="sh-arrow${s ? '' : ' idle'}" data-sfs="${id}:${i}" title="Klik untuk mengurutkan">${s ? (st.sort.dir > 0 ? '▲' : '▼') : '↕'}</span><button type="button" class="sh-f${f ? ' on' : ''}" data-sff="${id}:${i}" title="Filter kolom ${esc(label)}">▾</button></span></th>`;
 }
 const sfHead = (id, cols) => `<thead><tr><th>No</th>${cols.map((c, i) => sfTh(id, i, c.label, c.cls)).join('')}</tr></thead>`;
 const sfResetBtn = id => (sfActive(id) ? `<button class="btn" type="button" data-sfreset="${id}" title="Hapus urutan dan semua filter kolom tabel ini">Reset urut &amp; filter</button>` : '');
@@ -2621,6 +2945,7 @@ function renderRaw() {
     <button class="btn" id="rawReset" type="button" hidden title="Hapus semua filter kolom dan urutan">Reset tabel</button>
     <button class="btn primary" id="rawDl" type="button">${IC_DL}Download Excel</button></div>
   <div class="note" id="rawInfo"></div>
+  <div class="raw-legend" id="rawLegend"><span class="lg-t">Kelompok kolom:</span>${RAW_GROUPS.map((g, gi) => `<span class="lg rg${gi % 2}">${esc(g[0])}</span>`).join('')}</div>
   <div class="panel"><div class="tbl-wrap" style="max-height:70vh" id="rawTable"></div></div>`;
   if ($('#rawDay')) { $('#rawDay').onchange = e => { RAWSEL.day = e.target.value ? serialOfKey(e.target.value) : null; renderRaw(); }; }
   $('#rawQ').oninput = e => { RAWSEL.q = e.target.value; renderRawTable(); };
@@ -2635,8 +2960,8 @@ function renderRawTable() {
   const cnt = `${rows.length}${rows.length !== all.length ? ' dari ' + all.length : ''} baris`;
   $('#rawInfo').textContent = `Sumber: ${cur.src} · ${cnt}`;
   $('#rawReset').hidden = !(exAct || RAWSEL.sort);
-  const th = cur.cols.map((c, i) => { const s = RAWSEL.sort && RAWSEL.sort.c === i, f = RAWSEL.ex[i] && RAWSEL.ex[i].size; return `<th class="rawh"><span class="sh-lbl" data-sort="${i}" title="Klik untuk mengurutkan">${esc(c)}<span class="sh-arrow${s ? '' : ' idle'}">${s ? (RAWSEL.sort.dir > 0 ? '▲' : '▼') : '↕'}</span></span><button type="button" class="sh-f${f ? ' on' : ''}" data-f="${i}" aria-label="Filter kolom ${esc(c)}" title="Filter kolom">▾</button></th>`; }).join('');
-  const tr = (r, i) => `<tr><td class="num">${i + 1}</td>${r.map(c => `<td class="l">${esc(c)}</td>`).join('')}</tr>`;
+  const th = cur.cols.map((c, i) => { const s = RAWSEL.sort && RAWSEL.sort.c === i, f = RAWSEL.ex[i] && RAWSEL.ex[i].size; return `<th class="rawh${RAW_WIDE.has(c) ? ' wd' : ''}${rawGrp(c)}"><span class="sh-lbl" data-sort="${i}" title="${RAW_TIPS[c] ? esc(RAW_TIPS[c]) + ' · ' : ''}Klik untuk mengurutkan">${esc(c)}<span class="sh-arrow${s ? '' : ' idle'}">${s ? (RAWSEL.sort.dir > 0 ? '▲' : '▼') : '↕'}</span></span><button type="button" class="sh-f${f ? ' on' : ''}" data-f="${i}" aria-label="Filter kolom ${esc(c)}" title="Filter kolom">▾</button></th>`; }).join('');
+  const wideIdx = cur.cols.map(c => RAW_WIDE.has(c)), grpIdx = cur.cols.map(rawGrp), tr = (r, i) => `<tr><td class="num">${i + 1}</td>${r.map((c, j) => `<td class="l${wideIdx[j] ? ' wd' : ''}${grpIdx[j]}">${esc(c).replace(/,/g, ',<wbr>')}</td>`).join('')}</tr>`;
   $('#rawTable').innerHTML = `<table class="t wrapall"><thead><tr><th>No</th>${th}</tr></thead><tbody id="rawBody">${rows.slice(0, RAW_CHUNK).map(tr).join('') || `<tr><td colspan="${cur.cols.length + 1}" class="empty-row">Tidak ada data</td></tr>`}</tbody></table>`;
   if (rows.length > RAW_CHUNK) {   // dataset besar: lebar kolom dikunci dari batch pertama supaya penambahan baris berikutnya cepat (tanpa hitung ulang lebar tiap baris)
     const tbl = $('#rawTable table'), ws = [...tbl.querySelectorAll('thead th')].map(t => Math.ceil(t.getBoundingClientRect().width));
@@ -2667,10 +2992,10 @@ function renderAsumsi() {
   $('#v-asumsi').innerHTML = `<div class="page-h"><h2>Asumsi</h2><p>QUEDRIVE – Queue Driver Availability &amp; Status Monitor. Aturan dan cara kerja aplikasi ini, per menu.</p></div><div class="asm">
   <div class="panel"><h3>Gambaran umum</h3><table>
   <tr><td>Tujuan</td><td>Menampilkan <b>antrian driver yang bisa diberi order</b>: siapa yang sudah absen dan tersedia (AVA), siapa yang sudah masuk antrian, dan apakah driver di antrian sudah mendapat order (SUDAH / BELUM). Kartu <b>Status All Driver</b> merangkum seluruh driver aktif.</td></tr>
-  <tr><td>Menu</td><td><b>Dashboard Antrian</b> (kartu ringkasan, List Driver, List Antrian) · <b>SJ Outstanding</b> · <b>Master Driver</b> · <b>Master Unit</b> · <b>History Antrian</b> (riwayat per tanggal) · <b>RAW Data</b> (hasil hitung per driver) · <b>Asumsi</b> (halaman ini) · <b>Upload</b> (upload file dan master). Di menu kiri, History Antrian, RAW Data, Asumsi, dan Upload dikelompokkan dalam satu grup <b>Data &amp; Info</b>.</td></tr>
+  <tr><td>Menu</td><td><b>Dashboard Antrian</b> (kartu ringkasan, List Driver, List Antrian) · <b>SJ Outstanding</b> · <b>Master Driver</b> · <b>Master Unit</b> · <b>Resume &amp; History</b> (rangkuman harian dan riwayat per tanggal) · <b>RAW Data</b> (hasil hitung per driver) · <b>Asumsi</b> (halaman ini) · <b>Upload</b> (upload file dan master). Di menu kiri, Resume &amp; History, RAW Data, Asumsi, dan Upload dikelompokkan dalam satu grup <b>Data &amp; Info</b>.</td></tr>
   <tr><td>Penyimpanan di server</td><td>Antrian, catatan Master, file DOTS, SJ, Attendance, Monitoring, P2H, Klinik, GPS, bd_export, master hasil upload, dan History tersimpan di server dan <b>dibagikan ke semua orang</b> yang membuka link aplikasi. Data tidak hilang saat browser ditutup. Yang bisa mengubah data: pemilik, editor, dan anggota dengan akses Contributor; akses hanya-lihat hanya bisa membaca. Jika dibuka di luar link yang dipublikasikan (mis. file HTML biasa), data hanya tersimpan di browser itu sendiri. Status penyimpanan tampil di kiri bawah menu.</td></tr>
   <tr><td>Tanggal aplikasi (development)</td><td>Chip tanggal-jam di kanan atas bisa diklik: <b>Saat Ini</b> (mengikuti tanggal komputer) atau <b>Tanggal tertentu</b>. Selama tanggal tertentu dipakai, <b>semua hitungan</b> (master aktif, Kode Absensi, Status Antrian, kartu, shipment DOTS, status GPS, aging SJ, masa berlaku 24 jam P2H dan Klinik, RAW Data, tampilan History) memakai tanggal itu, sedangkan jam tetap jam sebenarnya; chip berwarna oranye bertanda SIMULASI. Pilihan hanya berlaku di browser ini. Pengaman: pergantian tanggal otomatis dan penyimpanan History dimatikan selama tanggal tertentu dipakai. Perubahan antrian tetap tersimpan ke data bersama.</td></tr>
-  <tr><td>Format tanggal</td><td>Di layar: <b>dd-Mmm-yy</b> (06-Oct-26); kolom Antri dan Absen MTA memakai <b>dd-Mmm | HH:MM</b> (atau dd-Mmm bila tanpa jam). Chip kanan atas: Ddd, dd-Mmm-yy | hh:mm. Di file Excel hasil download, tanggal dan jam <b>tanpa tanda |</b>: tanggal Excel biasa berformat <b>dd-mmm-yy hh:mm</b> (yang hanya tanggal: dd-mmm-yy), sehingga bisa diurut dan difilter sebagai tanggal; tahun diambil dari tanggal data (History) atau tanggal aplikasi (RAW).</td></tr>
+  <tr><td>Format tanggal</td><td>Di tabel <b>Dashboard</b> (List Driver: Absen MTA; List Antrian: Absen MTA dan Antri) tanggal-jam ditulis <b>tanpa tahun</b>: <b>dd-Mmm | HH:MM</b> (mis. 06-Nov | 09:32) supaya muat. Di semua tempat lain, yaitu <b>RAW Data, History, dan popup</b> (Tender, Jam Status, Antri, dan sebagainya), ditulis <b>dengan tahun</b>: <b>dd-Mmm-yy | HH:MM</b> (06-Nov-26 | 09:32); tanggal saja <b>dd-Mmm-yy</b>. Riwayat lama yang tersimpan tanpa tahun diberi tahun otomatis menurut tanggal riwayatnya. Chip kanan atas: Ddd, dd-Mmm-yy | hh:mm. Di <b>file Excel hasil download</b> (History, RAW Data, dan template Master) tanggal-jam berupa tanggal Excel sungguhan berformat <b>dd-mmm-yy hh:mm</b> (yang hanya tanggal: dd-mmm-yy), tanpa tanda |, sehingga bisa diurut dan difilter sebagai tanggal; tahun diambil dari tanggal data (History) atau tanggal aplikasi (RAW).</td></tr>
   <tr><td>Tampilan</td><td>Menu kiri disembunyikan otomatis: muncul saat mouse didekatkan ke tepi kiri (atau lewat tombol ☰) dan menutup lagi setelah memilih menu; lebarnya diatur supaya tidak ada scroll kiri-kanan. Tombol Day/Night di dasar menu (tema tersimpan di browser). Logo Puninar di kanan atas header, merek QUEDRIVE di kiri atas menu. Semua header tabel rata tengah dan tidak terpotong; kolom Absen MTA dan Antri paling banyak dua baris ("06-Oct |" lalu "15:57"). List Driver dan List Antrian berdampingan di layar lebar dan bertumpuk di layar sempit (900 px ke bawah).</td></tr>
   <tr><td>Nama driver</td><td>Nama driver <b>selalu ditulis huruf kapital semua</b> di seluruh aplikasi (mis. EDI, bukan Edi), apa pun penulisannya di file Master atau di data lama.</td></tr>
   <tr><td>Tanda N/A</td><td>Data yang <b>memang tidak ada</b> ditulis <b>N/A</b> (bukan nol atau kosong): driver belum absen, belum periksa klinik, unitnya belum P2H (atau sudah lewat 24 jam), atau file sumbernya belum diupload. Arahkan mouse ke tanda N/A untuk melihat penyebabnya; hubungi driver bila belum melakukannya, atau tim IT bila datanya seharusnya sudah ada. Pengecualian: Status FMS BD tidak N/A untuk unit yang tidak ada di data breakdown (berarti Ready); nopol yang belum diisi tetap kosong.</td></tr>
@@ -2678,12 +3003,13 @@ function renderAsumsi() {
   <div class="panel"><h3>Dashboard Antrian: kartu ringkasan</h3><table>
   <tr><td>Status All Driver</td><td>Judul kartu: <b>Status All Driver dari n driver aktif</b>. Setiap driver aktif (Master Driver pada tanggal aplikasi) masuk ke <b>tepat satu</b> dari tujuh kelompok, sehingga jumlahnya sama dengan total driver aktif (bila tidak sama muncul peringatan merah). Urutan penentuan: (1) Kode Absensi N/A → <b>N/A</b>; (2) kode A, I, S, atau O → <b>AIS + OFF</b>; (3) driver yang sudah di List Antrian (putaran yang masih berjalan) mengikuti Status Order-nya: SUDAH → <b>Antri &amp; sudah diorder</b>, BELUM → <b>Sudah antri &amp; belum diorder</b>; (4) driver yang punya shipment hari ini (belum di antrian) → <b>Menjalankan order &amp; sudah selesai</b> bila semua shipment-nya closed / forceclosed menurut GPS Tracking, selain itu <b>Menjalankan order &amp; belum selesai</b> (shipment yang tidak ada di file GPS dianggap belum selesai); (5) kode OR tanpa shipment terbaca di DOTS → Menjalankan order &amp; belum selesai; (6) sisanya (kode X, belum antri, belum punya shipment) → <b>Absen X &amp; belum antri</b>. Arahkan mouse ke tiap kelompok untuk melihat definisinya.</td></tr>
   <tr><td>Persentase</td><td>Dua kelompok antrian (Sudah antri &amp; belum diorder dan Antri &amp; sudah diorder) menulis <b>"% dari antrian"</b>, yaitu terhadap jumlah driver di List Antrian (putaran yang masih berjalan). Kelompok lain menulis <b>"% dari total"</b>, yaitu terhadap total driver aktif.</td></tr>
-  <tr><td>Rincian 20 FT / 40 FT / N/A</td><td>Empat kelompok (Sudah antri &amp; belum diorder, Antri &amp; sudah diorder, Menjalankan order &amp; belum selesai, Menjalankan order &amp; sudah selesai) menampilkan di kanan angkanya rincian <b>20 FT</b>, <b>40 FT</b> (dan <b>Lainnya</b> bila ada), serta <b>N/A</b>, ditulis ke bawah dan angkanya rata dalam satu kolom. Untuk driver di antrian: dari Nopol Unit dan Tipe Unit pada baris antrian (nopol belum diisi = N/A). Untuk driver yang menjalankan order: dari TIPE TRUCK shipment dengan tender terbaru hari itu (aturan sama dengan kartu Driver tender hari ini); driver tanpa shipment di DOTS (mis. berkode OR dari hari sebelumnya) = N/A. Jadi 20 FT + 40 FT + Lainnya + N/A = angka kelompok. Arahkan mouse ke "N/A" atau "Lainnya" untuk penjelasan. Angka utama semua kelompok sejajar dalam satu baris.</td></tr>
-  <tr><td>Total driver OR hari ini</td><td>Kartu paling atas di kanan. Totalnya = <b>Absen OR + Tender hari ini</b>, satu driver dihitung satu kali. <b>Tender hari ini</b> = semua driver aktif yang punya shipment pada tanggal aplikasi, apa pun Kode Absensinya (termasuk yang berkode OR dan sudah di-tender). <b>Absen OR</b> = driver berkode absen OR yang <b>belum</b> punya shipment pada tanggal itu; bila driver berkode OR sudah di-tender, ia pindah dari Absen OR ke Tender hari ini. Jadi Tender hari ini selalu sama dengan angka kartu Driver tender hari ini. Tanggal shipment = yang terbesar antara Execution Date dan Tanggal Tender.</td></tr>
-  <tr><td>Driver tender hari ini</td><td>Jumlah driver aktif di Master (seluruhnya, bukan hanya yang di antrian) yang punya ≥ 1 shipment pada tanggal aplikasi (tanggal = terbesar antara Execution Date dan Tanggal Tender). Semua tipe shipment (SPK maupun SPO) dan semua status FPT selain CANCEL ikut dihitung. Dirinci 20 FT / 40 FT / Lainnya: tiap driver dihitung satu kali menurut TIPE TRUCK shipment dengan tender terbaru hari itu. Sumber: DOTS Report dicocokkan dengan Master Driver.</td></tr>
-  <tr><td>SPK sudah tender</td><td><b>SPK</b> = shipment dengan TIPE SHIPMENT SPK (armada sendiri). Hanya status FPT <b>NEW</b> dan <b>CARRY OVER</b> yang dihitung (CANCEL dan REPLAN tidak), per shipment unik pada tanggal onroad hari ini, tanpa dibatasi driver Master. Rincian dari TIPE TRUCK: 20 FT (mengandung 20), 40 FT (mengandung 40), Lainnya (selain itu atau memuat 20 dan 40 sekaligus; arahkan mouse ke angkanya untuk nilai aslinya). Angka SPK dihitung per shipment, sedangkan Status Order dihitung per driver.</td></tr>
-  <tr><td>Kode Absensi Semua Driver</td><td>Jumlah driver aktif beserta sebaran Kode Absensi-nya (chip X, OR, OFF = kode O, AIS, N/A) dalam satu baris; jumlah chip selalu sama dengan total. Angka OR di sini adalah <b>kode OR dari file Attendance</b>, sedangkan kartu Tender hari ini memakai shipment DOTS, sehingga keduanya bisa berbeda.</td></tr>
-  <tr><td>Penjelasan &amp; susunan</td><td>Keempat kartu di kanan kelompok N/A berjejer ke bawah (Total driver OR hari ini, Driver tender hari ini, SPK sudah tender, Kode Absensi Semua Driver), angka utamanya sejajar dalam satu kolom, dan masing-masing punya penjelasan saat kursor didekatkan. Di layar sempit (di bawah 1280 px) keempatnya pindah ke bawah tujuh kelompok. Cakupan hitung: hanya driver yang ada di Master Driver; kartu DOTS bernilai 0 sebelum DOTS diupload, dan upload DOTS baru menimpa yang lama.</td></tr>
+  <tr><td>Rincian 20 FT / 40 FT / N/A</td><td>Empat kelompok (Sudah antri &amp; belum diorder, Antri &amp; sudah diorder, Menjalankan order &amp; belum selesai, Menjalankan order &amp; sudah selesai) menampilkan di kanan angkanya rincian <b>20 FT</b>, <b>40 FT</b> (dan <b>Lainnya</b> bila ada), serta <b>N/A</b>, ditulis ke bawah dan angkanya rata dalam satu kolom. Untuk driver di antrian: dari Nopol Unit dan Tipe Unit pada baris antrian (nopol belum diisi = N/A). Untuk driver yang menjalankan order: dari <b>Tipe Unit aktual</b> shipment dengan tender terbaru hari itu (lihat baris "Tipe Unit aktual" di bawah); driver tanpa shipment di DOTS (mis. berkode OR dari hari sebelumnya), atau nopol shipment-nya kosong / tidak ada di Master Unit = N/A. Jadi 20 FT + 40 FT + Lainnya + N/A = angka kelompok. Arahkan mouse ke "N/A" atau "Lainnya" untuk penjelasan. Angka utama semua kelompok sejajar dalam satu baris.</td></tr>
+  <tr><td>Tipe Unit aktual</td><td>Semua rincian <b>20 FT / 40 FT / Lainnya / N/A</b> untuk shipment dan driver yang menjalankan order (kartu, resume, dan popup) memakai <b>Tipe Unit aktual</b> = <b>Tipe Trailer di Master Unit</b> menurut nopol shipment (kolom NOPOL di DOTS saja; shipment yang sudah di-tender selalu punya nopol di DOTS, jadi GPS Tracking <b>tidak</b> dipakai untuk mencari nopol; bila NOPOL kosong, mis. shipment vendor, Tipe Unit = N/A), <b>bukan</b> kolom TIPE TRUCK di DOTS. Jadi container 20 FT yang diangkut unit 40 FT tetap terbaca <b>40 FT</b> (dan sebaliknya). Tipe yang mengandung 20 saja = 20 FT, mengandung 40 saja = 40 FT (termasuk tulisan seperti 40FT), tipe lain = Lainnya; <b>N/A</b> bila nopol kosong atau tidak ada di Master Unit (mis. unit dari pool lain), sehingga N/A juga membantu melihat shipment yang unitnya bukan dari Master Unit. Kolom TIPE TRUCK tidak ditampilkan lagi. Pada kelompok yang sudah antri, Tipe Unit berasal dari baris antrian (otomatis dari Tipe Trailer di Master Unit menurut nopol yang dipilih).</td></tr>
+  <tr><td>Angka besar bisa diklik</td><td>Angka besar di setiap kelompok Status All Driver <b>bisa diklik</b> dan membuka popup daftar driver di dalamnya; <b>jumlah barisnya sama dengan angkanya</b> dan kolomnya disesuaikan dengan kelompok: <b>Absen X &amp; belum antri</b>: ID Driver, Nama, Absen MTA, Status Antrian. <b>Sudah antri &amp; belum diorder</b>: ID Driver, Nama, Nopol Unit, Tipe Unit, Antri, Status Order, Putaran. <b>Antri &amp; sudah diorder</b>: ID Driver, Nama, Kode Absensi, <b>Antri</b>, <b>Status Order</b>, lalu satu baris per shipment yang membuat status SUDAH (tender sesudah jam antri) dengan kolom yang sama seperti Menjalankan order; bila SUDAH karena tanda manual tertulis "Ditandai SUDAH manual" beserta remarks. <b>Menjalankan order (belum / sudah selesai)</b>: ID Driver, Nama, Kode Absensi, lalu <b>satu baris per shipment</b> dengan <b>Customer, No. Order, No. Shipment</b>, Rute, Nopol, Tipe Unit, <b>Tender</b> (tanggal dan jam tender di DOTS), Status GPS, dan Jam Status (ATA / ATD terbaru dari GPS Tracking; untuk shipment closed = jam closed); driver yang punya beberapa shipment tampil satu kali di kolom kiri dengan beberapa baris shipment, dan shipment dengan tender terbaru (yang menentukan rincian tipe unit) diberi tanda "tender terbaru". <b>AIS + OFF</b>: ID Driver, Nama, Kode Absensi. <b>N/A</b>: ID Driver, Nama, Kode Absensi, Keterangan (penyebab). Empat kelompok yang punya rincian tipe unit juga menampilkan resume 20 FT / 40 FT / N/A di atas tabel. <b>Sumber Tipe Unit:</b> Tipe Trailer di Master Unit menurut nopol (lihat "Tipe Unit aktual"); tidak ada kolom Tipe Truk. Popup Kode Absensi dan AIS + OFF dibuat ramping karena hanya berisi ID Driver dan Nama.</td></tr>
+  <tr><td>Total driver OR hari ini</td><td>Kartu paling atas di kanan. Totalnya = <b>Absen OR + Tender hari ini</b>, satu driver dihitung satu kali. <b>Tender hari ini</b> = semua driver aktif yang punya shipment pada tanggal aplikasi, apa pun Kode Absensinya (termasuk yang berkode OR dan sudah di-tender; semua tipe shipment SPK maupun SPO dan semua status FPT selain CANCEL). <b>Absen OR</b> = driver berkode absen OR yang <b>belum</b> punya shipment pada tanggal itu; bila driver berkode OR sudah di-tender, ia pindah dari Absen OR ke Tender hari ini. Tanggal shipment = yang terbesar antara Execution Date dan Tanggal Tender. <b>Klik angka besarnya</b> (atau angka kecil <b>Absen OR</b> dan <b>Tender hari ini</b>, yang masing-masing hanya membuka kelompoknya): popup daftar semua driver di dalamnya (ID Driver, Nama, <b>Kelompok</b>, Kode Absensi, lalu kolom shipment yang sama seperti popup Menjalankan order: Customer, No. Order, No. Shipment, Rute, Nopol, Tipe Unit, Tender, Status GPS, Jam Status; untuk kelompok <b>Tender hari ini</b> semua shipment hari itu tampil satu baris per shipment, sedangkan untuk kelompok <b>Absen OR</b> shipment-nya adalah shipment dengan <b>tender terakhir</b> driver itu dari seluruh DOTS, bisa dari hari sebelumnya, diberi tanda "tender terakhir") dengan <b>resume tipe unit</b>: 20 FT / 40 FT / Lainnya menurut Tipe Unit aktual shipment dengan tender terbaru, dan N/A untuk Absen OR yang belum punya shipment atau yang nopolnya tidak ada di Master Unit (jumlahnya = total). Kartu "Driver tender hari ini" yang dulu ada sudah dihapus; angkanya sama dengan bagian Tender hari ini di kartu ini. <b>Sumber data popup ini:</b> nomor shipment, customer, no. order, rute, nopol, dan tender berasal dari <b>DOTS Report</b> (Tender hari ini: shipment pada tanggal onroad hari itu; Absen OR: shipment dengan tender terakhir driver itu); <b>GPS Tracking hanya mengisi kolom Status GPS dan Jam Status</b>.</td></tr>
+  <tr><td>SPK tender (by Unit)</td><td><b>SPK</b> = shipment dengan TIPE SHIPMENT SPK (armada sendiri). Hanya status FPT <b>NEW</b> dan <b>CARRY OVER</b> yang dihitung (CANCEL dan REPLAN tidak), per shipment unik pada tanggal onroad hari ini, tanpa dibatasi driver Master. Rincian menurut <b>Tipe Unit aktual</b> (Tipe Trailer di Master Unit menurut nopol shipment, bukan TIPE TRUCK): 20 FT, 40 FT, Lainnya (tipe lain; arahkan mouse ke angkanya untuk rinciannya), dan N/A (nopol kosong atau tidak ada di Master Unit). Angka SPK dihitung per shipment, sedangkan Status Order dihitung per driver. <b>Semua angkanya bisa diklik</b> (angka besar, 20 FT, 40 FT, Lainnya, dan N/A): popup daftar shipment SPK-nya dengan kolom Customer, No. Order, No. Shipment, Rute, Nopol, Tipe Unit, Tipe Shipment, Tender, Status FPT, lalu <b>ID Driver dan Nama</b> di paling kanan (driver 1 dan 2, satu baris tiap driver); jumlah barisnya sama dengan angka yang diklik. Popup angka besar memuat resume tipe unit. Kartu ini berada di paling bawah susunan kartu kanan.</td></tr>
+  <tr><td>Kode Absensi Semua Driver</td><td>Jumlah driver aktif beserta sebaran Kode Absensi-nya (chip X, OR, OFF = kode O, AIS, N/A) dalam satu baris; jumlah chip selalu sama dengan total. Angka OR di sini adalah <b>kode OR dari file Attendance</b>, sedangkan Tender hari ini pada kartu Total driver OR hari ini memakai shipment DOTS, sehingga keduanya bisa berbeda. <b>Klik angka besar atau tiap chip</b>: popup daftar <b>ID Driver dan Nama</b> driver berkode itu (popup angka besar memuat semua driver dengan kolom Kode Absensi); jumlah barisnya sama dengan angka yang diklik.</td></tr>
+  <tr><td>Penjelasan &amp; susunan</td><td>Tiga kartu di kanan kelompok N/A berjejer ke bawah dengan urutan <b>Total driver OR hari ini, Kode Absensi Semua Driver, SPK tender (by Unit)</b>; angka utamanya sejajar dalam satu kolom dan masing-masing punya penjelasan saat kursor didekatkan. Di layar sempit (di bawah 1280 px) ketiganya pindah ke bawah tujuh kelompok. Cakupan hitung: hanya driver yang ada di Master Driver; kartu DOTS bernilai 0 sebelum DOTS diupload, dan upload DOTS baru menimpa yang lama.</td></tr>
 </table></div>
   <div class="panel"><h3>Dashboard Antrian: List Driver</h3><table>
   <tr><td>Isi</td><td>Driver aktif yang <b>belum</b> di antrian. Kolom: No, ID Driver, Nama, Kode Absensi, Absen MTA, Status Antrian, Aksi. Kolom ID Driver dipenggal setelah tanda strip (DM- lalu 00164) supaya kolom Nama lebih lebar; di History tabelnya lebar sehingga ID tidak dipenggal. Driver yang sudah masuk antrian tidak tampil di sini; bila barisnya dihapus dari antrian, driver kembali tampil sesuai Kode Absensi dan Absen MTA-nya. Di kanan judul ada lencana biru jumlah driver, dan di samping judul tertulis jumlah <b>AVA</b> dan <b>NOT AVA</b> (semua driver yang belum di antrian, tidak terpengaruh kotak cari).</td></tr>
@@ -2692,26 +3018,25 @@ function renderAsumsi() {
   <tr><td>Cari, reset, keterangan</td><td>Kotak cari memfilter menurut <b>ID, Nama, atau Catatan</b> (catatan driver tampil kecil dalam kurung di bawah Nama). Tombol kecil <b>Reset Filter</b> di kanan judul baru muncul bila ada urutan, filter kolom, atau pencarian aktif. Penjelasan singkat tabel hanya muncul saat kursor didekatkan ke judul (tanda "i").</td></tr>
 </table></div>
   <div class="panel"><h3>Dashboard Antrian: List Antrian</h3><table>
-  <tr><td>Kolom</td><td>No (nomor antrian) · ID Driver · Nama · Status Klinik · Nopol Unit · Tipe Unit · Status P2H · Status FMS BD · Absen MTA · Antri · Status Order · Aging SJ Outs.(hari) · Depo · Keterangan · Putaran · Aksi. Urutan kolom yang sama dipakai di History (tanpa Aksi). Tipe Unit <b>20 FT</b> ditulis dalam kotak hijau. Di bawah Nama tampil <b>Catatan</b> driver dan di bawah Nopol Unit tampil <b>Catatan</b> unit, kecil dalam kurung (lihat Master Driver &amp; Master Unit).</td></tr>
+  <tr><td>Kolom</td><td>No (nomor antrian) · ID Driver · Nama · Status Klinik · Nopol Unit · Tipe Unit · Status P2H · Status FMS BD · Absen MTA · Antri · Status Order · SJ Outs. (hari) · Depo · Keterangan · Putaran · Aksi. Urutan kolom yang sama dipakai di History (tanpa Aksi). Judul kolom <b>SJ Outs. (hari)</b> ditulis dua baris (SJ Outs. / (hari)) dan <b>Nopol Unit</b> dua baris (Nopol / Unit) supaya kolomnya sempit dan tabel muat tanpa menggeser ke kanan. Tipe Unit <b>20 FT</b> ditulis dalam kotak hijau. Di bawah Nama tampil <b>Catatan</b> driver dan di bawah Nopol Unit tampil <b>Catatan</b> unit, kecil dalam kurung (lihat Master Driver &amp; Master Unit).</td></tr>
   <tr><td>Urutan antrian &amp; jam antri</td><td>Urutan mengikuti <b>jam antri</b>: yang paling awal di atas (nomor 1). Jam antri tercatat saat tombol + ditekan. Bila lupa klik +, jam antri bisa <b>diubah</b> lewat ikon pensil di sel Antri (popup tanggal-jam; tidak boleh lebih dari jam sekarang): baris otomatis naik atau turun, diberi tulisan "diedit", dan Status Order dihitung ulang terhadap jam baru.</td></tr>
   <tr><td>Isian per baris</td><td><b>Depo</b> dan <b>Keterangan</b> diisi manual (isi yang terpotong tampil lengkap saat kursor didekatkan). <b>Nopol Unit</b> dipilih / diketik dari Master Unit aktif; <b>Tipe Unit</b> terisi otomatis bila nopol sama persis (huruf besar / kecil tidak dibedakan), kosong bila tidak ditemukan. Satu nopol hanya boleh dipakai satu driver pada satu tanggal: nopol yang sudah dipakai baris lain di tanggal yang sama <b>ditolak</b> dengan pesan nama pemakainya dan tidak muncul di daftar pilihan; baris lama yang terlanjur ganda diberi bingkai merah. Pembandingan tidak membedakan huruf besar / kecil, spasi, atau strip; nopol yang sama di tanggal berbeda boleh.</td></tr>
   <tr><td>Status Order</td><td><b>Satu definisi</b> untuk kolom ini, kartu Status All Driver, History, dan RAW. Jam tender shipment (TANGGAL TENDER dan jam tender di DOTS, pada tanggal onroad hari ini) dibandingkan dengan jam antri baris itu: <b>SUDAH</b> (hijau, beserta jumlah shipment) bila ada shipment yang di-tender <b>sesudah</b> (atau tepat pada) jam antri, tanpa batas jam; <b>BELUM</b> (abu-abu) bila tidak ada. Shipment yang di-tender <b>sebelum</b> jam antri dianggap order lama dan <b>tidak dihitung</b>. Baris SUDAH berlatar <b>hijau</b> (juga di History). Driver tetap di antrian walau sudah diorder.</td></tr>
-  <tr><td>Detail SUDAH</td><td>Klik pil <b>SUDAH</b>: tabel shipment hari itu dengan kolom Customer, No. Order (ORDER BASE; bila kosong NOMOR ORDER), No. Shipment, Rute, Tender, <b>Terhadap jam antri</b> (X j Y m sesudah antri = dihitung, sebelum antri = tidak dihitung), <b>Status Shipment</b> (status di GPS Tracking: closed, forceclosed, onprogress, ready, atau N/A bila tidak ada di file) dan <b>Jam Status</b> (ATA / ATD terbaru; untuk shipment closed = jam closed).</td></tr>
-  <tr><td>Detail BELUM</td><td>Pil <b>BELUM</b> juga bisa diklik: tabel yang sama untuk <b>1 order terakhir dalam 7 hari terakhir</b> (menurut jam tender terbaru; semua shipment pada nomor order yang sama), lengkap dengan Terhadap jam antri, Status Shipment, dan Jam Status. Bila tidak ada order dalam 7 hari, popup menyebutnya.</td></tr>
+  <tr><td>Detail SUDAH</td><td>Klik pil <b>SUDAH</b>: tabel shipment hari itu dengan kolom Customer, No. Order (ORDER BASE; bila kosong NOMOR ORDER), No. Shipment, Rute, <b>Nopol</b> dan <b>Tipe Unit</b> (Tipe Trailer di Master Unit menurut nopol shipment), Tender, <b>Terhadap jam antri</b> (X j Y m sesudah antri = dihitung, sebelum antri = tidak dihitung), <b>Status GPS</b> (status di GPS Tracking: closed, forceclosed, onprogress, ready, atau N/A bila tidak ada di file) dan <b>Jam Status</b> (ATA / ATD terbaru; untuk shipment closed = jam closed).</td></tr>
+  <tr><td>Detail BELUM</td><td>Pil <b>BELUM</b> juga bisa diklik: tabel yang sama untuk <b>1 order terakhir dalam 7 hari terakhir</b> (menurut jam tender terbaru; semua shipment pada nomor order yang sama), lengkap dengan Nopol, Tipe Unit, Terhadap jam antri, Status GPS, dan Jam Status. Bila tidak ada order dalam 7 hari, popup menyebutnya.</td></tr>
   <tr><td>Centang manual SUDAH</td><td>Di samping pil BELUM ada tombol <b>centang</b>. Klik membuka popup <b>Tandai SUDAH manual</b> dengan kolom <b>Remarks</b> (boleh kosong), dipakai bila driver sudah jalan tetapi ordernya tidak tercatat di DOTS (mis. jalan tanpa SPK yang ditender). Status Order baris itu menjadi SUDAH (pil hijau bertulisan "manual"; tooltip memuat remarks), ikut dihitung di kartu, History ("SUDAH (manual)" beserta remarks), dan tampil di RAW. Klik pil itu untuk mengubah remarks atau <b>Hapus tanda manual</b>. Bila kemudian ada shipment sesudah jam antri di DOTS, hitungan otomatis yang dipakai.</td></tr>
   <tr><td>Antri lagi (putaran)</td><td>Di kolom Aksi baris <b>SUDAH</b> ada tombol <b>Antri lagi</b>: hijau bila semua shipment putaran itu sudah closed / forceclosed (langsung jalan), abu-abu putus-putus bila masih ada yang belum closed (tetap bisa diklik; popup "Apakah yakin antri lagi?" menyebut shipment yang belum selesai). Baris <b>putaran pertama tetap terlihat</b> (diredupkan, "Ke-1 selesai", isian dikunci, status order dibekukan) dan baris <b>putaran ke-2</b> ditambahkan di bawah dengan jam antri sekarang (Nopol, Tipe Unit, Depo disalin; Keterangan dikosongkan). Shipment yang sudah ada saat antri lagi tidak dihitung lagi untuk putaran baru. Putaran lama tidak dihitung di lencana jumlah driver, Status All Driver, dan angka AVA; driver yang antri lebih dari sekali ditulis di samping judul ("n driver yang sudah 2x antri"; yang sudah 3x ditulis terpisah). Nopol putaran lama tidak memblokir driver lain. Bila baris putaran berikutnya dihapus dan driver tidak punya baris yang berjalan, putaran lama <b>kembali berjalan</b> (tidak lagi diredupkan) dan Status Order-nya dihitung ulang. Pada putaran lama, jumlah shipment di pil adalah nilai yang dibekukan saat antri lagi, sedangkan popup memakai data DOTS terbaru (diberi keterangan).</td></tr>
-  <tr><td>Aging SJ Outs.(hari)</td><td>Aging SJ outstanding <b>terlama</b> milik driver itu (pool, sumber, dan batas merah sama dengan tab SJ Outstanding; merah bila ≥ ${st.agingRed} hari); bila lebih dari satu SJ tampil jumlahnya di bawah angka. <b>Klik angka</b> untuk daftar SJ-nya. Tampil "-" bila tidak ada SJ outstanding dan <b>N/A</b> bila file SJ belum diupload.</td></tr>
+  <tr><td>SJ Outs. (hari)</td><td>Aging SJ outstanding <b>terlama</b> milik driver itu (pool, sumber, dan batas merah sama dengan tab SJ Outstanding; merah bila ≥ ${st.agingRed} hari); bila lebih dari satu SJ tampil jumlahnya di bawah angka. <b>Klik angka</b> untuk daftar SJ-nya. Tampil "-" bila tidak ada SJ outstanding dan <b>N/A</b> bila file SJ belum diupload.</td></tr>
   <tr><td>Hapus, ganti tanggal</td><td>Ikon tempat sampah menghapus satu baris (satu putaran); tidak ada lagi tombol Reset Antrian, dan riwayatnya tetap di History. Saat tanggal berganti, aplikasi menyimpan History hari sebelumnya; baris antrian yang ada <b>tetap di antrian</b> (driver berkode OR juga tetap), Status Order dihitung ulang untuk tanggal baru, dan Kode Absensi serta Absen MTA mengikuti file untuk tanggal baru.</td></tr>
   <tr><td>Cari, filter, reset</td><td>Kotak cari menurut <b>ID, Nama, atau Catatan</b> (catatan driver maupun catatan unit). Filter kolom lewat tombol <b>▾</b> di judul tiap kolom (mis. Tipe Unit; Status Order: SUDAH, SUDAH (manual), BELUM); filter <b>Absen MTA dan Antri hanya sampai tanggal</b> (jam tidak ikut), sedangkan urut ↕ tetap memakai tanggal dan jam lengkap. Tulisan "Filter aktif: n dari m driver" muncul saat tersaring; nomor urut tetap nomor antrian asli dan kartu tetap menghitung seluruh antrian. Tombol <b>Reset Filter</b> mengosongkan urutan, filter, dan kotak cari. Lencana biru di kanan judul = jumlah driver di antrian (bila tersaring: "n dari m Driver").</td></tr>
 </table></div>
   <div class="panel"><h3>Absensi, Status Antrian &amp; GPS</h3><table>
   <tr><td>Sumber Kode Absensi</td><td><b>Kode Absensi</b> dibaca dari file <b>Attendance</b> (baris = driver, kolom = tanggal, satu file = satu periode, isi sel X, OR, O, A, I, S, atau ADJ). Bila periode melewati dua file, tanggal dicari di file yang memuatnya (bila dua file memuat tanggal yang sama dipakai yang terakhir diupload). ID dicocokkan tanpa membedakan huruf besar / kecil, spasi, dan strip. File <b>Monitoring Attendance</b> <b>tidak</b> menentukan kode; hanya memberi jam.</td></tr>
-  <tr><td>Hasil baca kode</td><td>X → <b>X</b> (masuk, absen di pool) · OR → <b>OR</b> (on road) · O → <b>O / OFF</b> · A (Alpha), I (Izin), S (Sakit) → <b>AIS</b> (digabung) · ADJ → OR atau X (lihat ADJ). Sel kosong, driver tidak ada di file, atau tanggal di luar file → <b>N/A</b>. Kode tampil di List Driver, Master Driver, History (List Driver), dan RAW Data (kolom Kode Absensi (Dashboard); kolom Kode File Absensi menampilkan kode asli di file).</td></tr>
-  <tr><td>ADJ (adjustment)</td><td>Driver kadang lupa absen padahal masih jalan. Kode ADJ dianggap <b>OR</b> bila driver punya shipment valid (Driver 1 / 2) dengan tanggal onroad H-3 s/d H dari tanggal ADJ; bila tidak ada, dianggap <b>X</b>.</td></tr>
+  <tr><td>Hasil baca kode</td><td>X → <b>X</b> (masuk, absen di pool) · OR → <b>OR</b> (on road) · O → <b>O / OFF</b> · A (Alpha), I (Izin), S (Sakit) → <b>AIS</b> (digabung) · ADJ → <b>OR</b> (lihat ADJ). Sel kosong, driver tidak ada di file, atau tanggal di luar file → <b>N/A</b>. Kode tampil di List Driver, Master Driver, History (List Driver), dan RAW Data (kolom Kode Absensi).</td></tr>
+  <tr><td>ADJ (adjustment)</td><td>Kode <b>ADJ</b> dipakai bila driver sebenarnya jalan (ada shipment) tetapi pada hari itu tidak absen (mis. HP rusak atau lupa) dan DM sempat mengisinya dengan O (Off), I, atau kode lain. <b>Data absensi aslinya memang bisa berubah:</b> dalam waktu kurang dari 7 hari driver dapat mengajukan perubahan menjadi ADJ bila ada bukti (foto surat jalan / SPK), lalu tim Pool menyesuaikan data absensinya di file Attendance (mis. dari Off menjadi ADJ). Aplikasi <b>otomatis mengubah ADJ menjadi OR</b> pada tanggal itu, tanpa mengecek shipment di DOTS (bukti ada di luar DOTS), jadi <b>kode ADJ tidak pernah tampil</b> di aplikasi (List Driver, kartu, popup, RAW, History, maupun Resume); riwayat lama yang tersimpan sebagai ADJ ikut dibaca sebagai OR. Selanjutnya ia mengikuti aturan OR: jam Absen MTA memakai jam Dalam Perjalanan dari Monitoring bila ada, dan Status Antrian AVA hanya bila shipment terakhir di GPS Tracking closed atau forceclosed; kolom Alasan Kode Absensi di RAW tetap menyebut bahwa asalnya ADJ. <b>Karena data absensi bisa dikoreksi sampai 7 hari kemudian, upload ulang file Attendance yang sudah diperbarui</b> agar Dashboard dan RAW mengikuti koreksi itu; angka riwayat yang sudah tersimpan (snapshot dan ringkasan harian) tidak ikut berubah otomatis.</td></tr>
   <tr><td>Jam &amp; Absen MTA</td><td>Jam dibaca dari <b>Monitoring Attendance</b> (Driver ID, Attendance Date, Time, Attendance Type) hanya untuk kode X dan OR: X memakai jam catatan <b>Masuk</b> terbaru pada tanggal itu (bila tak ada, jam Dalam Perjalanan), OR memakai jam <b>Dalam Perjalanan</b> terbaru. Tipe Izin, Sakit, Standby, Keluar, dan Approval Status tidak dipakai. <b>Absen MTA</b>: X dan OR tampil dd-Mmm | HH:MM (N/A bila jamnya tidak ada di Monitoring); O dan AIS tampil "-"; N/A tampil N/A. Nilainya ikut tersimpan saat driver dimasukkan ke antrian.</td></tr>
-  <tr><td>Status Absensi (RAW)</td><td>Kode Absensi setelah aturan: kode X yang punya shipment valid pada tanggal onroad itu menjadi OR; kode lain tetap. Hanya informasi di RAW Data dan <b>tidak</b> memengaruhi Status Antrian (yang ditentukan oleh Kode Absensi).</td></tr>
   <tr><td>Status Antrian (AVA / NOT AVA)</td><td>Kode <b>X</b> = <b>AVA</b> (wajib, walau sudah punya shipment dan shipment terakhirnya belum closed: bisa diberi order baru). Kode <b>OR</b> menjadi AVA <b>hanya bila shipment terakhirnya di GPS Tracking Report closed atau forceclosed</b>. Kode AIS, O, dan N/A = NOT AVA. Alasan tiap driver terlihat di tooltip pil dan di RAW Data (Alasan Status Antrian). Driver yang sudah di antrian tidak otomatis dikeluarkan bila statusnya berubah.</td></tr>
-  <tr><td>Shipment terakhir (GPS Tracking)</td><td>File GPS Tracking memuat banyak shipment per driver (status closed, cancel, onprogress, ready, forceclosed). Shipment terakhir = <b>Shipment Date terbaru</b> pada atau sebelum tanggal yang dicek (jam PTD stop pertama sebagai pembeda); shipment <b>cancel dilewati</b>. Pencocokan lewat Driver Number = ID Driver. <b>Jam closed</b> = ATA atau ATD terbaru dari semua stop; dipakai mengurutkan OR yang AVA dan tampil di tooltip Status Antrian. Selama file GPS belum diupload, pengecualian OR tidak berlaku.</td></tr>
+  <tr><td>Shipment terakhir (GPS Tracking)</td><td>File GPS Tracking memuat banyak shipment per driver (status closed, cancel, onprogress, ready, forceclosed). Shipment terakhir = <b>Shipment Date terbaru</b> pada atau sebelum tanggal yang dicek (jam PTD stop pertama sebagai pembeda); shipment <b>cancel dilewati</b>. Pencocokan lewat Driver Number = ID Driver. Yang menentukan hanya shipment <b>terbaru</b> itu: shipment lain yang lebih lama (mis. masih onprogress) tidak berpengaruh, dan sebaliknya bila shipment terbaru belum closed driver OR tetap NOT AVA walau shipment sebelumnya closed. <b>Jam closed</b> = ATA atau ATD terbaru dari semua stop; dipakai mengurutkan OR yang AVA dan tampil di tooltip Status Antrian. Selama file GPS belum diupload, pengecualian OR tidak berlaku.</td></tr>
   <tr><td>Reset tiap ganti hari</td><td>Absensi berlaku per tanggal dan reset pukul 00.00: begitu hari berganti, aplikasi menghitung ulang untuk tanggal baru (layar disegarkan otomatis). Driver yang belum punya kode di file Attendance pada tanggal itu berkode N/A. Hasil kemarin tetap tersimpan di History.</td></tr>
   <tr><td>Cakupan tanggal</td><td>Bila tanggal hari ini tidak ada di file Attendance, semua driver N/A dan NOT AVA dan muncul peringatan di atas List Driver. Bila ada di Attendance tetapi belum di Monitoring, Kode Absensi tetap tampil dan hanya jam Absen MTA (X dan OR) yang N/A; peringatan juga tampil. Di RAW Data bisa dipilih tanggal lain.</td></tr>
 </table></div>
@@ -2721,71 +3046,74 @@ function renderAsumsi() {
   <tr><td>Status FMS BD (BD / Ready)</td><td>Dari file <b>bd_export</b> (service order bengkel FMS) menurut <b>Nopol</b>. Dilihat <b>SO Date terakhir</b> nopol itu: bila Handover Time-nya belum terisi (kosong atau "belum") → <b>BD</b>; selain itu <b>Ready</b>, termasuk nopol yang tidak ada di file. <b>N/A</b> bila file belum diupload; kosong bila nopol belum diisi. SO yang dihapus (SO Delete terisi) diabaikan. Mengikuti Tanggal aplikasi: SO sesudah tanggal itu diabaikan dan handover sesudahnya dianggap belum. Tampil di List Antrian, History, RAW, dan Master Unit. Berbeda dengan kolom <i>Status Unit</i> di Master Unit (Aktif / Nonaktif).</td></tr>
 </table></div>
   <div class="panel"><h3>DOTS Report: shipment, tanggal onroad, SPK</h3><table>
-  <tr><td>Shipment valid</td><td>Baris DOTS dengan TANGGAL TENDER terisi, STATUS FPT bukan CANCEL, dan punya ID DRIVER 1 dan / atau 2. Baris lain diabaikan. Shipment yang sama pada driver dan tanggal yang sama dihitung satu kali. REPLAN ikut dihitung untuk Driver tender hari ini dan Status Order; kartu SPK sudah tender lebih ketat (hanya NEW dan CARRY OVER).</td></tr>
+  <tr><td>Shipment valid</td><td>Baris DOTS dengan TANGGAL TENDER terisi, STATUS FPT bukan CANCEL, dan punya ID DRIVER 1 dan / atau 2. Baris lain diabaikan. <b>Hanya baris dengan OWNERSHIP POOL = POOL NAGRAK TRAILER yang dibaca</b> (pool lain atau pool kosong diabaikan saat upload; bila kolom OWNERSHIP POOL tidak ada di file, semua baris dihitung dan kartu upload memberi tahu). Karena itu SPK tender (by Unit), Tender hari ini, Total driver OR hari ini, dan Status Order hanya memuat shipment pool itu. Shipment yang sama pada driver dan tanggal yang sama dihitung satu kali. REPLAN ikut dihitung untuk Tender hari ini dan Status Order; kartu SPK tender (by Unit) lebih ketat (hanya NEW dan CARRY OVER).</td></tr>
   <tr><td>Tanggal onroad</td><td>Tanggal onroad = <b>tanggal terbesar antara Execution Date dan Tanggal Tender</b> (hanya tanggalnya). Contoh: tender 06-Oct, Execution Date 05-Oct → onroad 06-Oct; tender 01-Oct, Execution Date 02-Oct → onroad 02-Oct. Aturan cut-off tender sudah dihapus.</td></tr>
-  <tr><td>Jumlah shipment</td><td>Jumlah shipment valid dengan driver sebagai ID DRIVER 1 atau 2 pada tanggal onroad tertentu. Driver dengan ≥ 1 shipment hari ini = <b>Tender hari ini</b>. Status Order di List Antrian memakai definisi sendiri terhadap jam antri (lihat Status Order). Di dataset RAW, kolom Status Order berarti SUDAH bila driver punya shipment hari ini (driver di RAW tidak punya jam antri).</td></tr>
+  <tr><td>Jumlah shipment</td><td>Jumlah shipment valid dengan driver sebagai ID DRIVER 1 atau 2 pada tanggal onroad tertentu. Driver dengan ≥ 1 shipment hari ini = <b>Tender hari ini</b>. Status Order di List Antrian memakai definisi sendiri terhadap jam antri (lihat Status Order). Di RAW Data, kolom Shipment tender hari ini memuat nomor shipment driver pada tanggal yang dipilih (tanggal onroad = terbesar antara Tanggal Tender dan Execution Date), dipisah koma bila lebih dari satu (mis. SHEXIM20260101-0001,SHEXIM20260101-0001).</td></tr>
 </table></div>
   <div class="panel"><h3>SJ Outstanding</h3><table>
-  <tr><td>Sumber &amp; isi</td><td>File <b>Download Detail SJ</b> (NID = ID driver, Customer, Tender Time, Shipment No, Pool, Aging); hanya baris berstatus <i>Belum Kembali</i>. Yang tampil hanya SJ milik <b>driver aktif di Master Driver</b> pada <b>POOL NAGRAK TRAILER</b> (tetap; tidak ada filter pool); nama driver dari Master.</td></tr>
+  <tr><td>Sumber &amp; isi</td><td>File <b>Download Detail SJ</b> (NID = ID driver, Customer, Tender Time, Shipment No, Pool, Aging); hanya baris berstatus <i>Belum Kembali</i>. Yang tampil hanya SJ ber-pool <b>POOL NAGRAK TRAILER</b> milik <b>driver aktif di Master Driver</b> (ber-pool sama; tidak ada filter pool di layar); nama driver dari Master.</td></tr>
   <tr><td>Kolom &amp; urutan</td><td>No, ID Driver, Nama Driver, Customer, Tgl Tender, No. Shipment, Aging (Hari); diurutkan dari aging terlama. Ringkasan di atas: jumlah SJ, pool, dan jumlah yang aging ≥ ${st.agingRed} hari (merah).</td></tr>
   <tr><td>Cari &amp; filter Customer</td><td>Kotak cari (driver, customer, shipment) dan tombol <b>Customer</b> yang membuka daftar customer bercentang beserta jumlah SJ-nya (semua terpilih bawaan; Pilih semua / Kosongkan). Keduanya bisa digabung; pilihan hanya berlaku di layar yang sedang dibuka.</td></tr>
   <tr><td>Aging</td><td>Dihitung dari <b>Tgl Tender sampai hari ini</b> (hari kalender), sehingga bertambah otomatis tiap hari; merah bila ≥ ${st.agingRed} hari.</td></tr>
 </table></div>
   <div class="panel"><h3>Master Driver &amp; Master Unit</h3><table>
-  <tr><td>Data bawaan &amp; upload</td><td>Bawaan dari master SIGAP (${initialMasterDrivers.length} driver, ${initialMasterUnits.length} unit) lengkap dengan Status (DM/DOS), Sub Status unit, serta Tanggal Aktif dan Nonaktif. Perbarui lewat <b>Download (template)</b>, ubah, lalu upload (tombol <b>Upload update</b> di menu Upload, atau <b>Upload Master</b> di tab Master); hasil upload menggantikan data bawaan untuk semua orang, dan sesudahnya muncul tombol <b>Pakai bawaan</b> di menu Upload untuk mengembalikannya.</td></tr>
-  <tr><td>Aktif / nonaktif</td><td>Aktif pada tanggal aplikasi bila tanggal ≥ TANGGAL AKTIF dan < TANGGAL NONAKTIF; kosong = tidak dibatasi. Yang belum / tidak lagi aktif tidak tampil di List Driver dan tidak dihitung di kartu; unit nonaktif tidak muncul di pilihan Nopol.</td></tr>
-  <tr><td>Kolom</td><td><b>Master Driver</b>: ID Driver, Nama Driver, <b>Catatan</b>, Status (DM/DOS), Status Klinik, Kode Absensi, lalu di paling kanan <b>Tanggal Aktif, Tanggal Nonaktif, Status Driver</b> (Aktif / Nonaktif). <b>Master Unit</b>: Nopol Unit, Tipe Trailer, <b>Catatan</b>, Sub Status, Status P2H, Status FMS BD, lalu di paling kanan <b>Tanggal Aktif, Tanggal Nonaktif, Status Unit</b> (Aktif / Nonaktif; bukan BD / Ready). Status Klinik, P2H, Kode Absensi, dan FMS BD memakai fungsi yang sama dengan Dashboard dan mengikuti Tanggal aplikasi.</td></tr>
+  <tr><td>Data bawaan &amp; upload</td><td>Bawaan dari master SIGAP (${initialMasterDrivers.length} driver, ${initialMasterUnits.length} unit), seluruhnya <b>POOL NAGRAK TRAILER</b>, lengkap dengan Status (DM/DOS), Sub Status unit, Pool, serta Tanggal Aktif dan Nonaktif. Perbarui lewat <b>Download (template)</b> (sudah memuat kolom POOL), ubah, lalu upload (tombol <b>Upload update</b> di menu Upload, atau <b>Upload Master</b> di tab Master); hasil upload menggantikan data bawaan untuk semua orang, dan sesudahnya muncul tombol <b>Pakai bawaan</b> di menu Upload untuk mengembalikannya. Saat upload, jumlah baris ber-pool selain POOL NAGRAK TRAILER diberitahukan.</td></tr>
+  <tr><td>Aktif / nonaktif</td><td>Aktif pada tanggal aplikasi bila tanggal ≥ TANGGAL AKTIF dan < TANGGAL NONAKTIF (kosong = tidak dibatasi) <b>dan ber-POOL NAGRAK TRAILER</b>. Yang belum / tidak lagi aktif, atau ber-pool lain, tidak tampil di List Driver dan tidak dihitung di kartu; unit nonaktif atau ber-pool lain tidak muncul di pilihan Nopol dan tidak dipakai untuk Tipe Unit (shipment dengan nopol seperti itu tampil N/A). Kolom <b>Status Driver / Status Unit</b> hanya menurut tanggal; baris ber-pool lain tampil redup dengan kolom Pool-nya. Hitungan "aktif hari ini" di judul halaman sudah memakai aturan pool.</td></tr>
+  <tr><td>Kolom</td><td><b>Master Driver</b>: ID Driver, Nama Driver, <b>Catatan</b>, Status (DM/DOS), <b>Pool</b>, Status Klinik, Kode Absensi, lalu di paling kanan <b>Tanggal Aktif, Tanggal Nonaktif, Status Driver</b> (Aktif / Nonaktif). <b>Master Unit</b>: Nopol Unit, Tipe Trailer, <b>Catatan</b>, Sub Status, <b>Pool</b>, Status P2H, Status FMS BD, lalu di paling kanan <b>Tanggal Aktif, Tanggal Nonaktif, Status Unit</b> (Aktif / Nonaktif; bukan BD / Ready). Status Klinik, P2H, Kode Absensi, dan FMS BD memakai fungsi yang sama dengan Dashboard dan mengikuti Tanggal aplikasi.</td></tr>
   <tr><td>Filter, cari, urut</td><td>Filter <b>Status Driver / Status Unit</b> (Semua / Aktif / Nonaktif) ada tepat di atas kolom paling kanan; bawaannya <b>Aktif</b>. <b>Kotak cari</b> di atas tabel: ketik satu atau beberapa kata, baris yang tampil memuat semua kata itu di salah satu kolom (termasuk Catatan); "menampilkan n" di judul halaman ikut berubah. Urut dan filter kolom seperti tabel lain; tombol <b>Reset urut &amp; filter</b> juga mengosongkan kotak cari.</td></tr>
   <tr><td>Catatan</td><td>Kolom <b>Catatan</b> bisa diisi langsung (simpan dengan Enter atau pindah kotak). Catatan <b>menempel mulai tanggal aplikasi saat diisi dan seterusnya</b> sampai diubah atau dikosongkan; tanggal sebelumnya memakai catatan lama atau kosong. Disimpan terpisah dari Master, jadi tidak hilang saat Master di-upload ulang. Tampil juga di List Antrian (di bawah Nama dan di bawah Nopol Unit).</td></tr>
 </table></div>
-  <div class="panel"><h3>History Antrian</h3><table>
-  <tr><td>Isi</td><td>Setiap perubahan List Driver / List Antrian (termasuk Depo, Nopol, Keterangan, Status Order manual) tersimpan otomatis sebagai riwayat per tanggal. Pilih tanggal lewat <b>kalender</b> (tanggal tanpa data menampilkan "Belum ada data tersimpan"; tombol Today kembali ke hari ini). <b>List Driver di atas</b>, <b>List Antrian di bawah</b>; keduanya langsung terlihat dalam satu layar tanpa menggulir halaman (menggulir hanya di dalam tabel) dan lebar tabel muat tanpa scroll ke kanan (teks turun baris, kata tidak dipotong).</td></tr>
+  <div class="panel"><h3>Resume &amp; History</h3><table>
+  <tr><td>Isi</td><td>Setiap perubahan List Driver / List Antrian (termasuk Depo, Nopol, Keterangan, Status Order manual) tersimpan otomatis sebagai riwayat per tanggal. Pilih tanggal lewat <b>kalender</b> (tanggal tanpa data menampilkan "Belum ada data tersimpan"; tombol Today kembali ke hari ini). Urutan panel dari atas: <b>Resume</b>, <b>List Driver</b>, lalu <b>List Antrian</b>; tanggal yang dipilih lewat kalender berlaku untuk List Driver dan List Antrian (Resume punya filter rentangnya sendiri). Tabel List Driver dan List Antrian lebarnya muat tanpa scroll ke kanan (teks turun baris, kata tidak dipotong) dan menggulir hanya di dalam tabel.</td></tr>
   <tr><td>Kolom</td><td>Sama dengan Dashboard (tanpa Aksi): List Antrian 15 kolom, List Driver 6 kolom. Putaran lama diredupkan ("Ke-1 selesai"); baris SUDAH berlatar hijau; Status Order manual tampil "SUDAH" bertulisan manual (tooltip remarks). Aging SJ, Status Klinik, Status P2H, dan Status FMS BD adalah nilai yang tercatat pada tanggal itu (N/A bila tak ada datanya; "-" untuk riwayat lama yang belum mencatat aging). Di samping judul: List Driver memuat jumlah AVA / NOT AVA; List Antrian memuat "n driver yang sudah 2x antri" (hanya bila ada) dan lencana jumlah driver.</td></tr>
-  <tr><td>Download Excel</td><td>Satu file Excel dua sheet, <b>List Antrian</b> dan <b>List Driver</b>, berisi seluruh data tanggal itu (tidak terpengaruh urut / filter di layar). Tanggal-jam berformat dd-mmm-yy hh:mm.</td></tr>
+  <tr><td>Resume</td><td>Panel <b>pertama (paling atas)</b> di halaman Resume &amp; History, disusul List Driver lalu List Antrian: <b>angka kartu Dashboard per tanggal</b>. <b>Filter rentang</b> seperti di APEX: <b>14 Hari Terakhir, Bulan, dan Tanggal</b> (serta tombol Reset). 14 Hari Terakhir = 14 hari kalender sampai hari ini (tanggal aplikasi). Bulan = dua dropdown nama bulan dan tahun; hanya bulan yang punya data riwayat yang bisa dipilih (bulan lain abu-abu, tahun hanya yang ada datanya), bawaan bulan terakhir yang ada datanya, dan untuk bulan berjalan baris sampai hari ini. Tanggal = dua kalender Dari dan Sampai yang dibatasi dari tanggal riwayat paling awal sampai paling akhir (tertukar otomatis bila Dari lebih besar dari Sampai). <b>Kolom</b> (judul kelompok digabung kiri ke kanan, di bawahnya kolom anak): <b>Status All Driver</b> (Absen X &amp; belum antri, Sudah antri &amp; belum diorder, Antri &amp; sudah diorder, Menjalankan order &amp; belum selesai, Menjalankan order &amp; sudah selesai), <b>Total driver OR hari ini</b> (Absen OR, Tender hari ini), <b>Kode Absensi Semua Driver</b> (<b>X (00.00-11.59)</b>, <b>X (12.00-23.59)</b>, OR, OFF, AIS, N/A; kolom X dibagi dua menurut jam absen), dan <b>SPK tender (by Unit)</b> (20 FT, 40 FT, N/A; kolom Lainnya muncul di antara 40 FT dan N/A bila ada pada rentang itu). <b>Pembagian kolom X:</b> jumlah driver berkode X yang absen pada rentang jam 00.00-11.59 dan 12.00-23.59, menurut jam Masuk terbaru dari file Monitoring Attendance (jam yang sama dengan kolom Absen MTA). Driver berkode X yang tidak punya jam di Monitoring tidak masuk salah satu dari dua kolom itu, jadi jumlah kedua kolom bisa lebih kecil daripada jumlah X di kartu Kode Absensi Semua Driver. <b>Baris</b> = tanggal dari atas ke bawah (terlama di atas); tanggal tanpa data riwayat ditulis "-" (redup) dan tidak ikut hitungan. Dua baris paling bawah: <b>TOTAL</b> (jumlah semua hari ber-data per kolom, yaitu driver-hari / shipment-hari) dan <b>AVG</b> (TOTAL dibagi jumlah hari ber-data, satu desimal). Tiap kelompok diberi warna dasar bergantian muda dan tua. <b>Tampilan:</b> kolom Status All Driver (lima kolom pertama) lebarnya sama dan agak lebar karena judulnya panjang (turun menjadi dua baris), kolom Absen OR dan Tender hari ini paling sempit, kolom dua X agak lebar karena judulnya memuat rentang jam, dan kolom OR sampai N/A terakhir (kode absensi dan SPK) sempit dan sama lebar supaya tabel muat tanpa scroll horizontal di layar umum; judul kolom Tanggal ditulis di tengah; secara bawaan hanya 7 baris tanggal terlihat sebelum digulir supaya List Driver di bawahnya langsung terlihat tanpa menggulir halaman; saat digeser, kolom <b>Tanggal</b>, judul kolom, serta baris TOTAL dan AVG tetap diam di tempatnya.</td></tr>
+  <tr><td>Sumber angka Resume</td><td><b>Hari ini</b> dihitung langsung dari aplikasi sehingga sama dengan kartu Dashboard. Untuk <b>hari lain</b>, angkanya dibaca dari <b>ringkasan yang ikut tersimpan di snapshot History</b> (dipotret otomatis setiap snapshot disimpan, jadi mengikuti kondisi terakhir hari itu dan tidak berubah walau file DOTS atau GPS diganti). <b>Snapshot lama</b> (tersimpan sebelum fitur ini) tidak punya ringkasan, sehingga dihitung ulang untuk tanggal itu dari populasi driver dan antrian di snapshot ditambah data yang diupload saat ini (Attendance, DOTS, GPS, Master Unit): Kode Absensi, Absen OR, Tender hari ini, dan SPK mengikuti file yang ada sekarang, sedangkan status selesai / belum selesai pada kelompok Menjalankan order memakai status GPS terbaru, bukan status pada hari itu. Tanggal yang tidak punya snapshot tidak dihitung (ditulis "-") karena antriannya tidak diketahui.</td></tr>
+  <tr><td>Download Excel</td><td>Satu file Excel tiga sheet: <b>Resume</b> (sesuai rentang yang sedang dipilih; judul kelompok digabung kiri ke kanan, tanggal berupa tanggal Excel asli, dan baris TOTAL serta AVG di bawah), <b>List Driver</b>, dan <b>List Antrian</b> (seluruh data tanggal yang dipilih, tidak terpengaruh urut / filter di layar; dilewati bila tanggal itu belum punya data tersimpan). Tanggal-jam berformat dd-mmm-yy hh:mm.</td></tr>
   <tr><td>Batasan</td><td>Riwayat tersimpan mulai aplikasi versi ini dipakai. Riwayat sebuah tanggal = kondisi terakhir yang tercatat pada tanggal itu; jumlah shipment mengikuti DOTS yang sudah diupload saat itu. Snapshot lama yang menyimpan status dengan aturan Status Order sebelumnya (berbatas waktu) ditampilkan sebagai SUDAH.</td></tr>
 </table></div>
   <div class="panel"><h3>RAW Data</h3><table>
-  <tr><td>Isi</td><td>Satu tabel: <b>hasil hitung per driver aktif</b> (sesuai Master Driver) untuk tanggal yang dipilih (isian Tanggal; kosongkan lewat tombol Clear kalender untuk kembali ke tanggal aplikasi). Kolom: ID Driver, Nama, File Absensi, Kode File Absensi, Status Absensi, Absen MTA, Alasan Status Absensi, Jumlah Shipment (DOTS), Shipment GPS Terakhir, Status GPS, Nopol GPS, Status Antrian, Alasan Status Antrian, Status Klinik, Ada di Antrian, Nopol Unit, Sumber Nopol, Status P2H, Status FMS BD, Alasan Status FMS BD, Status Order, Aging SJ Outs.(hari), Jumlah SJ Outs., dan <b>Kode Absensi (Dashboard)</b>. Kolom Nopol Unit dan Ada di Antrian memakai antrian saat ini; nopol cadangan dari GPS Tracking bila driver belum di antrian.</td></tr>
+  <tr><td>Isi</td><td>Satu tabel: <b>hasil hitung per driver yang AKTIF</b> pada tanggal yang dipilih (Master Driver; driver nonaktif tidak tampil). Tanggal diatur lewat isian Tanggal (kosongkan lewat tombol Clear kalender untuk kembali ke tanggal aplikasi). Kolom dikelompokkan dan berurutan dari kiri: <b>Identitas</b> (ID Driver, Nama, Status (DM/DOS), Catatan Driver); <b>Absensi</b> (Kode Absensi, Absen MTA, Alasan Kode Absensi); <b>Antrian</b> (Ada di Antrian, Jam Antri, Putaran, Depo, Keterangan, Tipe Unit, Nopol Antrian); <b>Status Antrian</b> (Status Antrian, Alasan Status Antrian, tanpa nomor shipment karena sudah ada di kolom Shipment GPS Terakhir); <b>Unit &amp; Klinik</b> (Catatan Unit, Status Klinik, Status P2H, Status FMS BD, Alasan Status FMS BD); <b>SJ</b> (SJ Outs. (hari), Jumlah SJ Outs.); dan paling kanan <b>Shipment &amp; GPS</b> (Nopol GPS, Shipment GPS Terakhir, Status GPS, <b>Shipment tender hari ini</b>); 27 kolom. <b>Shipment tender hari ini</b> = nomor shipment dari <b>DOTS</b> (bukan GPS) yang tanggal onroad-nya sama dengan tanggal yang dipilih; tanggal onroad = terbesar antara Tanggal Tender dan Execution Date; bila lebih dari satu dipisah koma tanpa spasi (mis. SHEXIM20260101-0001,SHEXIM20260101-0001) dan diurut menurut jam tender; kosong bila driver tidak punya shipment pada tanggal itu. Tiap kelompok diberi <b>warna dasar bergantian muda dan tua</b> (header dan isi), dengan legenda nama kelompok di atas tabel. Kolom kelompok Antrian terisi hanya bila driver ada di antrian (antrian saat ini). <b>Nopol Antrian</b> = nopol pada baris antrian (kosong bila driver tidak di antrian atau nopol belum diisi). <b>Catatan Unit, Status P2H, Status FMS BD, dan Alasan Status FMS BD mengikuti Nopol Antrian</b> (sama seperti List Antrian): bila driver tidak di antrian atau Nopol Antrian kosong, keempatnya <b>dikosongkan</b> dan tidak memakai nopol GPS. Tabel diberi <b>garis kotak antar sel</b> (seperti Excel); kolom <b>Alasan Kode Absensi</b> dan <b>Alasan Status Antrian</b> dilebarkan karena kalimatnya panjang.</td></tr>
+  <tr><td>Nopol GPS</td><td><b>Sumber:</b> file <b>GPS Tracking Report</b> (kolom License Number). <b>Pencocokan dengan driver di baris tabel:</b> kolom Driver Number di GPS Tracking dicocokkan dengan <b>ID Driver</b> baris itu (tanpa membedakan huruf besar / kecil, spasi, dan strip). Dari semua shipment driver itu di GPS, diambil <b>shipment terakhir</b> (Shipment Date terbaru sampai tanggal yang dipilih, jam PTD stop pertama sebagai pembeda; shipment cancel dilewati), dan <b>Nopol GPS = License Number pada shipment tersebut</b>, yaitu truk yang dipakai driver itu pada shipment terakhirnya. Kolom <b>Shipment GPS Terakhir</b> dan <b>Status GPS</b> pada baris yang sama berasal dari shipment yang sama, jadi ketiganya selalu satu paket. Contoh: driver DM-01234 punya shipment SHEXIM20260101-0001 (Shipment Date 27-Oct) berstatus onprogress dengan License Number B-1234-ABC di GPS Tracking; maka baris DM-01234 menampilkan Shipment GPS Terakhir SHEXIM20260101-0001, Status GPS onprogress, dan Nopol GPS B-1234-ABC. Kosong bila driver tidak punya shipment di GPS sampai tanggal itu atau file GPS belum diupload. Nopol GPS tidak bergantung pada antrian dan <b>hanya pembanding</b>: bisa berbeda dengan Nopol Antrian (unit yang dipilih tim di antrian) atau dengan NOPOL di DOTS; tidak dipakai untuk Catatan Unit, Status P2H, maupun Status FMS BD.</td></tr>
   <tr><td>Cari, urut, filter</td><td>Semua baris tampil dalam satu halaman (digulir di dalam kotak, judul kolom tetap terlihat). Kotak cari di atas tabel; klik judul kolom untuk mengurutkan (angka sebagai angka, tanggal-jam kronologis, kosong selalu di bawah); tombol <b>▾</b> membuka daftar nilai bercentang yang berjenjang (hanya nilai yang masih ada pada baris yang lolos pencarian dan filter lain, lengkap dengan jumlahnya; Absen MTA difilter per tanggal). Tombol <b>Reset tabel</b> muncul bila ada filter atau urutan.</td></tr>
   <tr><td>Download Excel</td><td>Tombol <b>Download Excel</b> mengunduh isi tabel <b>seperti yang tampil</b> (pencarian, filter, dan urutan yang aktif ikut) sebagai satu file, satu sheet "Status Driver"; nama file memuat tanggal. Tanggal-jam berformat dd-mmm-yy hh:mm. Dataset lain (absensi, DOTS, SJ, P2H, klinik, breakdown, GPS, master, antrian, setting) tidak lagi ditampilkan di RAW Data.</td></tr>
 </table></div>
   <div class="panel"><h3>Sumber data &amp; pemakaiannya</h3><table>
-  <tr><td>DOTS Report</td><td>Status Order, kartu Tender hari ini / Total driver OR hari ini / SPK sudah tender, jumlah shipment, Status Absensi (X + shipment → OR) dan ADJ; tanggal onroad lihat bagian DOTS.</td></tr>
-  <tr><td>Download Detail SJ</td><td>Tab SJ Outstanding dan kolom Aging SJ Outs.(hari).</td></tr>
+  <tr><td>DOTS Report</td><td>Status Order, kartu Tender hari ini / Total driver OR hari ini / SPK tender (by Unit), dan jumlah shipment; tanggal onroad lihat bagian DOTS.</td></tr>
+  <tr><td>Download Detail SJ</td><td>Tab SJ Outstanding dan kolom SJ Outs. (hari).</td></tr>
   <tr><td>Attendance</td><td>Kode Absensi (X, OR, O, AIS, N/A) dan dari situ Status Antrian (kode X = AVA).</td></tr>
   <tr><td>Monitoring Attendance</td><td>Hanya jam Absen MTA untuk driver berkode X dan OR.</td></tr>
-  <tr><td>GPS Tracking Report</td><td>Status Antrian untuk driver OR (shipment terakhir closed / forceclosed = AVA), jam closed untuk mengurutkan OR yang AVA, status dan jam shipment di popup Status Order, serta penentu "selesai / belum selesai" di Status All Driver; nopol cadangan di RAW.</td></tr>
-  <tr><td>bd_export</td><td>Status FMS BD (BD / Ready) per nopol: List Antrian, History, RAW, dan Master Unit.</td></tr>
+  <tr><td>GPS Tracking Report</td><td>Status Antrian untuk driver OR (shipment terakhir closed / forceclosed = AVA), jam closed untuk mengurutkan OR yang AVA, status dan jam shipment di popup Status Order, serta penentu "selesai / belum selesai" di Status All Driver; Nopol GPS sebagai pembanding di RAW.</td></tr>
+  <tr><td>bd_export</td><td>Status FMS BD (BD / Ready) per nopol: List Antrian, History, RAW, dan Master Unit; hanya SO ber-pool POOL NAGRAK TRAILER.</td></tr>
   <tr><td>P2H inspection records · Clinic checkup records</td><td>Status P2H per unit dan Status Klinik per driver.</td></tr>
   <tr><td>Master Driver &amp; Master Unit</td><td>Daftar driver dan unit aktif (menurut tanggal aktif dan nonaktif) untuk semua tab.</td></tr>
   <tr><td>Tanggal aplikasi</td><td>Semua hitungan di atas mengikuti Tanggal aplikasi (chip kanan atas): catatan setelah tanggal itu diabaikan.</td></tr>
 </table></div>
   <div class="panel"><h3>Upload: format file</h3><table>
   <tr><td>Cara upload</td><td>Seret file ke area upload; jenis file dikenali otomatis dari judul kolomnya, atau pakai tombol <b>Pilih file</b> pada kartunya (file yang tidak cocok dengan kartunya ditolak). Upload baru menggantikan yang lama (kecuali Attendance dan Monitoring: tanggal awal yang sama menggantikan yang lama).</td></tr>
-  <tr><td>DOTS Report</td><td>Sheet pertama dengan baris judul yang memuat SHIPMENT, TANGGAL TENDER, STATUS FPT, dan ID DRIVER 1; kolom lain yang dipakai: ID DRIVER 2, EXECUTION DATE, CUSTOMER, ORDER BASE, NAMA RUTE, TIPE TRUCK, TIPE SHIPMENT, NOPOL, PROSES STATUS. Baris CANCEL dibuang.</td></tr>
+  <tr><td>DOTS Report</td><td>Sheet pertama dengan baris judul yang memuat SHIPMENT, TANGGAL TENDER, STATUS FPT, dan ID DRIVER 1; kolom lain yang dipakai: <b>OWNERSHIP POOL</b> (filter pool), ID DRIVER 2, EXECUTION DATE, CUSTOMER, ORDER BASE, NAMA RUTE, TIPE TRUCK, TIPE SHIPMENT, NOPOL, PROSES STATUS. Baris CANCEL dibuang.</td></tr>
   <tr><td>Download Detail SJ</td><td>Sheet pertama dengan kolom Shipment No, Aging, Tender Time, Customer (juga dipakai: Pool, NID, Status, Driver). Hanya SJ yang belum kembali yang dipakai.</td></tr>
   <tr><td>Attendance</td><td>Sheet pertama dengan kolom ID (juga dibaca: Driver ID, NID, NIK), NAMA DRIVER, lalu minimal 7 kolom tanggal (judul seperti "26 October 2026" atau tanggal Excel). Sel berisi X, OR, O, A, I, S, ADJ; kolom lain seperti JML diabaikan. Satu file = satu periode.</td></tr>
   <tr><td>Monitoring Attendance</td><td>Sheet pertama dengan kolom Driver ID, Attendance Date, Time, Attendance Type (Driver Name dipakai sebagai nama). Satu baris = satu catatan; hanya jenis Masuk dan Dalam Perjalanan (jamnya) yang dipakai.</td></tr>
   <tr><td>GPS Tracking Report</td><td>Sheet pertama dengan kolom Shipment Number, License Number (nopol), Driver Number (ID driver), Shipment Date, Status, Stop No, PTD; ATA dan ATD dipakai untuk jam closed. Satu shipment tampil di beberapa baris (satu per stop); aplikasi menyimpan satu baris per shipment beserta waktu aktual terakhirnya.</td></tr>
-  <tr><td>Breakdown Unit (bd_export)</td><td>File CSV atau Excel dengan kolom Nopol, SO Date, Handover Time; SO Delete, Status, Pool, Problem Description dipakai bila ada. Satu baris = satu service order.</td></tr>
+  <tr><td>Breakdown Unit (bd_export)</td><td>File CSV atau Excel dengan kolom Nopol, SO Date, Handover Time; SO Delete, Status, <b>Pool</b>, Problem Description dipakai bila ada. Bila kolom Pool ada, <b>hanya SO ber-pool POOL NAGRAK TRAILER yang dibaca</b> (pool lain diabaikan dan dihitung di kartu upload). Satu baris = satu service order.</td></tr>
   <tr><td>Status P2H Unit</td><td>P2H inspection records: vehicle license number, status (READY / BREAKDOWN / PREVENTIVE), created date, not ok items; satu baris = satu inspeksi, semua catatan disimpan sehingga status mengikuti Tanggal aplikasi. Format sederhana (Nopol / Nopol Unit / No Polisi / Plat Nomor + Status P2H, opsional Tanggal) juga dikenali. Setelah upload tampil jumlah catatan, periode, dan sebaran status terbaru.</td></tr>
   <tr><td>Status Klinik Driver</td><td>Clinic checkup records: No DM, Tanggal Pemeriksaan, Time Pemeriksaan, Status (fit / FOM), Note; satu baris = satu pemeriksaan, semua catatan disimpan. Format sederhana (ID Driver / Driver ID / NID / NIK + Status Klinik, opsional Tanggal) juga dikenali. Setelah upload tampil jumlah catatan, periode, dan sebaran status terbaru.</td></tr>
-  <tr><td>Master Driver</td><td>DRIVER ID, NAMA DRIVER, STATUS, TANGGAL AKTIF, TANGGAL NONAKTIF (judul lama ID_Driver / Nama_Driver juga dibaca). Baris tanpa ID atau nama dilewati. Tanggal: tanggal Excel atau teks 01-Oct-26, 01/10/2026, 2026-10-01; yang tidak terbaca dianggap kosong dan diberitahu saat upload.</td></tr>
-  <tr><td>Master Unit</td><td>Nopol, Tipe Trailer, Sub Status, TANGGAL AKTIF, TANGGAL NONAKTIF (judul lama Nopol_Unit / Type_Unit juga dibaca). Baris tanpa nopol atau tipe dilewati.</td></tr>
+  <tr><td>Master Driver</td><td>DRIVER ID, NAMA DRIVER, STATUS, <b>POOL</b>, TANGGAL AKTIF, TANGGAL NONAKTIF (judul lama ID_Driver / Nama_Driver juga dibaca; kolom POOL kosong atau tidak ada = POOL NAGRAK TRAILER). Baris tanpa ID atau nama dilewati. Tanggal: tanggal Excel atau teks 01-Oct-26, 01/10/2026, 2026-10-01; yang tidak terbaca dianggap kosong dan diberitahu saat upload.</td></tr>
+  <tr><td>Master Unit</td><td>Nopol, Tipe Trailer, Sub Status, <b>POOL</b>, TANGGAL AKTIF, TANGGAL NONAKTIF (judul lama Nopol_Unit / Type_Unit juga dibaca; kolom POOL kosong atau tidak ada = POOL NAGRAK TRAILER). Baris tanpa nopol atau tipe dilewati.</td></tr>
 </table></div>
   <div class="panel"><h3>Parameter tetap (dikunci)</h3><table>
-  <tr><td>Aturan tanggal onroad (OR &amp; shipment)</td><td><b>Actual</b>: tanggal terbesar antara Execution Date dan Tanggal Tender. Berlaku untuk OR, shipment, dan aturan X + order. Aturan cut-off tender (H+1) dan parameter Jam cut-off tender sudah <b>dihapus</b>.</td></tr>
+  <tr><td>Aturan tanggal onroad (OR &amp; shipment)</td><td><b>Actual</b>: tanggal terbesar antara Execution Date dan Tanggal Tender. Berlaku untuk OR dan shipment. Aturan cut-off tender (H+1) dan parameter Jam cut-off tender sudah <b>dihapus</b>.</td></tr>
   <tr><td>Status GPS yang membuat driver OR menjadi AVA</td><td><b>CLOSED, FORCECLOSED</b> (kolom Status di GPS Tracking Report; shipment cancel dilewati saat mencari shipment terakhir).</td></tr>
   <tr><td>Nopol di List Antrian</td><td><b>Satu nopol hanya untuk satu driver per tanggal.</b></td></tr>
   <tr><td>Batas merah Aging (hari)</td><td><b>3 hari</b>: aging ≥ 3 hari berwarna merah.</td></tr>
   <tr><td>Sumber Aging SJ</td><td><b>Dihitung dari Tgl Tender ke hari ini</b> (bukan kolom Aging di file SJ).</td></tr>
   <tr><td>Saat ganti tanggal, driver yang sudah OR</td><td><b>Tetap di antrian</b>; driver yang belum OR selalu tetap di antrian.</td></tr>
   <tr><td>SO yang dihapus di bd_export</td><td><b>Diabaikan</b> (dianggap tidak ada).</td></tr>
-  <tr><td>Pool SJ Outstanding</td><td><b>POOL NAGRAK TRAILER</b> untuk tab SJ Outstanding, Dashboard, History, dan RAW; tidak ada filter pool.</td></tr>
+  <tr><td>Pool (DOTS, SJ, bd_export, Master)</td><td><b>POOL NAGRAK TRAILER</b> (tetap, tidak bisa diubah) untuk seluruh aplikasi, mengikuti nama pool di tiap file: <b>DOTS Report</b> (kolom OWNERSHIP POOL) dan <b>bd_export</b> (kolom Pool): hanya baris ber-pool itu yang dibaca saat upload, baris pool lain (atau pool kosong) <b>diabaikan</b> dan jumlahnya ditulis di kartu upload ("n baris pool lain diabaikan"; untuk DOTS beserta nama pool yang diabaikan dan jumlahnya per pool, mis. POOL CILEGON TRAILER 234); <b>Download Detail SJ</b> (kolom Pool): hanya SJ ber-pool itu; <b>Master Driver</b> dan <b>Master Unit</b> (kolom POOL): hanya driver dan unit ber-pool itu yang tampil di Dashboard (List Driver, kartu, popup), SJ Outstanding, RAW Data, dan pilihan Nopol, serta dipakai untuk Tipe Unit. Data master lama tanpa kolom POOL dan sel POOL yang kosong dianggap POOL NAGRAK TRAILER. Attendance, Monitoring, GPS, P2H, dan Klinik tidak punya kolom pool yang bisa dipakai, jadi dicocokkan lewat ID driver atau nopol dari master.</td></tr>
   <tr><td>Yang berlaku untuk siapa</td><td>Parameter di atas tidak bisa diubah pengguna. File yang diupload, antrian, dan catatan <b>tersimpan di server dan dipakai semua orang</b>; hanya <b>Tanggal aplikasi</b>, tema terang / gelap, dan pilihan tampilan menu yang tersimpan di browser masing-masing.</td></tr>
 </table></div>
   <div class="panel"><h3>Istilah</h3><table>
-  <tr><td>Kode</td><td><b>X</b>: sudah masuk / absen di pool · <b>OR</b>: on road (sedang jalan membawa order) · <b>O / OFF</b>: libur · <b>AIS</b>: alpha, izin, atau sakit · <b>N/A</b>: tidak ada data.</td></tr>
+  <tr><td>Kode</td><td><b>X</b>: sudah masuk / absen di pool · <b>OR</b>: on road (sedang jalan membawa order) · <b>O / OFF</b>: libur · <b>AIS</b>: alpha, izin, atau sakit · <b>ADJ</b>: adjustment (otomatis menjadi OR pada tanggalnya, tidak pernah tampil sebagai ADJ) · <b>N/A</b>: tidak ada data.</td></tr>
   <tr><td>Status</td><td><b>AVA</b>: tersedia, boleh masuk antrian · <b>NOT AVA</b>: belum · <b>SUDAH / BELUM</b>: Status Order (ada / belum ada shipment yang di-tender sesudah jam antri) · <b>BD / Ready</b>: Status FMS BD · <b>FIT / FOM</b>: Status Klinik (FOM = Fit On Medication) · <b>READY / BREAKDOWN / PREVENTIVE</b>: Status P2H · <b>Aktif / Nonaktif</b>: status Master menurut tanggal aktif dan nonaktif (berbeda arti dengan Status Antrian dan Status FMS BD).</td></tr>
 </table></div>
   </div>`;
