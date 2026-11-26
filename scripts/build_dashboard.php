@@ -40,6 +40,8 @@ $patches = [
         ['.filter(([k, x]) => x && x.id)', '.filter(([k, x]) => x && x.id && qdShowQueue(x.id))'],
     'kolom Depo: dropdown dari database' =>
         ['<input type="text" class="cell-in" data-id="${esc(d.id)}" data-key="${esc(qkey(d))}" data-f="depo" value="${esc(d.depo)}" title="${esc(d.depo)}" placeholder="Tulis depo..."${d.retired ? \' disabled\' : \'\'}>', '${qdDepoCell(d)}'],
+    'simulasi tanggal dihapus (user 26-Nov): tanggal aplikasi selalu Saat Ini, pilihan lama di browser dibuang' =>
+        ['try { const v = parseInt(localStorage.getItem(ASOF_KEY), 10); if (v > 40000 && v < 80000) ASOF = v; } catch (e) {}', 'try { localStorage.removeItem(ASOF_KEY); } catch (e) {}'],
 ];
 foreach ($patches as $what => [$old, $new]) {
     $c = substr_count($h, $old);

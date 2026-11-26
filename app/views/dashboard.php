@@ -894,7 +894,7 @@ function pad(n) { return String(n).padStart(2, '0'); }
 // Pilihan hanya berlaku di browser ini. Jam tetap jam sebenarnya.
 const ASOF_KEY = 'quedrive_asof_v1';
 let ASOF = null;
-try { const v = parseInt(localStorage.getItem(ASOF_KEY), 10); if (v > 40000 && v < 80000) ASOF = v; } catch (e) {}
+try { localStorage.removeItem(ASOF_KEY); } catch (e) {}
 function nowDate() {
   const n = new Date(); if (ASOF == null) return n;
   const d = new Date((ASOF - 25569) * 86400000);     // tanggal pilihan (UTC) + jam sebenarnya

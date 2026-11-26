@@ -5,11 +5,11 @@
      1. Penyimpanan: /api/store (database quedrive: qd_antrian, qd_setting, qd_history, qd_catatan) menggantikan
         penyimpanan artifact / browser.
      2. Data sumber dari database lewat API PHP, mengisi struktur yang sama dengan hasil upload file di HTML:
-          Attendance + Monitoring  <- Quickapps trx_dms_absent (kode absen, jam = updated_at)        /api/drivers
+          Attendance + Monitoring  <- CMT attd_trx_driver (real time)                                 /api/drivers
           DOTS Report + GPS        <- Quickapps trx_gps_tracking + trx_shipment_preparation          /api/shipments
           bd_export (FMS BD)       <- FMS service order -> hand over                                  /api/units
           P2H                      <- puninar_p2h check_records                                       /api/units
-          Klinik                   <- Quickapps trx_dms_absent.status_klinik (absen hari itu)         /api/drivers
+          Klinik                   <- Pevo Clinic puninar_clinic checkup_results (berlaku 24 jam)     /api/drivers
           Download Detail SJ       <- odongnew_db (SJ mulai 01-Nov-2026)                              /api/sj
           Master Driver / Unit     <- Quickapps mst_driver (scope role) / FMS fl_mst_fleet_otm        /api/drivers, /api/units
      3. Aturan yang disepakati: akses data per role (dari API), Master Driver versi PHP (+ Catatan, urut kolom,
@@ -136,7 +136,7 @@ function qdNoteSuggest(kind, keys) {
 /* =====================================================================
    2. DATA SUMBER DARI DATABASE -> struktur data tampilan user
    ===================================================================== */
-// absensi per tanggal (Quickapps trx_dms_absent): "file" Attendance (kode) dan Monitoring (jam) buatan
+// absensi per tanggal (CMT attd_trx_driver real time): "file" Attendance (kode) dan Monitoring (jam) buatan
 function qdBuildAtt() {
   const days = [...QD.days.keys()].sort((a, b) => a - b), ids = new Map();
   const byDay = new Map(days.map(d => [d, new Map(QD.days.get(d).map(y => [y.id, y]))]));   // cari per tanggal lewat Map (banyak tanggal dimuat untuk Resume)
@@ -147,10 +147,20 @@ function qdBuildAtt() {
     mon.push([x.id, x.nama, days.map(d => { const r = byDay.get(d).get(x.id); return r && r.initial && r.jam ? `X@${r.jam};OR@${r.jam}` : ''; })]);
   }
   const mk = (kind, name, rows) => ({ id: kind, meta: { kind, name, at: 1, d0: days[0], d1: days[days.length - 1] }, days, rows, map: new Map(rows.map(r => [normId(r[0]), r])), idx: new Map(days.map((v, i) => [v, i])) });
-  S.att = days.length ? [mk('grid', 'Quickapps trx_dms_absent (kode absen)', grid), mk('mon', 'Quickapps trx_dms_absent (jam = updated_at)', mon)] : [];
-  // Status Klinik: status_klinik pada baris absen hari itu (tanpa jam pemeriksaan -> tidak kedaluwarsa 24 jam)
-  const t = todaySerial(), today = QD.days.get(t) || [];
-  S.klinikBy = new Map(today.filter(x => x.klinik).map(x => [normId(x.id), [{ st: x.klinik, key: -1, note: 'Status klinik dari absen hari ini (Quickapps); jam pemeriksaan belum tersedia', orig: '' }]]));
+  S.att = days.length ? [mk('grid', 'CMT attd_trx_driver (kode absen)', grid), mk('mon', 'CMT attd_trx_driver (jam absen asli)', mon)] : [];
+  // Status Klinik (Pevo Clinic, keputusan user 23-Nov): pemeriksaan terakhir per driver, key = jam pemeriksaan sehingga mesin HTML
+  // menjadikannya N/A ("Kedaluwarsa") 24 jam kemudian. Bila server menyatakan tetap berlaku karena Last Shipment yang dipairing
+  // dalam 24 jam sesudah pemeriksaan belum closed, key = -1 (tidak kedaluwarsa) dengan keterangan shipment-nya.
+  // Status ditulis apa adanya (FIT / FOM / UNFIT) dan tidak memengaruhi status AVA.
+  S.klinikBy = new Map();
+  for (const x of QD.drivers) {
+    const st = x.klinik || x.klinik_terakhir, k = qdIsoKey(x.klinik_at);
+    if (!st || k == null) continue;
+    const r = x.klinik && x.klinik_shipment
+      ? { st, key: -1, note: `Pemeriksaan ${soTxt(k)} (sudah lewat 24 jam), tetap berlaku sampai Last Shipment ${x.klinik_shipment} closed atau ada pemeriksaan baru`, orig: x.klinik_at }
+      : { st, key: k, note: 'Pevo Clinic', orig: x.klinik_at };
+    S.klinikBy.set(normId(x.id), [r]);
+  }
   S.loaded.att = true; S.loaded.klinik = true;
 }
 // shipment (Quickapps): baris DOTS [ship, d1, d2, tgl tender, menit tender, tgl execution, customer, order, rute, tipe truk, tipe shipment, FPT, nopol, proses]
@@ -159,16 +169,18 @@ function qdBuildShip() {
   const rows = (QD.ship && QD.ship.rows) || [];
   const dots = [], gps = [];
   for (const r of rows) {
-    const [ship, d1, d2, tIso, exIso, cust, ord, route, truck, tipe, st, endIso, nopol, proses, , cancel] = r;
+    const [ship, d1, d2, tIso, exIso, cust, ord, route, truck, tipe, st, endIso, nopol, proses, , cancel, fpt] = r;
     const tk = qdIsoKey(tIso); if (tk == null) continue;
     const td = Math.floor(tk / 1440), tm = tk % 1440, end = qdIsoKey(endIso);
-    if (!cancel) dots.push([ship, d1, d2, td, tm, qdIsoSerial(exIso), cust, ord, route, truck, tipe, '', nopol, proses]);   // FPT kosong: status FPT belum ada di database
+    if (!cancel) dots.push([ship, d1, d2, td, tm, qdIsoSerial(exIso), cust, ord, route, truck, tipe, fpt == null ? null : fpt, nopol, proses]);   // FPT dari CMT; null = CMT tidak terbaca
     for (const d of [d1, d2]) if (d) gps.push([ship, nopol, d, td, cancel ? 'CANCEL' : st, tk, end]);
   }
   S.dotsRows = dots; S.dotsIds = ['db'];
   S.gpsRows = gps; S.gpsIds = ['db']; S.gpsBy = new Map();
   for (const r of gps) { const k = normId(r[2]); if (!S.gpsBy.has(k)) S.gpsBy.set(k, []); S.gpsBy.get(k).push({ ship: r[0], nopol: r[1], drv: r[2], day: r[3], status: String(r[4] || '').toUpperCase(), start: r[5], end: r[6] || null }); }
-  for (const a of S.gpsBy.values()) a.sort((x, y) => x.day - y.day || x.start - y.start || (x.ship < y.ship ? -1 : 1));
+  // urut tender; tender sama (combo) -> yang closed di depan, jadi lastGps memilih yang masih terbuka (sama dengan last_shipments() server)
+  const qdClosedRank = s => (s === 'CLOSED' || s === 'FORCECLOSED' ? 0 : 1);
+  for (const a of S.gpsBy.values()) a.sort((x, y) => x.day - y.day || x.start - y.start || qdClosedRank(x.status) - qdClosedRank(y.status) || (x.ship < y.ship ? -1 : 1));
   rebuildShip();
   S.loaded.dots = true; S.loaded.gps = true;
 }
@@ -199,8 +211,8 @@ async function qdLoad() {
     try {
       if (location.protocol === 'file:') throw new Error('halaman dibuka sebagai file, bukan lewat server');
       const [d, u, sh] = await Promise.all([qdGet('/api/drivers?tanggal=' + tk), qdGet('/api/units'), qdGet('/api/shipments?tanggal=' + tk)]);
-      QD.drivers = d.drivers || []; QD.units = u || []; QD.ship = sh;
-      QD.days.set(t, QD.drivers.map(x => ({ id: x.id, nama: x.nama, initial: x.initial, jam: x.jam, klinik: x.klinik })));
+      QD.drivers = d.drivers || []; QD.klinikOk = d.klinik_ok; QD.units = u || []; QD.ship = sh;
+      QD.days.set(t, QD.drivers.map(x => ({ id: x.id, nama: x.nama, initial: x.initial, jam: x.jam, klinik: x.klinik, sumber_absen: x.sumber_absen })));
       QD.ok = true; QD.err = ''; QD.at = Date.now();
     } catch (e) { QD.ok = false; QD.err = e.message || String(e); }
     try { QD.depo = await qdGet('/api/depo'); } catch (e) {}
@@ -219,7 +231,7 @@ function qdFetchDay(day) {
   if (QD_DAYQ.has(day)) return QD_DAYQ.get(day);
   if (Date.now() - (QD_DAYFAIL.get(day) || 0) < 60000) return Promise.resolve(false);   // baru gagal: jangan diminta ulang selama 1 menit
   const p = qdGet('/api/absen?tanggal=' + qdKeyIso(day))
-    .then(d => { QD.days.set(day, (d.drivers || []).map(x => ({ id: x.id, nama: x.nama, initial: x.initial, jam: x.jam, klinik: x.klinik }))); return true; })
+    .then(d => { QD.days.set(day, (d.drivers || []).map(x => ({ id: x.id, nama: x.nama, initial: x.initial, jam: x.jam, klinik: x.klinik, sumber_absen: x.sumber_absen }))); return true; })
     .catch(() => { QD_DAYFAIL.set(day, Date.now()); return false; }).finally(() => QD_DAYQ.delete(day));
   QD_DAYQ.set(day, p); return p;
 }
@@ -254,7 +266,35 @@ maybeRollover = async function () {
   if (!S.loaded.api || !QD.ok || !S.masterDB.length) return;   // dicoba lagi oleh jam (tiap 15 detik) setelah data termuat
   const t = todaySerial(), l = S.config && S.config.lastDay;
   if (l != null && l !== t && !QD.days.has(l)) { await qdEnsureDay(l); if (!QD.days.has(l)) return; }
-  return _qdMaybeRollover();
+  await _qdMaybeRollover();
+  return qdReturnPaired();
+};
+
+/* ---------- driver yang sudah dapat order kembali ke List Driver (keputusan user 05/06-Nov, dipasang lagi 23-Nov) ----------
+   Driver di antrian dikeluarkan (semua putarannya) bila: antri SEBELUM hari ini, sudah dapat order sejak antri (ada shipment
+   di-tender sesudah jam antri pada hari mana pun, atau SUDAH manual), DAN sudah absen hari ini (kode apa pun selain N/A).
+   Yang belum dapat order atau belum absen hari ini tetap di antrian (kode N/A, NOT AVA). Dijalankan sesudah ganti hari
+   (snapshot History hari sebelumnya sudah tersimpan), dicek tiap 15 detik oleh jam. */
+let qdReturnBusy = false;
+function qdPairedSince(a, t) {
+  if (a.manual_ok) return true;
+  const ak = antriKeyOf(a), ig = new Set(a.ignore || []);
+  for (let d = Math.floor(ak / 1440); d <= t; d++)
+    if (shipCount(a.id, d) > 0 && shipRowsOn(a.id, d).some(s => !ig.has(s.ship) && s.td * 1440 + s.tm >= ak)) return true;
+  return false;
+}
+async function qdReturnPaired() {
+  if (qdReturnBusy || ASOF != null || !DBREADY || MODE !== 'server' || !CAN_WRITE || !S.loaded.queue || !S.loaded.api || !QD.ok || !S.masterDB.length) return;
+  const t = todaySerial(); if (!S.config || S.config.lastDay !== t || !QD.days.has(t)) return;
+  const all = antrian(), keluar = new Set();
+  all.forEach(a => { if (!a.retired && rowDay(a) < t && absensiOf(a.id, t).kode !== 'N/A' && qdPairedSince(a, t)) keluar.add(a.id); });
+  if (!keluar.size) return;
+  const upd = {}; all.forEach(a => { if (keluar.has(a.id)) upd[qkey(a)] = null; });
+  qdReturnBusy = true;
+  try {
+    const ok = await dbWrite(() => upsert('app/queue', { items: upd }));
+    if (ok) { scheduleHistorySave(); toast(`${keluar.size} driver yang sudah dapat order dan sudah absen hari ini kembali ke List Driver.`); }
+  } finally { qdReturnBusy = false; }
 };
 let QD_SNAP_KEEP = null;   // baris antrian snapshot tersimpan untuk tanggal yang sedang disimpan ulang (bukan hari ini)
 const _qdBuildSnapshot = buildSnapshot;
@@ -329,9 +369,16 @@ statusAntrianOf = function (id, day) {
   if (closeSet().has(g.status)) { res.status = 'AVA'; res.closed = g.end || null; res.why = `Absen X (Pool) dan shipment terakhir ${g.ship} sudah ${g.status.toLowerCase()}` + (g.end ? ` (${soTxt(g.end)})` : ''); return res; }
   res.why = `Absen X (Pool), tetapi shipment terakhir ${g.ship} masih ${g.status.toLowerCase()}`; return res;
 };
+// LOCK / UNLOCK (keputusan user 24-Nov): staging operation.trx_driver_availability.final_status = LOCKED -> di List Driver abu-abu,
+// tanpa tombol + (detail ▾ tetap ada), kolom Status = LOCKED, tidak bisa masuk antrian. Kosong / UNLOCKED = tidak dikunci.
+const qdLockOf = id => ((QD.drvById && QD.drvById.get(id)) || {}).lock || null;
+const qdLocked = id => qdLockOf(id) === 'LOCKED';
+const qdLockTip = id => { const x = (QD.drvById && QD.drvById.get(id)) || {}; return 'LOCKED (staging trx_driver_availability): tidak bisa masuk antrian' + (x.lock_sebab ? '. Penyebab: ' + x.lock_sebab : ''); };
+const qdStLD = d => (qdLocked(d.id_driver) ? 'LOCKED' : d.status_lokasi);   // status yang tampil di List Driver
 const QD_MANUAL_KODE = ['X', 'OR', 'N/A'];   // NOT AVA yang boleh ditambah manual (dengan konfirmasi); AIS & O tidak
 addToAntrian = async function (id, force) {
   const d = driverListToday().find(x => x.id_driver === id);
+  if (qdLocked(id)) return;   // LOCKED (staging final_status) tidak bisa masuk antrian
   if (!d || (d.status_lokasi !== 'AVA' && !(force && QD_MANUAL_KODE.includes(d.kode))) || antriAktif().some(a => a.id === id)) return;
   const k = keyOf(id);
   const item = { id, nama: d.nama, jam_absen: d.jam_absen || '', absen_day: todaySerial(), antri_at: nowDate().getTime(), depo: '', nopol_unit: '', type_unit: '', keterangan: '', waktu_masuk: getCurrentDateTimeStr(), seq: Date.now() };
@@ -354,12 +401,15 @@ attCoverage = function () {
   const t = todaySerial(), d = QD.days.get(t);
   if (!S.loaded.api) return { ok: true, msg: '' };
   if (!QD.ok && !d) return { ok: false, msg: 'Data absensi belum bisa dibaca dari database: ' + esc(QD.err) + '. Semua driver N/A dan NOT AVA sampai database terbaca lagi.' };
-  if (!d || !d.some(x => x.initial)) return { ok: false, msg: `Belum ada kode absensi tanggal ${fmtSerial(t)} di database (Quickapps trx_dms_absent). Semua driver N/A dan NOT AVA.` };
+  if (!d || !d.some(x => x.initial)) return { ok: false, msg: `Belum ada kode absensi tanggal ${fmtSerial(t)} di database (CMT attd_trx_driver). Semua driver N/A dan NOT AVA.` };
   return { ok: true, msg: '' };
 };
 
+// Status FPT (aturan HTML user, dipasang 24-Nov): kartu & popup SPK hanya menghitung FPT NEW / CARRY OVER (REPLAN, CANCEL, dan shipment
+// yang tidak ada di CMT tidak dihitung). FPT null = CMT tidak terbaca -> tidak difilter supaya kartu tidak jadi 0.
+const qdFptOk = f => f == null || f === 'NEW' || f === 'CARRY OVER';
 // Kartu SPK tender (by Unit) & Total driver OR (aturan QUEDRIVE, keputusan user 11-Nov): shipment SPK onroad hari itu yang tidak cancel
-// DAN dibawa driver aktif dalam scope (Exim Trailler / LOBP / ESA, driver utama atau kedua). Status FPT tidak ada di database -> diabaikan.
+// DAN dibawa driver aktif dalam scope (Exim Trailler / LOBP / ESA, driver utama atau kedua) DAN Status FPT NEW / CARRY OVER.
 // Bentuk hasil mengikuti HTML 13Nov: Tipe Unit aktual = Tipe Trailer Master Unit menurut nopol shipment (unitTypeOf), N/A = nopol tidak ada
 // di Master Unit (np), actSet = populasi driver snapshot History (Resume tanggal lama), best berisi rincian shipment untuk popup.
 dayTotals = function (day, actSet) {
@@ -370,7 +420,7 @@ dayTotals = function (day, actSet) {
     const [ship, d1, d2, td, tm, ex, , , , tp, ts, fpt, nopolD] = r;
     if (onDay(td, tm, ex) !== day) continue;
     const np = shipNopol(ship, nopolD), ut = unitTypeOf(np), g = unitGroup(ut);
-    if (!seen.has(ship) && (act.has(d1) || act.has(d2))) { seen.add(ship); const o = sp[ts]; if (o) { o.n++; if (g === 'n') o.np++; else o[grpKey(g)]++; if (g === 'o') addType(o, ut); } }
+    if (!seen.has(ship) && qdFptOk(fpt) && (act.has(d1) || act.has(d2))) { seen.add(ship); const o = sp[ts]; if (o) { o.n++; if (g === 'n') o.np++; else o[grpKey(g)]++; if (g === 'o') addType(o, ut); } }
     const key = td * 1440 + tm;
     for (const d of [d1, d2]) if (d && act.has(d)) { const c = best.get(d); if (!c || key >= c.key) best.set(d, { key, g, tp, ut, np, ship, td, tm, cust: r[6] || '', order: r[7] || '', route: r[8] || '', ts: ts || '', fpt: fpt || '' }); }
   }
@@ -382,25 +432,25 @@ spkShips = function (day, grp) {
   const act = new Set(activeDriversAt(day).map(d => d.id)), seen = new Set(), nm = driverNameMap(), out = [];
   for (const r of S.dotsRows) {
     const [ship, d1, d2, td, tm, ex, cu, no, rt, , ts, fpt, nopolD] = r;
-    if (onDay(td, tm, ex) !== day || ts !== 'SPK' || seen.has(ship) || !(act.has(d1) || act.has(d2))) continue;
+    if (onDay(td, tm, ex) !== day || ts !== 'SPK' || seen.has(ship) || !qdFptOk(fpt) || !(act.has(d1) || act.has(d2))) continue;
     seen.add(ship); const np = shipNopol(ship, nopolD), ut = unitTypeOf(np), g = unitGroup(ut); if (grp !== 'all' && g !== grp) continue;
     out.push({ drv: [d1, d2].filter(x => x && x !== '-'), ship, cust: cu || '', order: no || '', route: rt || '', np, ut, ts, fpt: fpt || '', td, tm, g });
   }
   out.forEach(x => { x.names = x.drv.map(id => nm.get(id) || ''); });
   return out.sort((a, b) => String(a.ut).localeCompare(String(b.ut)) || (a.td * 1440 + a.tm) - (b.td * 1440 + b.tm) || String(a.ship).localeCompare(String(b.ship)));
 };
-// sama dengan showSpk HTML 13Nov tanpa kolom Status FPT (tidak ada di database) dan dengan penjelasan aturan QUEDRIVE
+// sama dengan showSpk HTML 13Nov (termasuk kolom Status FPT dari CMT) dengan penjelasan aturan QUEDRIVE
 showSpk = function (grp) {
   const t = todaySerial(), list = spkShips(t, grp), hhm = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
   const lab = grp === 'all' ? '' : ' · ' + unitLabel(grp), types = {}, cnt = { '20 FT': 0, '40 FT': 0, Lainnya: 0, 'N/A': 0 };
   list.forEach(x => { cnt[unitLabel(x.g)]++; if (x.g === 'o') { const k = String(x.ut).trim(); types[k] = (types[k] || 0) + 1; } });
-  const heads = [{ t: 'Customer', l: 1 }, { t: 'No. Order', l: 1 }, { t: 'No. Shipment', l: 1 }, { t: 'Rute', l: 1 }, { t: 'Nopol' }, { t: 'Tipe Unit' }, { t: 'Tipe Shipment' }, { t: 'Tender' }, { t: 'ID Driver', l: 1 }, { t: 'Nama', l: 1 }];
+  const heads = [{ t: 'Customer', l: 1 }, { t: 'No. Order', l: 1 }, { t: 'No. Shipment', l: 1 }, { t: 'Rute', l: 1 }, { t: 'Nopol' }, { t: 'Tipe Unit' }, { t: 'Tipe Shipment' }, { t: 'Tender' }, { t: 'Status FPT' }, { t: 'ID Driver', l: 1 }, { t: 'Nama', l: 1 }];
   const idC = x => x.drv.map(id => `<div>${esc(id)}</div>`).join(''), nmC = x => x.drv.map((id, i) => `<div>${esc(x.names[i]) || '-'}</div>`).join('');
-  const rows = list.map(x => [esc(x.cust) || '-', esc(x.order) || '-', esc(x.ship), esc(x.route) || '-', esc(x.np) || '-', esc(x.ut) || 'N/A', esc(x.ts) || '-', `<span class="mono dt">${dtHtml(fmtDTL(x.td, hhm(x.tm)))}</span>`, idC(x), nmC(x)]);
-  popOpen('SPK tender (by Unit)' + lab, `${list.length} shipment`, `Shipment SPK onroad pada ${esc(fmtSerial(t))} (tanggal = terbesar antara tanggal eksekusi dan tanggal tender), tidak cancel, dan <b>dibawa driver aktif Exim Trailer / LOBP / ESA</b> (driver 1 atau 2), per shipment unik; status FPT tidak dipakai (tidak ada di database). <b>Tipe Unit</b> = Tipe Trailer di Master Unit (FMS) menurut nopol shipment (unit aktual), bukan tipe truk di shipment; N/A = nopol tidak ada di Master Unit.${(grp === 'all' || grp === 'o') && Object.keys(types).length ? ' Rincian tipe unit Lainnya: ' + typesText(types) + '.' : ''}`, heads, rows,
+  const rows = list.map(x => [esc(x.cust) || '-', esc(x.order) || '-', esc(x.ship), esc(x.route) || '-', esc(x.np) || '-', esc(x.ut) || 'N/A', esc(x.ts) || '-', `<span class="mono dt">${dtHtml(fmtDTL(x.td, hhm(x.tm)))}</span>`, esc(x.fpt) || '-', idC(x), nmC(x)]);
+  popOpen('SPK tender (by Unit)' + lab, `${list.length} shipment`, `Shipment SPK onroad pada ${esc(fmtSerial(t))} (tanggal = terbesar antara tanggal eksekusi dan tanggal tender), tidak cancel, dan <b>dibawa driver aktif Exim Trailer / LOBP / ESA</b> (driver 1 atau 2), dengan <b>Status FPT NEW atau CARRY OVER</b> (CMT dots_trx_dashboard; REPLAN dan CANCEL tidak dihitung), per shipment unik. <b>Tipe Unit</b> = Tipe Trailer di Master Unit (FMS) menurut nopol shipment (unit aktual), bukan tipe truk di shipment; N/A = nopol tidak ada di Master Unit.${(grp === 'all' || grp === 'o') && Object.keys(types).length ? ' Rincian tipe unit Lainnya: ' + typesText(types) + '.' : ''}`, heads, rows,
     grp === 'all' ? resumeHtml('Resume tipe unit', Object.entries(cnt)) : '', 'xwide');
 };
-{ const k = $('#count-spk'); if (k) k.closest('.kpi').title = 'SPK tender (by Unit): jumlah shipment SPK yang onroad hari ini (tanggal terbesar antara tanggal eksekusi dan tanggal tender), tidak cancel, dan dibawa driver aktif Exim Trailer / LOBP / ESA (driver utama atau kedua), dihitung per shipment unik; status FPT tidak dipakai. Rincian 20 FT / 40 FT / Lainnya / N/A dari Tipe Trailer di Master Unit (FMS) menurut nopol shipment; N/A = nopol tidak ada di Master Unit. Klik angka atau rincian untuk daftar shipment. Sumber: shipment Quickapps.'; }
+{ const k = $('#count-spk'); if (k) k.closest('.kpi').title = 'SPK tender (by Unit): jumlah shipment SPK yang onroad hari ini (tanggal terbesar antara tanggal eksekusi dan tanggal tender), tidak cancel, dan dibawa driver aktif Exim Trailer / LOBP / ESA (driver utama atau kedua), Status FPT NEW atau CARRY OVER (REPLAN dan CANCEL tidak dihitung; sumber CMT), dihitung per shipment unik. Rincian 20 FT / 40 FT / Lainnya / N/A dari Tipe Trailer di Master Unit (FMS) menurut nopol shipment; N/A = nopol tidak ada di Master Unit. Klik angka atau rincian untuk daftar shipment. Sumber: shipment Quickapps.'; }
 
 // Depo: dropdown dari Quickapps mst_depo (dipakai patch renderListAntrian di build)
 function qdDepoCell(d) {
@@ -519,7 +569,7 @@ function qdPopFilter(id, title, inputSel, fields, getList, rerender) {
 const QD_MDF = qdPopFilter('mdf', 'Filter Master Driver', '#searchMD', [
   ['proj', 'Project', d => qdProject((QD.drvById.get(d.id) || {}).project), ['Exim Trailer', 'LOBP', 'ESA']],
   ['tipe', 'Tipe Driver', d => qdTipe(d.id), ['DM', 'DOS']],
-  ['klinik', 'Status Klinik', d => klinikOf(d.id) || '-', ['FIT', 'UNFIT']],
+  ['klinik', 'Status Klinik', d => klinikOf(d.id) || '-', ['FIT', 'FOM', 'UNFIT']],
   ['ship', 'Last Shipment Status', d => (QD.drvById.get(d.id) || {}).last_shipment || '-', ['On Progress', 'Ready', 'Closed']]
 ], () => activeDrivers(), () => renderMasterDriver());
 const QD_MUF = qdPopFilter('muf', 'Filter Master Unit', '#searchMU', [
@@ -607,18 +657,28 @@ refreshOpenViews = function (force) {
 };
 document.addEventListener('focusout', () => setTimeout(() => refreshOpenViews(), 60));
 
-/* ---------- halaman Upload: status sumber data (file upload tidak dipakai lagi) ---------- */
-renderData = function () {
+/* ---------- menu Upload dihapus (user 26-Nov): semua data dibaca langsung dari database ----------
+   Tombol menu dan halamannya dibuang. Fungsi upload HTML tetap dinonaktifkan sebagai pengaman. */
+renderData = function () {};
+{ const b = document.querySelector('.side-btn[data-v="data"]'); if (b) b.remove(); const v = $('#v-data'); if (v) v.remove(); }
+const QD_UPLOAD_OFF = 'Upload file belum aktif: data diambil langsung dari database.';
+ingestFiles = async function () { toast(QD_UPLOAD_OFF); };
+clearSlot = async function () { toast(QD_UPLOAD_OFF); };
+pickSlot = function () { toast(QD_UPLOAD_OFF); };
+resetMaster = function () { toast(QD_UPLOAD_OFF); };
+handleMasterUpload = async function (e) { if (e && e.target) e.target.value = ''; toast(QD_UPLOAD_OFF); };
+/* status sumber data versi database (tampilan lama Sumber Data, tidak dipakai sejak menu Upload dihapus) */
+const qdRenderSumberData = function () {
   const row = (n, title, ok, info, src) => `<div class="slot"><div class="slot-h"><span class="n">${n}</span>${title}</div><div class="${ok ? 'ok' : 'miss'}">${ok ? '✓ ' + info : info}</div><div class="fn">${src}</div></div>`;
   const nShip = (QD.ship && QD.ship.rows || []).length, t = todaySerial(), abs = QD.days.get(t) || [];
   $('#v-data').innerHTML = `<div class="page-h"><h2>Sumber Data</h2><p>Semua data diambil langsung dari database (tidak perlu upload file). Diperbarui otomatis tiap menit${QD.at ? '; terakhir ' + esc(fmtTs(QD.at)) : ''}.${QD.ok ? '' : ' <b style="color:var(--danger)">Gagal membaca: ' + esc(QD.err) + '</b>'}</p></div>
   <div class="panel"><h3>Data yang dipakai aplikasi</h3><div class="slots">
     ${row(1, 'Master Driver', S.masterDB.length > 0, S.masterDB.length + ' driver aktif', 'Quickapps mst_driver (project sesuai akses role) · aktif dari status driver')}
     ${row(2, 'Master Unit', S.unitDB.length > 0, S.unitDB.length + ' unit aktif', 'FMS fl.fl_mst_fleet_otm (aktif, Pool Nagrak Trailer) · Sub Status dari Quickapps MST_UNIT_TAHUN')}
-    ${row(3, 'Kode Absensi & jam Absen MTA', abs.some(x => x.initial), abs.filter(x => x.initial).length + ' driver berkode absen hari ini', 'Quickapps trx_dms_absent (initial; jam = updated_at sampai data MTA tersedia)')}
+    ${row(3, 'Kode Absensi & jam Absen MTA', abs.some(x => x.initial), abs.filter(x => x.initial).length + ' driver berkode absen hari ini (' + abs.filter(x => x.sumber_absen === 'cmt').length + ' dari CMT)', 'CMT cmt_db attd.attd_trx_driver (real time: Masuk = X, Dalam Perjalanan = OR, Izin = I, Sakit = S; jam absen asli; Off = Izin dengan alasan off) · cadangan Quickapps trx_dms_absent hanya bila CMT tidak terbaca')}
     ${row(4, 'Shipment (pengganti DOTS & GPS Tracking)', nShip > 0, nShip + ' shipment, tender sejak ' + esc(QD.ship ? QD.ship.sejak : '-'), 'Quickapps trx_gps_tracking + trx_shipment_preparation')}
     ${row(5, 'Status P2H', S.p2hBy.size > 0, S.p2hBy.size + ' unit punya P2H', 'puninar_p2h check_records (status P2H terakhir, tanpa batas umur)')}
-    ${row(6, 'Status Klinik', S.klinikBy.size > 0, S.klinikBy.size + ' driver punya status hari ini', 'Quickapps trx_dms_absent.status_klinik (absen hari ini; jam pemeriksaan belum tersedia)')}
+    ${row(6, 'Status Klinik', QD.klinikOk !== false && S.klinikBy.size > 0, QD.klinikOk === false ? 'Gagal membaca Pevo Clinic: Status Klinik semua N/A' : [...S.klinikBy.keys()].filter(k => klinikOf(k)).length + ' driver berstatus klinik berlaku (' + S.klinikBy.size + ' punya pemeriksaan 8 hari terakhir)', 'Pevo Clinic puninar_clinic checkup_results (FIT / FOM / UNFIT; berlaku 24 jam sejak pemeriksaan, diperpanjang sampai Last Shipment closed bila dipairing dalam 24 jam itu)')}
     ${row(7, 'Status FMS BD', S.bdRows.length > 0, [...S.bdBy.values()].filter(a => a[0].status === 'BD').length + ' unit BD', 'FMS service order → receive → work order / hand over (SO 30 hari terakhir)')}
     ${row(8, 'SJ Outstanding', !QD.sjErr && QD.sj !== null, (QD.sj || []).length + ' SJ belum kembali (semua pool)', 'odongnew_db so.so_trx_document (tender mulai 01-Nov-2026)' + (QD.sjErr ? ' · gagal: ' + esc(QD.sjErr) : ''))}
     ${row(9, 'Penyimpanan aplikasi', MODE === 'server', MODE === 'server' ? 'Database QUEDRIVE' : 'Tidak terhubung (baca saja)', 'qd_antrian, qd_history, qd_setting, qd_catatan')}
@@ -637,29 +697,32 @@ renderShareBar = function () {
 /* ---------- RAW Data & tanggal aplikasi: absensi tanggal lain dimuat dari database ---------- */
 const _qdRenderRaw = renderRaw;
 renderRaw = function () { _qdRenderRaw(); const d = RAWSEL.day; if (d != null && !QD.days.has(d)) qdEnsureDay(d).then(ok => { if (ok && curView === 'raw') _qdRenderRaw(); }); };
-const _qdSetAsOf = setAsOf;
-setAsOf = function (v) { _qdSetAsOf(v); qdLoad(); };
+/* ---------- simulasi tanggal dihapus (user 26-Nov): chip jam hanya menampilkan tanggal-jam sekarang, tidak bisa diklik ---------- */
+setAsOf = function () {};
+toggleAsofPop = function () {};
+{ const b = $('#clockBtn'); b.removeAttribute('aria-haspopup'); b.removeAttribute('aria-expanded'); b.removeAttribute('aria-controls'); b.title = 'Tanggal dan jam sekarang'; b.style.cursor = 'default'; }
+document.head.insertAdjacentHTML('beforeend', '<style>#asofPop,#clockDev{display:none!important}</style>');
 
 /* ---------- Asumsi: catatan sumber data versi database ---------- */
 const _qdRenderAsumsi = renderAsumsi;
 renderAsumsi = function () {
   _qdRenderAsumsi();
   const h = $('#v-asumsi .page-h');
-  if (h) h.insertAdjacentHTML('beforeend', '<div class="alert-note">Di QUEDRIVE versi server, data tidak lagi diupload: semua sumber dibaca langsung dari database (lihat menu <b>Upload</b> → Sumber Data). Baris bertanda <b>versi server</b> sudah disesuaikan dengan aturan yang disepakati; penjelasan format file upload di bawah hanya untuk referensi.</div>');
+  if (h) h.insertAdjacentHTML('beforeend', '<div class="alert-note">Di QUEDRIVE versi server, data tidak lagi diupload: semua sumber dibaca langsung dari database. Baris bertanda <b>versi server</b> sudah disesuaikan dengan aturan yang disepakati; penjelasan format file upload di bawah hanya untuk referensi.</div>');
   // baris yang aturannya berbeda di versi server (keputusan user): isi kolom kedua diganti
   const tag = '<span class="pill c-S" style="margin-right:6px">versi server</span>';
   const row = (label, html, add) => { const td = [...document.querySelectorAll('#v-asumsi tr')].map(tr => tr.cells).find(c => c && c.length > 1 && c[0].textContent.trim() === label); if (td) td[1].innerHTML = tag + (add ? td[1].innerHTML + ' ' + html : html); };
-  row('Status Antrian (AVA / NOT AVA)', '<b>AVA</b> hanya bila Kode Absensi <b>X</b> (Pool) <b>dan</b> shipment terakhir sudah <b>closed / forceclosed</b> (atau tidak ada shipment 15 hari terakhir). Kode OR, N/A, dan X yang shipment terakhirnya belum closed = <b>NOT AVA</b>, tetapi masih bisa dimasukkan ke antrian <b>manual</b> lewat konfirmasi (tercatat sebagai tambah manual; status AVA otomatis tidak berubah). AIS dan Off tidak bisa ditambahkan. Driver yang sudah di antrian tidak otomatis dikeluarkan bila statusnya berubah.');
-  row('Jam & Absen MTA', 'Jam absen <b>sementara</b> memakai <b>updated_at</b> baris absensi Quickapps (trx_dms_absent) sampai jam MTA asli tersedia; X dan OR tampil dd-Mmm | HH:MM, O dan AIS "-", N/A = belum absen. Nilainya ikut tersimpan saat driver dimasukkan ke antrian.');
-  row('Status Klinik', 'Status <b>driver</b> dari <b>status_klinik</b> pada baris absensi hari itu (Quickapps trx_dms_absent): FIT / UNFIT; kosong = N/A. Jam pemeriksaan belum tersedia, jadi aturan <b>berlaku 24 jam</b> belum dipakai.');
+  row('Status Antrian (AVA / NOT AVA)', '<b>AVA</b> hanya bila Kode Absensi <b>X</b> (Pool) <b>dan</b> shipment terakhir sudah <b>closed / forceclosed</b> (atau tidak ada shipment 15 hari terakhir). <b>Shipment terakhir</b> = shipment dengan <b>tender terbaru</b>; bila jam tendernya sama (combo), yang belum closed yang dipakai. Driver berstatus <b>LOCKED</b> (staging trx_driver_availability, kolom final_status) tampil abu-abu di List Driver dengan Status <b>LOCKED</b>, tidak bisa diklik dan tidak bisa masuk antrian; final_status kosong / UNLOCKED = tidak dikunci. Kode OR, N/A, dan X yang shipment terakhirnya belum closed = <b>NOT AVA</b>, tetapi masih bisa dimasukkan ke antrian <b>manual</b> lewat konfirmasi (tercatat sebagai tambah manual; status AVA otomatis tidak berubah). AIS dan Off tidak bisa ditambahkan. Driver yang antri <b>sebelum hari ini</b>, sudah <b>dapat order</b> sejak antri (atau SUDAH manual), dan sudah <b>absen hari ini</b> otomatis <b>dikeluarkan</b> dari antrian (kembali ke List Driver). Yang belum dapat order atau belum absen tetap di antrian; driver belum absen tampil Kode Absensi <b>N/A</b> dan NOT AVA.');
+  row('Jam & Absen MTA', 'Kode dan jam absen <b>real time</b> dari aplikasi absen driver (CMT <b>attd_trx_driver</b>): <b>Masuk = X</b>, <b>Dalam Perjalanan = OR</b>, <b>Izin = I</b>, <b>Sakit = S</b>; bila beberapa kali absen sehari dipakai absen <b>terakhir</b>, jam = jam absen pertama dari kode itu. Jadwal & Keluar diabaikan. Off dicatat di CMT sebagai <b>Izin</b> (alasan "off") sehingga masuk AIS. Driver tanpa absen CMT = <b>N/A</b>. Quickapps trx_dms_absent hanya cadangan bila CMT tidak bisa dibaca. X dan OR tampil dd-Mmm | HH:MM, O dan AIS "-", N/A = belum absen. Nilainya ikut tersimpan saat driver dimasukkan ke antrian.');
+  row('Status Klinik', 'Status <b>driver</b> dari <b>Pevo Clinic</b> (puninar_clinic checkup_results), pemeriksaan terakhir: <b>FIT</b>, <b>FOM</b> (Fit On Medication, ditulis apa adanya), <b>UNFIT</b>. Berlaku <b>24 jam</b> sejak jam pemeriksaan; bila dalam 24 jam itu driver dipairing ke shipment (Last Shipment), status tetap berlaku sampai Last Shipment itu <b>closed</b> atau ada pemeriksaan baru. Lewat dari itu atau tidak ada pemeriksaan = <b>N/A</b>. Status Klinik <b>tidak memengaruhi</b> status AVA.');
   row('Status P2H', 'Status <b>unit</b> = <b>status P2H TERAKHIR</b> dari puninar_p2h (check_records), <b>tanpa batas umur</b>. Tooltip memuat waktu P2H terakhir dan umurnya. Di <b>Master Unit</b>, P2H terakhir yang sudah lewat 24 jam diberi <b>ikon kuning 24h</b> (lingkaran panah). Status: <b>READY</b> hijau, <b>BREAKDOWN</b> merah, <b>PREVENTIVE</b> oranye. Pencocokan nopol tidak membedakan huruf besar / kecil, spasi, strip, atau titik.');
   row('Shipment valid', 'Shipment dari Quickapps (trx_gps_tracking + trx_shipment_preparation), tender 15 hari terakhir, <b>bukan cancel</b>, dengan driver 1 dan / atau 2. Cakupan dari server: shipment <b>POOL NAGRAK TRAILER</b> ditambah shipment yang <b>dibawa driver scope</b> (Exim Trailer / LOBP / ESA) walau pool-nya lain. Status FPT tidak ada di database sehingga tidak dipakai. Shipment yang sama pada driver dan tanggal yang sama dihitung satu kali.');
-  row('SPK tender (by Unit)', 'Shipment <b>SPK</b> yang onroad hari ini (tanggal terbesar antara eksekusi dan tender), tidak cancel, dan <b>dibawa driver aktif Exim Trailer / LOBP / ESA</b> (driver 1 atau 2), dihitung per shipment unik; <b>status FPT tidak dipakai</b>; SPO tidak dihitung (armada vendor). Rincian <b>20 FT / 40 FT / Lainnya / N/A</b> = Tipe Trailer di Master Unit (FMS) menurut nopol shipment; N/A = nopol tidak ada di Master Unit. Klik angka atau rincian untuk daftar shipment (Customer, No. Order, No. Shipment, Rute, Nopol, Tipe Unit, Tipe Shipment, Tender, ID Driver, Nama).');
+  row('SPK tender (by Unit)', 'Shipment <b>SPK</b> yang onroad hari ini (tanggal terbesar antara eksekusi dan tender), tidak cancel, dan <b>dibawa driver aktif Exim Trailer / LOBP / ESA</b> (driver 1 atau 2), dengan <b>Status FPT NEW atau CARRY OVER</b> (CMT dots_trx_dashboard; REPLAN, CANCEL, dan shipment yang tidak ada di CMT tidak dihitung; bila CMT tidak terbaca FPT tidak difilter), dihitung per shipment unik; SPO tidak dihitung (armada vendor). Rincian <b>20 FT / 40 FT / Lainnya / N/A</b> = Tipe Trailer di Master Unit (FMS) menurut nopol shipment; N/A = nopol tidak ada di Master Unit. Klik angka atau rincian untuk daftar shipment (Customer, No. Order, No. Shipment, Rute, Nopol, Tipe Unit, Tipe Shipment, Tender, ID Driver, Nama).');
   row('Pool (DOTS, SJ, bd_export, Master)', '<b>POOL NAGRAK TRAILER</b>. <b>Master Driver</b>: driver dari Quickapps mst_driver dengan project <b>Exim Trailer, LOBP, ESA</b> (akses role QUEDRIVE) semuanya dihitung pool ini (mst_driver tidak punya kolom pool). <b>Master Unit</b>: FMS fl_mst_fleet_otm ber-pool POOL NAGRAK TRAILER. <b>Shipment</b>: lihat Shipment valid. <b>SJ Outstanding</b>: odongnew so_trx_document; tab SJ Outstanding menyaring Pool.');
   const fixTxt = (label, from, to) => { const td = [...document.querySelectorAll('#v-asumsi tr')].map(tr => tr.cells).find(c => c && c.length > 1 && c[0].textContent.trim() === label); if (td) td[1].innerHTML = td[1].innerHTML.replace(from, to); };
   fixTxt('Tanda N/A', /\s*\(atau sudah lewat 24 jam\)/, ' (versi server: status P2H terakhir tanpa batas umur)');
   fixTxt('Tanggal aplikasi (development)', 'masa berlaku 24 jam P2H dan Klinik', 'status P2H terakhir dan Klinik');
-  row('Resume', 'Kolom <b>X (00.00-11.59) / X (12.00-23.59)</b> memakai jam absen sementara (updated_at absensi Quickapps), jadi driver yang barisnya diperbarui siang (mis. data klinik) bisa terhitung di kolom siang.', true);
+  row('Resume', 'Kolom <b>X (00.00-11.59) / X (12.00-23.59)</b> memakai jam absen asli dari CMT (attd_trx_driver).', true);
   row('Sumber angka Resume', 'Versi server: snapshot sebelum 13-Nov-2026 belum punya ringkasan; ringkasannya dihitung sekali dari driver aktif scope saat ini + antrian di snapshot + absensi tanggal itu (database) + shipment, lalu disimpan ke snapshot (daftar driver snapshot lama tidak dipakai karena formatnya berbeda dan sebagian rusak). Shipment hanya dimuat 15 hari ke belakang, jadi tanggal yang lebih lama tanpa ringkasan ditulis "-".', true);
 };
 
@@ -683,12 +746,17 @@ document.body.insertAdjacentHTML('beforeend', '<datalist id="qd-cat-drivers"></d
 
 /* =====================================================================
    4. LIST DRIVER: desain versi PHP (permintaan user) dengan logika tampilan HTML user
-      Kolom: No | ID Driver | Nama | Jam | Status | Aksi (+ tombol detail ▾); toolbar: cari, Semua/AVA/NOT AVA, Filter.
+      Kolom: No | ID Driver | Nama | Jam | Status | Aksi (+ tombol detail ▾); toolbar: cari, Semua/AVA/NOT AVA/LOCKED, Filter.
       Logika tetap: urutan X -> OR yang sudah AVA (jam closed) -> OR lain -> AIS/O -> N/A; + hijau untuk AVA,
       + abu-abu (dengan konfirmasi) untuk OR yang belum AVA dan N/A; catatan driver di bawah nama.
    ===================================================================== */
 document.head.insertAdjacentHTML('beforeend', `<style>
   .qd-act{display:inline-flex;align-items:center;gap:0}
+  /* driver LOCKED (staging final_status): abu-abu, tidak bisa diklik */
+  table.t.fit.lt tr.qd-locked td{color:var(--muted);opacity:.55;cursor:not-allowed}
+  table.t.fit.lt tr.qd-locked .note{color:inherit}
+  table.t.fit.lt tr.qd-locked .ibtn.dd{cursor:pointer}   /* LOCKED: tombol detail ▾ tetap bisa dipakai (permintaan user 24-Nov) */
+  .pill.c-LK{background:var(--s-o);color:var(--s-ink)}
   .qd-act .ibtn{padding:4px 2px}   /* bukan .act2: nama itu dipakai kolom Aksi List Antrian (HTML 13Nov) */
   .ibtn.dd svg.ic{transition:transform .15s}
   .ibtn.dd.open{color:var(--accent);background:var(--accent-bg)}
@@ -724,7 +792,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
   panel.innerHTML = `<h3><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.4"/><path d="M6.8 21.5v-5.6c0-2.6 2.3-4.6 5.2-4.6s5.2 2 5.2 4.6v5.6"/></svg><span class="tt" title="AVA = Kode Absensi X (Pool) dan shipment terakhir sudah closed / forceclosed (atau tidak ada shipment 15 hari terakhir). Urutan: AVA di atas, lalu X yang shipment terakhirnya belum closed, OR, Off, Belum absen; absen tertua di atas. AVA langsung bisa dimasukkan ke antrian (tombol + hijau); X yang belum closed, OR, dan Belum absen bertanda + abu-abu dan butuh konfirmasi (status AVA otomatis tidak berubah). AIS tidak ditampilkan, cukup dihitung di kartu atas."><span>List Driver</span><i class="tti" aria-hidden="true">i</i></span><span class="hd-info" id="ldInfo"></span><span class="grow"><button class="btn sm" id="qdLdReset" type="button" data-sfreset="ld" hidden title="Kembali ke urutan bawaan (AVA di atas)">Reset urut</button><span class="badge-n" id="badge-total-absen">0 Driver</span></span></h3>
     <p class="desc">Driver yang sudah absen hari ini (AVA) di atas dan bisa dimasukkan ke antrian.</p>
     <div class="alert-note" id="attWarn" hidden></div>
-    <div class="toolbar"><input type="search" id="searchDriver" placeholder="Cari ID, Nama, atau Catatan..." aria-label="Cari driver"><select id="fltStatusLD" aria-label="Filter status driver"><option value="all">Semua</option><option value="AVA">AVA</option><option value="NOT AVA">NOT AVA</option></select><div class="df-wrap">
+    <div class="toolbar"><input type="search" id="searchDriver" placeholder="Cari ID, Nama, atau Catatan..." aria-label="Cari driver"><select id="fltStatusLD" aria-label="Filter status driver"><option value="all">Semua</option><option value="AVA">AVA</option><option value="NOT AVA">NOT AVA</option><option value="LOCKED">LOCKED</option></select><div class="df-wrap">
       <button class="btn" id="btnDF" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="dfPanel"><svg class="ic" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>Filter<span class="df-n" id="dfCount" hidden>0</span></button>
       <div class="df-panel" id="dfPanel" role="dialog" aria-label="Filter List Driver" hidden><div class="df-h"><b>Filter List Driver</b><button class="modal-x" id="dfClose" type="button" aria-label="Tutup">&times;</button></div><div id="dfBody"></div><div class="df-act"><button class="btn" id="dfReset" type="button">Reset</button><button class="btn primary" id="dfDone" type="button">Terapkan</button></div></div>
     </div></div>
@@ -741,11 +809,12 @@ const QD_DF_FIELDS = [
   ['proj', 'Project', [['Exim Trailer', 'Exim Trailer'], ['LOBP', 'LOBP'], ['ESA', 'ESA']], d => qdProject((QD.drvById.get(d.id_driver) || {}).project)],
   ['drv', 'Tipe Driver', [['DM', 'DM'], ['DOS', 'DOS']], d => qdTipe(d.id_driver)],
   ['kode', 'Kode Absensi', [['X', 'Pool (X)'], ['OR', 'On Road (OR)'], ['O', 'Off'], ['N/A', 'Belum absen']], d => d.kode],
-  ['ship', 'Last Shipment', [['Ready', 'Ready'], ['On Progress', 'On Progress'], ['Closed', 'Closed'], ['-', 'Tidak ada']], d => (QD.drvById.get(d.id_driver) || {}).last_shipment || '-']
+  ['ship', 'Last Shipment', [['Ready', 'Ready'], ['On Progress', 'On Progress'], ['Closed', 'Closed'], ['-', 'Tidak ada']], d => (QD.drvById.get(d.id_driver) || {}).last_shipment || '-'],
+  ['lock', 'Lock', [['LOCKED', 'Locked'], ['UNLOCKED', 'Unlocked']], d => (qdLocked(d.id_driver) ? 'LOCKED' : 'UNLOCKED')]   // Unlocked = UNLOCKED / kosong
 ];
 const QD_DF = Object.fromEntries(QD_DF_FIELDS.map(f => [f[0], new Set()]));
 let QD_DF_STATUS = 'all';
-const qdDfOk = d => (QD_DF_STATUS === 'all' || d.status_lokasi === QD_DF_STATUS) && QD_DF_FIELDS.every(([k, , , get]) => !QD_DF[k].size || QD_DF[k].has(get(d)));
+const qdDfOk = d => (QD_DF_STATUS === 'all' || qdStLD(d) === QD_DF_STATUS) && QD_DF_FIELDS.every(([k, , , get]) => !QD_DF[k].size || QD_DF[k].has(get(d)));
 const qdDfActive = () => QD_DF_FIELDS.reduce((n, [k]) => n + QD_DF[k].size, 0);
 function qdRenderDF() {
   $('#dfBody').innerHTML = QD_DF_FIELDS.map(([k, l, opts]) => `<div class="df-g" role="group" aria-label="${l}"><div class="df-l">${l}</div><div class="df-opts">` +
@@ -777,18 +846,18 @@ function qdDriverDetail(d) {
 }
 const QD_LD_COLS = [
   { label: 'ID Driver', cls: 'l', get: d => d.id_driver }, { label: 'Nama', cls: 'l', get: d => d.nama },
-  { label: 'Jam', get: d => d.jam_absen || '' }, { label: 'Status', get: d => d.status_lokasi }
+  { label: 'Jam', get: d => d.jam_absen || '' }, { label: 'Status', get: d => qdStLD(d) }
 ];
 renderListDriver = function () {
   const q = $('#searchDriver').value.trim().toLowerCase(), t = todaySerial();
   const inQueue = new Set(antriAktif().map(a => a.id));
   // AIS (alpha / izin / sakit) tidak ditampilkan di List Driver: cukup dihitung di kartu atas (Kode Absensi, AIS + OFF)
-  const all = driverListToday().filter(d => d.kode !== 'AIS' && !inQueue.has(d.id_driver)), nAva = all.filter(d => d.status_lokasi === 'AVA').length;
+  const all = driverListToday().filter(d => d.kode !== 'AIS' && !inQueue.has(d.id_driver)), nAva = all.filter(d => qdStLD(d) === 'AVA').length, nLock = all.filter(d => qdLocked(d.id_driver)).length;
   // hitungan di sebelah judul (seperti HTML user): seluruh List Driver, tidak terpengaruh cari / filter
-  $('#ldInfo').innerHTML = `<span class="pill c-OR" title="Driver yang bisa langsung masuk antrian">AVA</span> <b>${nAva}</b> · <span class="pill c-O" title="Belum bisa langsung masuk antrian">NOT AVA</span> <b>${all.length - nAva}</b>`;
+  $('#ldInfo').innerHTML = `<span class="pill c-OR" title="Driver yang bisa langsung masuk antrian">AVA</span> <b>${nAva}</b> · <span class="pill c-O" title="Belum bisa langsung masuk antrian">NOT AVA</span> <b>${all.length - nAva - nLock}</b>` + (nLock ? ` · <span class="pill c-LK" title="Driver LOCKED (staging trx_driver_availability): tidak bisa masuk antrian">LOCKED</span> <b>${nLock}</b>` : '');
   const rows = all.filter(d => (!q || d.id_driver.toLowerCase().includes(q) || d.nama.toLowerCase().includes(q) || noteDriver(d.id_driver, t).toLowerCase().includes(q)) && qdDfOk(d));
-  // urutan: AVA (X + shipment terakhir closed) di atas, lalu X belum closed, OR, Off, N/A; dalam kelompok absen tertua di atas
-  const grp = d => (d.status_lokasi === 'AVA' ? 0 : ({ X: 1, OR: 2, O: 3 })[d.kode] ?? 4);
+  // urutan: AVA (X + shipment terakhir closed) di atas, lalu X belum closed, OR, Off, N/A, LOCKED paling bawah; dalam kelompok absen tertua di atas
+  const grp = d => (qdLocked(d.id_driver) ? 5 : d.status_lokasi === 'AVA' ? 0 : ({ X: 1, OR: 2, O: 3 })[d.kode] ?? 4);
   const byTime = (x, y) => (x && y ? (x < y ? -1 : x > y ? 1 : 0) : x ? -1 : y ? 1 : 0);
   rows.sort((a, b) => (grp(a) - grp(b)) || byTime(a.jam_absen, b.jam_absen) || (a.id_driver < b.id_driver ? -1 : 1));
   // judul kolom: tombol urut seperti List Antrian (tanpa filter kolom); tanpa urut = urutan bawaan di atas
@@ -799,13 +868,13 @@ renderListDriver = function () {
   $('#badge-total-absen').textContent = rows.length + ' Driver';
   const cov = attCoverage(), w = $('#attWarn'); if (w) { w.hidden = cov.ok; w.innerHTML = cov.ok ? '' : cov.msg; }
   $('#tbDriver').innerHTML = view.length ? view.map((d, i) => {
-    const ava = d.status_lokasi === 'AVA', open = QD_DD_OPEN.has(d.id_driver), warn = !ava && QD_MANUAL_KODE.includes(d.kode);
+    const lk = qdLocked(d.id_driver), ava = !lk && d.status_lokasi === 'AVA', open = QD_DD_OPEN.has(d.id_driver), warn = !lk && !ava && QD_MANUAL_KODE.includes(d.kode);
     const act = ava ? `<button class="ibtn add" data-act="add" data-id="${esc(d.id_driver)}" title="Masukan ke antrian" aria-label="Masukan ke antrian">${IC_ADD}</button>`
       : warn ? `<button class="ibtn add muted" data-act="add" data-warn="1" data-id="${esc(d.id_driver)}" title="${esc('Belum AVA: ' + qdWhyTxt(d.why) + '. Masih bisa masuk antrian manual dengan konfirmasi')}" aria-label="Masukan ke antrian (ada konfirmasi)">${IC_ADD}</button>`
-      : `<span class="na-ic" title="${esc(qdWhyTxt(d.why))}">${IC_BAN}</span>`;
+      : `<span class="na-ic" title="${esc(lk ? qdLockTip(d.id_driver) : qdWhyTxt(d.why))}">${IC_BAN}</span>`;
     const dd = `<button class="ibtn dd${open ? ' open' : ''}" data-act="dd" data-id="${esc(d.id_driver)}" title="Detail absen & shipment" aria-label="Detail absen" aria-expanded="${open}">${QD_IC_DD}</button>`;
-    return `<tr${open ? ' class="dd-open"' : ''}><td class="num">${i + 1}</td><td class="l">${esc(d.id_driver)}</td><td class="l nm" title="${esc(d.nama)}">${esc(d.nama)}${noteHtml(noteDriver(d.id_driver, t))}</td>` +
-      `<td class="mono" title="${esc(qdWhyTxt(d.kode_why))}">${d.jam_absen ? esc(d.jam_absen) : '-'}</td><td><span class="pill ${ava ? 'c-OR' : 'c-O'}" title="${esc(qdWhyTxt(d.why))}">${esc(d.status_lokasi)}</span></td><td><span class="qd-act">${act}${dd}</span></td></tr>` +
+    return `<tr${lk ? ` class="qd-locked${open ? ' dd-open' : ''}" title="${esc(qdLockTip(d.id_driver))}"` : open ? ' class="dd-open"' : ''}><td class="num">${i + 1}</td><td class="l">${esc(d.id_driver)}</td><td class="l nm" title="${esc(d.nama)}">${esc(d.nama)}${noteHtml(noteDriver(d.id_driver, t))}</td>` +
+      `<td class="mono" title="${esc(qdWhyTxt(d.kode_why))}">${d.jam_absen ? esc(d.jam_absen) : '-'}</td><td><span class="pill ${lk ? 'c-LK' : ava ? 'c-OR' : 'c-O'}" title="${esc(lk ? qdLockTip(d.id_driver) : qdWhyTxt(d.why))}">${esc(lk ? 'LOCKED' : d.status_lokasi)}</span></td><td><span class="qd-act">${act}${dd}</span></td></tr>` +
       (open ? `<tr class="dd-row"><td colspan="6">${qdDriverDetail(d)}</td></tr>` : '');
   }).join('') : `<tr><td colspan="6" class="empty-row">${!S.loaded.api ? 'Memuat data driver dari database…' : !QD.ok && !S.masterDB.length ? 'Data driver tidak bisa dimuat: ' + esc(QD.err) : qdDfActive() || QD_DF_STATUS !== 'all' || q ? 'Tidak ada driver yang cocok dengan filter' : 'Tidak ada driver'}</td></tr>`;
 };

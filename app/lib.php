@@ -28,6 +28,22 @@ const SHIPMENT_LOOKBACK_DAYS = 15;   // query breakdown: SO yang punya aktivitas
 // SJ ditampilkan mulai tender November 2026 (keputusan 06-Nov-2026); SJ dengan tender sebelum ini tidak dihitung
 const SJ_MULAI = '2026-11-01';
 
+// DB6 (cmt_db, PostgreSQL): absensi driver real time (attd.attd_trx_driver). Kode dari type_attendance;
+// Jadwal (jadwal yang dibuat sampai 2 hari sebelumnya) & Keluar bukan absen kehadiran.
+// Off di CMT dicatat sebagai Izin (reason "off"), jadi masuk kelompok AIS. Tidak ada kode A / ADJ di CMT.
+const CMT_DB = 'DB6';
+// DB8 (staging, PostgreSQL): operation.trx_driver_availability = Status Lock / Unlock driver (final_status), keputusan user 24-Nov-2026
+const LOCK_DB = 'DB8';
+const CMT_KODE = ['Masuk' => 'X', 'Dalam Perjalanan' => 'OR', 'Izin' => 'I', 'Sakit' => 'S'];
+
+// DB7 (puninar_clinic, PostgreSQL): Pevo Clinic public.checkup_results = sumber Status Klinik (keputusan user 23-Nov-2026,
+// menggantikan trx_dms_absent.status_klinik). Status FIT / FOM / UNFIT ditulis apa adanya; berlaku 24 jam sejak jam pemeriksaan,
+// lewat dari itu = N/A (tidak memengaruhi status AVA). Bila sesudah pemeriksaan (dalam 24 jam itu) driver dipairing ke shipment,
+// status tetap berlaku sampai shipment itu closed atau ada pemeriksaan baru.
+const KLINIK_DB = 'DB7';
+const KLINIK_BERLAKU_JAM = 24;
+const KLINIK_LOOKBACK_DAYS = 8;
+
 // Tipe Absensi dari trx_dms_absent.initial (huruf besar/kecil diabaikan); selain ini = Belum Absen (termasuk O, ADJ)
 const TIPE_ABSEN = ['X' => 'Pool', 'OR' => 'On Road', 'A' => 'Tidak Hadir', 'I' => 'Izin', 'S' => 'Sakit'];
 // shipment_status di trx_gps_tracking -> label Last Shipment (cancel diabaikan)
@@ -166,8 +182,8 @@ function iso_min(?string $v): ?string {
     return $v ? substr($v, 0, 16) : null;
 }
 
-// Per driver (primary_driver_num): shipment yang waktunya paling dekat ke sekarang.
-// Waktu shipment = closed_date bila Closed, selain itu tender_date (update_at di tabel ini selalu kosong).
+// Per driver (driver 1 dan 2): shipment dengan tender terbaru; tender sama (combo) -> yang belum closed.
+// (update_at di tabel ini selalu kosong)
 // baris stop trx_gps_tracking dengan tender_date SHIP_LOOKBACK_DAYS hari terakhir (dipakai Last Shipment & Last Unloading)
 function ship_rows(string $tanggal): array {
     $sejak = date('Y-m-d 00:00:00', strtotime("$tanggal -" . SHIP_LOOKBACK_DAYS . ' days'));
@@ -190,7 +206,10 @@ function last_shipments(array $rows): array {
     foreach ($ships as $s) {
         $label = SHIP_LABEL[strtolower($s['shipment_status'] ?? '')] ?? null;
         if (!$label) continue;
-        $waktu = ($label === 'Closed' ? $s['closed_date'] : $s['tender_date']) ?? '';
+        // Shipment terakhir = tender terbaru (sama dengan adapter lastGps). Tender sama (combo) -> yang masih terbuka menang,
+        // jadi driver dengan 1 shipment combo closed dan 1 masih jalan tetap NOT AVA. (24-Nov: dulu closed_date vs tender_date,
+        // detail ▾ tampil Closed padahal ada shipment baru yang masih On Progress.)
+        $waktu = substr((string) ($s['tender_date'] ?? ''), 0, 16) . ($label === 'Closed' ? '0' : '1') . $s['shipment_number'];
         foreach (ship_drivers($s) as $d) {
             if (isset($best[$d]) && $waktu <= $best[$d]['waktu']) continue;
             $best[$d] = ['waktu' => $waktu, 'item' => [
@@ -229,15 +248,98 @@ function nopol_owner(array $rows): array {
     return array_map(fn($v) => $v['d'], $best);
 }
 
-function build_drivers(string $tanggal): array {
-    $absen = fetch_rows('driver_absen', ['tanggal' => $tanggal]);
-    // +-00:00-00:04 baris absen hari baru belum dibuat: pakai daftar driver kemarin, semua Belum Absen
-    if (!$absen && $tanggal === date('Y-m-d')) {
-        $absen = array_map(fn($a) => ['initial' => null, 'updated_at' => null] + $a,
-                           fetch_rows('driver_absen', ['tanggal' => date('Y-m-d', strtotime('-1 day'))]));
+// Absensi CMT real time (cmt_db attd.attd_trx_driver) per driver pada satu tanggal:
+// driver_id -> ['initial', 'jam' (HH:MM), 'onroad']. Kode = absen TERAKHIR hari itu (Masuk/Dalam Perjalanan/Izin/Sakit);
+// jam = jam absen pertama dari rangkaian terakhir kode itu (Masuk 06:10, Masuk 08:00 -> 06:10).
+// null bila cmt_db tidak bisa dibaca (absensi tetap jalan dari trx_dms_absent saja).
+function cmt_absen(string $tanggal): ?array {
+    try {
+        $out = [];
+        foreach (fetch_rows('cmt_absen', ['tanggal' => $tanggal], CMT_DB) as $r) {
+            $ini = CMT_KODE[$r['type_attendance']] ?? null;
+            if (!$ini) continue;
+            $id = $r['driver_id'];
+            $jam = substr((string) $r['jam'], 0, 5);
+            if (isset($out[$id]) && $out[$id]['initial'] === $ini) { $out[$id]['onroad'] = $r['onroad_status'] ?: $out[$id]['onroad']; continue; }
+            $out[$id] = ['initial' => $ini, 'jam' => $jam ?: null, 'onroad' => $r['onroad_status'] ?: null];
+        }
+        return $out;
+    } catch (Throwable $e) {
+        error_log('QUEDRIVE ' . CMT_DB . ': ' . $e->getMessage());
+        return null;
     }
-    $absen = array_column($absen, null, 'driver_id');
+}
+
+// Absensi per driver (keputusan user 20-Nov-2026): kode & jam absen HANYA dari CMT (real time); driver tanpa absen CMT = N/A.
+// trx_dms_absent hanya untuk Status Klinik, dan untuk kode/jam HANYA bila cmt_db tidak bisa dibaca (cadangan darurat).
+// driver_id -> ['initial', 'jam', 'klinik', 'sumber' (cmt / dms), 'onroad']
+function absen_hari(string $tanggal): array {
+    $cmt = cmt_absen($tanggal);
+    $dms = fetch_rows('driver_absen', ['tanggal' => $tanggal]);
+    // +-00:00-00:04 baris absen hari baru belum dibuat: pakai daftar driver kemarin, semua Belum Absen
+    if (!$dms && $tanggal === date('Y-m-d')) {
+        $dms = array_map(fn($a) => ['initial' => null, 'updated_at' => null, 'status_klinik' => null] + $a,
+                         fetch_rows('driver_absen', ['tanggal' => date('Y-m-d', strtotime('-1 day'))]));
+    }
+    $out = [];
+    foreach ($dms as $a) {
+        $ini = $cmt === null ? strtoupper(trim($a['initial'] ?? '')) : '';   // CMT terbaca: kode trx_dms_absent tidak dipakai
+        $out[$a['driver_id']] = [
+            'initial' => $ini !== '' ? $ini : null,
+            'jam' => $ini !== '' && !empty($a['updated_at']) ? substr($a['updated_at'], 11, 5) : null,
+            'klinik' => null,   // Status Klinik sekarang dari Pevo Clinic (klinik_cek), bukan trx_dms_absent.status_klinik
+            'sumber' => $ini !== '' ? 'dms' : null, 'onroad' => null];
+    }
+    foreach ($cmt ?? [] as $id => $c) {
+        $out[$id] = ['initial' => $c['initial'], 'jam' => $c['jam'], 'klinik' => $out[$id]['klinik'] ?? null,
+                     'sumber' => 'cmt', 'onroad' => $c['onroad']];
+    }
+    return $out;
+}
+
+// Pemeriksaan klinik Pevo Clinic sampai akhir $tanggal (KLINIK_LOOKBACK_DAYS ke belakang): driver_id -> [[status, 'Y-m-d H:i:s'], ...] urut waktu.
+// null bila puninar_clinic tidak bisa dibaca (Status Klinik semua N/A, pesan di menu Upload).
+function klinik_cek(string $tanggal): ?array {
+    try {
+        $out = [];
+        $rows = fetch_rows('klinik_pevo', ['sejak' => date('Y-m-d 00:00:00', strtotime("$tanggal -" . KLINIK_LOOKBACK_DAYS . ' days')),
+                                           'sampai' => "$tanggal 23:59:59"], KLINIK_DB);
+        foreach ($rows as $r) $out[strtoupper(trim($r['driver_id']))][] = [$r['status'], substr((string) $r['created_at'], 0, 19)];
+        return $out;
+    } catch (Throwable $e) {
+        error_log('QUEDRIVE ' . KLINIK_DB . ': ' . $e->getMessage());
+        return null;
+    }
+}
+
+// Status Klinik satu driver pada waktu $batas dari pemeriksaan terakhir <= $batas:
+// - <= 24 jam sejak pemeriksaan: berlaku ('sampai' = jam pemeriksaan + 24 jam);
+// - lewat 24 jam, tetapi Last Shipment driver di-tender (dipairing) dalam 24 jam sesudah pemeriksaan dan belum closed:
+//   tetap berlaku sampai Last Shipment itu closed ('shipment'); pemeriksaan baru menggantikannya;
+// - selain itu kedaluwarsa (status = null = N/A; pemeriksaan terakhir tetap dikirim untuk keterangan).
+// $last = item last_shipments() driver (status, shipment_number, tender_date) atau null.
+function klinik_status(?array $cek, string $batas, ?array $last = null): array {
+    $c = null;
+    foreach ($cek ?? [] as $x) if ($x[1] <= $batas) $c = $x;
+    if (!$c) return ['status' => null, 'at' => null, 'sampai' => null, 'shipment' => null, 'terakhir' => null];
+    $sampai = date('Y-m-d H:i:s', strtotime($c[1]) + KLINIK_BERLAKU_JAM * 3600);
+    $res = ['status' => null, 'at' => iso_min($c[1]), 'sampai' => iso_min($sampai), 'shipment' => null, 'terakhir' => $c[0]];
+    if ($batas < $sampai) { $res['status'] = $c[0]; return $res; }
+    $tender = (string) ($last['tender_date'] ?? '');
+    if ($last && in_array($last['status'], ['On Progress', 'Ready'], true) && $tender >= $c[1] && $tender < $sampai) {
+        $res['status'] = $c[0]; $res['shipment'] = $last['shipment_number'];
+    }
+    return $res;
+}
+
+function build_drivers(string $tanggal): array {
+    $absen = absen_hari($tanggal);
     $rows = ship_rows($tanggal);
+    $klinik = klinik_cek($tanggal);
+    $batas = $tanggal === date('Y-m-d') ? date('Y-m-d H:i:s') : "$tanggal 23:59:59";
+    // Lock hanya status saat ini (tabel tidak menyimpan riwayat): tanggal lain tidak diberi lock
+    // (cache 10 menit: query staging ±4 detik; gagal = null, tidak di-cache)
+    $lock = $tanggal === date('Y-m-d') ? cached('driver_lock', fn() => driver_lock(), 600) : null;
     $ship = last_shipments($rows);
     $unload = last_unloadings($rows, $tanggal);
     $owner = nopol_owner($rows);
@@ -246,17 +348,18 @@ function build_drivers(string $tanggal): array {
     // List Driver / antrian di dashboard hanya memakai yang 'aktif' = true. Absen hari ini ditempelkan,
     // driver yang belum punya baris absen tampil Belum Absen. Nama dari mst_driver.
     foreach (fetch_rows('mst_driver', ['projects' => implode(',', akses()['project'])]) as $m) {
-        $a = ($absen[$m['dm_number']] ?? [])
-           + ['driver_id' => $m['dm_number'], 'initial' => null, 'updated_at' => null, 'status_klinik' => null];
-        $a['driver_name'] = $m['name'];
-        $ini = strtoupper(trim($a['initial'] ?? ''));
+        $a = ['driver_id' => $m['dm_number'], 'driver_name' => $m['name']]
+           + ($absen[$m['dm_number']] ?? ['initial' => null, 'jam' => null, 'klinik' => null, 'sumber' => null, 'onroad' => null]);
+        $ini = (string) $a['initial'];
         $s = $ship[$a['driver_id']] ?? null;
         $last = $s['status'] ?? null;
         $jalan = in_array($last, ['On Progress', 'Ready'], true) && ($s['nopol'] ?? '') !== '';
         $pemegang = $jalan ? ($owner[$s['nopol']] ?? []) : [];
+        $k = klinik_status($klinik[strtoupper($a['driver_id'])] ?? null, $batas, $s);
         $out[] = [
             'id' => $a['driver_id'], 'nama' => $a['driver_name'], 'project' => $m['project_name'], 'initial' => $ini !== '' ? $ini : null,
-            'jam' => $ini !== '' && $a['updated_at'] ? substr($a['updated_at'], 11, 5) : null,
+            'jam' => $a['jam'],
+            'sumber_absen' => $a['sumber'], 'onroad' => $a['onroad'],
             'tipe_absen' => TIPE_ABSEN[$ini] ?? 'Belum Absen',
             'last_shipment' => $last, 'shipment_number' => $s['shipment_number'] ?? null, 'tender_date' => iso_min($s['tender_date'] ?? null),
             'closed_date' => iso_min($s['closed_date'] ?? null),
@@ -269,27 +372,59 @@ function build_drivers(string $tanggal): array {
             'nopol_driver_lain' => $jalan && $pemegang && !in_array($a['driver_id'], $pemegang, true) ? implode(' / ', $pemegang) : null,
             // aktif dari mst_driver.status (active / inactive); driver nonaktif tidak bisa / tidak tetap di antrian
             'aktif' => $m['status'] === 'active',
-            // Status Klinik dari baris absen tanggal ini (FIT / UNFIT); null = belum ada data klinik
-            'klinik' => ($k = strtoupper(trim($a['status_klinik'] ?? ''))) !== '' ? $k : null,
+            // Status Klinik dari Pevo Clinic (FIT / FOM / UNFIT); null = tidak ada pemeriksaan atau sudah kedaluwarsa (N/A).
+            // klinik_at = jam pemeriksaan terakhir, klinik_sampai = +24 jam, klinik_shipment = berlaku sampai shipment ini closed,
+            // klinik_terakhir = status pemeriksaan terakhir (juga bila kedaluwarsa, untuk keterangan)
+            // Lock (staging trx_driver_availability.final_status): LOCKED / UNLOCKED / null (kosong / tidak ada / bukan hari ini)
+            'lock' => $lock[$a['driver_id']]['status'] ?? null, 'lock_sebab' => $lock[$a['driver_id']]['sebab'] ?? null,
+            'klinik' => $k['status'], 'klinik_at' => $k['at'], 'klinik_sampai' => $k['sampai'],
+            'klinik_shipment' => $k['shipment'], 'klinik_terakhir' => $k['terakhir'],
             // AVA: hadir (X) dan Last Shipment Closed, atau hadir (X) tanpa shipment 7 hari terakhir
             'status' => $ini === 'X' && ($last === 'Closed' || $last === null) ? 'AVA' : 'NOT AVA',
         ];
     }
-    return ['tanggal' => $tanggal, 'diambil' => date('Y-m-d\TH:i:s'), 'jumlah' => count($out), 'akses' => akses(), 'drivers' => $out];
+    return ['tanggal' => $tanggal, 'diambil' => date('Y-m-d\TH:i:s'), 'jumlah' => count($out), 'akses' => akses(),
+            'klinik_ok' => $klinik !== null, 'lock_ok' => $lock !== null, 'drivers' => $out];
+}
+
+// Status Lock / Unlock per driver dari staging operation.trx_driver_availability:
+// dm_number -> ['status' => LOCKED|UNLOCKED|null, 'sebab' => 'SPK, Absen, ...' | null]. null bila staging tidak bisa dibaca.
+const LOCK_LABEL = ['lock_abnormality' => 'Abnormality', 'lock_spk' => 'SPK', 'lock_attendance' => 'Absen', 'lock_odong' => 'SJ (Odong)', 'lock_clinic' => 'Klinik'];
+function driver_lock(): ?array {
+    try {
+        $out = [];
+        foreach (fetch_rows('driver_lock', [], LOCK_DB) as $r) {
+            $sebab = [];
+            foreach (LOCK_LABEL as $c => $l) {
+                $v = strtoupper(trim((string) $r[$c]));
+                if ($v !== '' && !in_array($v, ['UNLOCKED', 'DRIVER_STATUS_AVAILABLE'], true))
+                    $sebab[] = $l . ($v === 'LOCKED' || $v === 'DRIVER_STATUS_NOT_AVAILABLE' ? '' : ' (' . ucwords(strtolower($v)) . ')');
+            }
+            $st = strtoupper(trim((string) $r['final_status']));
+            $out[strtoupper(trim((string) $r['dm_number']))] = ['status' => $st !== '' ? $st : null, 'sebab' => $sebab ? implode(', ', $sebab) : null];
+        }
+        return $out;
+    } catch (Throwable $e) {
+        error_log('driver_lock: ' . $e->getMessage());
+        return null;
+    }
 }
 
 // Absensi saja (tanpa shipment) untuk tanggal lain: dipakai Resume & History, RAW Data, dan snapshot ganti hari.
 // Sumber sama dengan build_drivers (mst_driver scope akses + trx_dms_absent), tetapi tanpa ship_rows sehingga cepat.
 function build_absen(string $tanggal): array {
-    $absen = array_column(fetch_rows('driver_absen', ['tanggal' => $tanggal]), null, 'driver_id');
+    $absen = absen_hari($tanggal);
+    // Status Klinik tanggal ini: pemeriksaan Pevo Clinic terakhir s/d akhir tanggal itu yang masih dalam 24 jam
+    // (tanpa perpanjangan shipment karena shipment tidak dimuat di sini)
+    $klinik = klinik_cek($tanggal);
+    $batas = $tanggal === date('Y-m-d') ? date('Y-m-d H:i:s') : "$tanggal 23:59:59";
     $out = [];
     foreach (fetch_rows('mst_driver', ['projects' => implode(',', akses()['project'])]) as $m) {
         $a = $absen[$m['dm_number']] ?? [];
-        $ini = strtoupper(trim($a['initial'] ?? ''));
+        $k = klinik_status($klinik[strtoupper($m['dm_number'])] ?? null, $batas);
         $out[] = [
-            'id' => $m['dm_number'], 'nama' => $m['name'], 'initial' => $ini !== '' ? $ini : null,
-            'jam' => $ini !== '' && !empty($a['updated_at']) ? substr($a['updated_at'], 11, 5) : null,
-            'klinik' => ($k = strtoupper(trim($a['status_klinik'] ?? ''))) !== '' ? $k : null,
+            'id' => $m['dm_number'], 'nama' => $m['name'], 'initial' => $a['initial'] ?? null,
+            'jam' => $a['jam'] ?? null, 'klinik' => $k['status'], 'klinik_at' => $k['at'], 'sumber_absen' => $a['sumber'] ?? null,
         ];
     }
     return ['tanggal' => $tanggal, 'jumlah' => count($out), 'drivers' => $out];
@@ -357,6 +492,7 @@ function build_shipments(string $tanggal): array {
         $st->execute($ch);
         foreach ($st->fetchAll() as $r) $prep[$r['shipment_id']] = $r;
     }
+    $fpt = cmt_fpt($sejak);
     $out = [];
     foreach ($ship as $id => $x) {
         $p = $prep[$id] ?? [];
@@ -367,9 +503,25 @@ function build_shipments(string $tanggal): array {
         $out[] = [$id, $x['d1'] ?: '', $x['d2'] ?: '', iso_min($tender), isset($p['date_execution']) && $p['date_execution'] ? substr($p['date_execution'], 0, 10) : null,
                   ($p['customer_name'] ?? '') ?: (string) $x['cust'], (string) ($p['order_number'] ?? ''), $route, norm_tipe($x['truck']),
                   strtoupper((string) ($p['shipment_type'] ?? '')), $x['status'], iso_min($end), (string) $x['nopol'], (string) ($p['status'] ?? ''),
-                  (string) $x['pool'], $cancel ? 1 : 0];
+                  (string) $x['pool'], $cancel ? 1 : 0,
+                  // [16] Status FPT (CMT): '' = shipment tidak ada di CMT; null = CMT tidak terbaca (dashboard tidak memfilter FPT)
+                  $fpt === null ? null : (string) ($fpt[$id] ?? '')];
     }
-    return ['tanggal' => $tanggal, 'sejak' => substr($sejak, 0, 10), 'rows' => $out];
+    return ['tanggal' => $tanggal, 'sejak' => substr($sejak, 0, 10), 'fpt_ok' => $fpt !== null, 'rows' => $out];
+}
+
+// Status FPT per shipment dari CMT dots.dots_trx_dashboard (NEW / CARRY OVER / REPLAN / CANCEL), shipment yang dibuat
+// sejak 30 hari sebelum $sejak (order dibuat sebelum tender). null bila cmt_db tidak bisa dibaca.
+function cmt_fpt(string $sejak): ?array {
+    try {
+        $out = [];
+        foreach (fetch_rows('cmt_fpt', ['sejak' => date('Y-m-d 00:00:00', strtotime("$sejak -30 days"))], CMT_DB) as $r)
+            $out[$r['shipment_number']] = strtoupper(trim((string) $r['status_fpt']));
+        return $out;
+    } catch (Throwable $e) {
+        error_log('cmt_fpt: ' . $e->getMessage());
+        return null;
+    }
 }
 
 // Status FMS BD per nopol (query breakdown dari user): per nopol diambil SO TERAKHIR (tanggal SO terbaru) yang tidak dihapus;
