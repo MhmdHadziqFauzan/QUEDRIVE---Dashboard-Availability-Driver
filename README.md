@@ -22,7 +22,7 @@ scripts/cek_koneksi.php  tes koneksi & struktur tabel database sumber
 server/
   router.php             router untuk server bawaan PHP (di laptop)
   nginx-quedrive.conf    contoh konfigurasi Nginx (di server)
-storage/                 cache API & hasil cek koneksi (dibuat otomatis)
+_Storage/                cache API, hasil cek koneksi, export, memori & logbook (tidak diunggah)
 ```
 
 ## Menjalankan di laptop

@@ -8,8 +8,9 @@
 const SHIP_LOOKBACK_DAYS = 7;   // Last Shipment dicari dari shipment dengan tender_date 7 hari terakhir
 const CACHE_SECONDS = 120;      // data sumber diambil ulang paling cepat tiap 2 menit (integrasi sumber sendiri ±10 menit)
 
-// view PostgreSQL di DB2 (puninar_dms): endpoint /api/dms/<nama> -> file queries/<sql>.sql
+// DB2 (puninar_dms, PostgreSQL): sumber Master Driver (master_drivers) + endpoint /api/dms/<nama> -> file queries/<sql>.sql
 const DMS_DB = 'DB2';
+const DRIVER_CACHE_SECONDS = 900;   // Master Driver DMS disimpan 15 menit (view DMS +-7 dtk; data master jarang berubah)
 const DMS_VIEWS = ['driver-career' => 'dms_driver_career'];   // public.v_driver_career_utilisasi
 const DMS_LIMIT_DEFAULT = 100;
 const DMS_LIMIT_MAX = 1000;
@@ -32,8 +33,6 @@ const SJ_MULAI = '2026-11-01';
 // Jadwal (jadwal yang dibuat sampai 2 hari sebelumnya) & Keluar bukan absen kehadiran.
 // Off di CMT dicatat sebagai Izin (reason "off"), jadi masuk kelompok AIS. Tidak ada kode A / ADJ di CMT.
 const CMT_DB = 'DB6';
-// DB8 (staging, PostgreSQL): operation.trx_driver_availability = Status Lock / Unlock driver (final_status), keputusan user 24-Nov-2026
-const LOCK_DB = 'DB8';
 const CMT_KODE = ['Masuk' => 'X', 'Dalam Perjalanan' => 'OR', 'Izin' => 'I', 'Sakit' => 'S'];
 
 // DB7 (puninar_clinic, PostgreSQL): Pevo Clinic public.checkup_results = sumber Status Klinik (keputusan user 23-Nov-2026,
@@ -54,7 +53,7 @@ const SHIP_LABEL = ['onprogress' => 'On Progress', 'ready' => 'Ready', 'closed' 
 // ESA: shipment selalu dengan pihak ketiga, jadi wajar absensinya selalu OR dan tidak ada di trx_gps_tracking.
 // Akses diambil dari role user di database QUEDRIVE (qd_user -> qd_role_akses), lihat akses().
 // Konstanta di bawah hanya cadangan bila database QUEDRIVE tidak bisa dibaca.
-const AKSES_PROJECT = ['Exim Trailler', 'LOBP', 'ESA'];   // mst_driver.project_name (ejaan sesuai database)
+const AKSES_PROJECT = ['Exim Trailler', 'LOBP', 'ESA'];   // project_name DMS / mst_driver (ejaan sesuai database)
 const AKSES_POOL = ['POOL NAGRAK TRAILER'];               // trx_shipment_preparation.ownership_shipment
 const LOGIN_DEFAULT = 'admin_exim';   // belum ada halaman login: user = QD_LOGIN_USER di .env, bila kosong ini
 
@@ -159,18 +158,51 @@ function fetch_rows(string $name, array $params = [], string $prefix = 'DB1'): a
     return $st->fetchAll();
 }
 
-// cache file di storage/cache (PHP-FPM tidak menyimpan memori antar request)
-function cached(string $key, callable $fn, int $ttl = CACHE_SECONDS) {
-    $dir = __DIR__ . '/../storage/cache';
+// Master Driver (patokan List Driver, Master Driver, shipment & SPK/SPO per scope): driver project akses role, awalan DM-/DOS-.
+// Sumber utama DMS puninar_dms (keputusan meeting 06-Nov, dipakai mulai 01-Des-2026). View DMS lambat (+-7 dtk), jadi
+// disimpan DRIVER_CACHE_SECONDS. Bila DMS tidak bisa dibaca: cache DMS terakhir (berapa pun umurnya), lalu cadangan
+// Quickapps mst_driver (berhenti diperbarui sejak Juli 2026). Baris: dm_number, name, project_name, status (active/inactive).
+function master_drivers(): array {
+    static $rows = null;
+    if ($rows !== null) return $rows;
+    $param = ['projects' => implode(',', akses()['project'])];
+    $key = 'master_driver_' . md5($param['projects']);
+    try {
+        return $rows = cached($key, fn() => fetch_rows('dms_driver', $param, DMS_DB), DRIVER_CACHE_SECONDS);
+    } catch (Throwable $e) {
+        error_log('QUEDRIVE ' . DMS_DB . ' driver: ' . $e->getMessage());
+        $lama = json_decode((string) @file_get_contents(cache_file($key)), true);
+        return $rows = is_array($lama) && $lama ? $lama : fetch_rows('mst_driver', $param);
+    }
+}
+
+// cache file di _Storage/cache (PHP-FPM tidak menyimpan memori antar request)
+function cache_file(string $key): string {
+    $dir = __DIR__ . '/../_Storage/cache';
     if (!is_dir($dir)) @mkdir($dir, 0775, true);
-    $f = $dir . '/' . preg_replace('/[^A-Za-z0-9_-]/', '_', $key) . '.json';
-    if (is_file($f) && time() - filemtime($f) < $ttl) {
+    return $dir . '/' . preg_replace('/[^A-Za-z0-9_-]/', '_', $key) . '.json';
+}
+
+function cached(string $key, callable $fn, int $ttl = CACHE_SECONDS) {
+    $f = cache_file($key);
+    // ?segar=1 (tombol refresh dashboard): abaikan cache biasa (bukan cache panjang mis. P2H lama 24 jam),
+    // kecuali cache baru dibuat < 10 detik lalu (mencegah klik beruntun membebani database sumber).
+    $segar = $ttl <= CACHE_SECONDS && ($_GET['segar'] ?? '') === '1';
+    $umur = is_file($f) ? time() - filemtime($f) : PHP_INT_MAX;
+    if ($umur < $ttl && !($segar && $umur >= 10)) {
         $hit = json_decode((string) @file_get_contents($f), true);
-        if ($hit !== null) return $hit;
+        if ($hit !== null) { cached_at($ttl, filemtime($f)); return $hit; }
     }
     $val = $fn();
     @file_put_contents($f, json_encode($val, JSON_UNESCAPED_UNICODE), LOCK_EX);
+    cached_at($ttl, time());
     return $val;
+}
+
+// jam data tertua (cache biasa) pada request ini -> header X-QD-Data-At ("Terakhir diperbarui" di dashboard)
+function cached_at(int $ttl, int $ts): void {
+    if ($ttl > CACHE_SECONDS) return;
+    $GLOBALS['QD_DATA_AT'] = min($GLOBALS['QD_DATA_AT'] ?? PHP_INT_MAX, $ts);
 }
 
 function norm_tipe(?string $v): string {
@@ -312,23 +344,17 @@ function klinik_cek(string $tanggal): ?array {
     }
 }
 
-// Status Klinik satu driver pada waktu $batas dari pemeriksaan terakhir <= $batas:
-// - <= 24 jam sejak pemeriksaan: berlaku ('sampai' = jam pemeriksaan + 24 jam);
-// - lewat 24 jam, tetapi Last Shipment driver di-tender (dipairing) dalam 24 jam sesudah pemeriksaan dan belum closed:
-//   tetap berlaku sampai Last Shipment itu closed ('shipment'); pemeriksaan baru menggantikannya;
-// - selain itu kedaluwarsa (status = null = N/A; pemeriksaan terakhir tetap dikirim untuk keterangan).
-// $last = item last_shipments() driver (status, shipment_number, tender_date) atau null.
+// Status Klinik satu driver pada waktu $batas dari pemeriksaan terakhir <= $batas (keputusan user 30-Nov: RESET SAAT GANTI HARI):
+// berlaku hanya pada TANGGAL pemeriksaan (sampai 23:59 hari itu); tanggal berikutnya = N/A (status null, pemeriksaan terakhir
+// tetap dikirim untuk keterangan). Aturan lama (24 jam + diperpanjang selama Last Shipment belum closed) tidak dipakai lagi;
+// parameter $last dibiarkan agar pemanggil lama tetap jalan ('shipment' selalu null).
 function klinik_status(?array $cek, string $batas, ?array $last = null): array {
     $c = null;
     foreach ($cek ?? [] as $x) if ($x[1] <= $batas) $c = $x;
     if (!$c) return ['status' => null, 'at' => null, 'sampai' => null, 'shipment' => null, 'terakhir' => null];
-    $sampai = date('Y-m-d H:i:s', strtotime($c[1]) + KLINIK_BERLAKU_JAM * 3600);
+    $sampai = substr($c[1], 0, 10) . ' 23:59:59';
     $res = ['status' => null, 'at' => iso_min($c[1]), 'sampai' => iso_min($sampai), 'shipment' => null, 'terakhir' => $c[0]];
-    if ($batas < $sampai) { $res['status'] = $c[0]; return $res; }
-    $tender = (string) ($last['tender_date'] ?? '');
-    if ($last && in_array($last['status'], ['On Progress', 'Ready'], true) && $tender >= $c[1] && $tender < $sampai) {
-        $res['status'] = $c[0]; $res['shipment'] = $last['shipment_number'];
-    }
+    if (substr($batas, 0, 10) === substr($c[1], 0, 10)) $res['status'] = $c[0];
     return $res;
 }
 
@@ -337,17 +363,14 @@ function build_drivers(string $tanggal): array {
     $rows = ship_rows($tanggal);
     $klinik = klinik_cek($tanggal);
     $batas = $tanggal === date('Y-m-d') ? date('Y-m-d H:i:s') : "$tanggal 23:59:59";
-    // Lock hanya status saat ini (tabel tidak menyimpan riwayat): tanggal lain tidak diberi lock
-    // (cache 10 menit: query staging ±4 detik; gagal = null, tidak di-cache)
-    $lock = $tanggal === date('Y-m-d') ? cached('driver_lock', fn() => driver_lock(), 600) : null;
     $ship = last_shipments($rows);
     $unload = last_unloadings($rows, $tanggal);
     $owner = nopol_owner($rows);
     $out = [];
-    // patokan daftar driver = mst_driver (project yang boleh diakses, DM/DOS), aktif MAUPUN nonaktif (Master Driver menampilkan semua);
+    // patokan daftar driver = master_drivers() (DMS; project yang boleh diakses, DM/DOS), aktif MAUPUN nonaktif (Master Driver menampilkan semua);
     // List Driver / antrian di dashboard hanya memakai yang 'aktif' = true. Absen hari ini ditempelkan,
-    // driver yang belum punya baris absen tampil Belum Absen. Nama dari mst_driver.
-    foreach (fetch_rows('mst_driver', ['projects' => implode(',', akses()['project'])]) as $m) {
+    // driver yang belum punya baris absen tampil Belum Absen. Nama dari DMS.
+    foreach (master_drivers() as $m) {
         $a = ['driver_id' => $m['dm_number'], 'driver_name' => $m['name']]
            + ($absen[$m['dm_number']] ?? ['initial' => null, 'jam' => null, 'klinik' => null, 'sumber' => null, 'onroad' => null]);
         $ini = (string) $a['initial'];
@@ -370,13 +393,11 @@ function build_drivers(string $tanggal): array {
             // masih dipegang driver ini (shipment terbaru dengan nopol tsb milik driver ini); selain itu null
             'tracking_nopol' => $jalan && in_array($a['driver_id'], $pemegang, true) ? $s['nopol'] : null,
             'nopol_driver_lain' => $jalan && $pemegang && !in_array($a['driver_id'], $pemegang, true) ? implode(' / ', $pemegang) : null,
-            // aktif dari mst_driver.status (active / inactive); driver nonaktif tidak bisa / tidak tetap di antrian
+            // aktif dari DMS is_active (cadangan mst_driver.status); driver nonaktif tidak bisa / tidak tetap di antrian
             'aktif' => $m['status'] === 'active',
             // Status Klinik dari Pevo Clinic (FIT / FOM / UNFIT); null = tidak ada pemeriksaan atau sudah kedaluwarsa (N/A).
             // klinik_at = jam pemeriksaan terakhir, klinik_sampai = +24 jam, klinik_shipment = berlaku sampai shipment ini closed,
             // klinik_terakhir = status pemeriksaan terakhir (juga bila kedaluwarsa, untuk keterangan)
-            // Lock (staging trx_driver_availability.final_status): LOCKED / UNLOCKED / null (kosong / tidak ada / bukan hari ini)
-            'lock' => $lock[$a['driver_id']]['status'] ?? null, 'lock_sebab' => $lock[$a['driver_id']]['sebab'] ?? null,
             'klinik' => $k['status'], 'klinik_at' => $k['at'], 'klinik_sampai' => $k['sampai'],
             'klinik_shipment' => $k['shipment'], 'klinik_terakhir' => $k['terakhir'],
             // AVA: hadir (X) dan Last Shipment Closed, atau hadir (X) tanpa shipment 7 hari terakhir
@@ -384,34 +405,11 @@ function build_drivers(string $tanggal): array {
         ];
     }
     return ['tanggal' => $tanggal, 'diambil' => date('Y-m-d\TH:i:s'), 'jumlah' => count($out), 'akses' => akses(),
-            'klinik_ok' => $klinik !== null, 'lock_ok' => $lock !== null, 'drivers' => $out];
-}
-
-// Status Lock / Unlock per driver dari staging operation.trx_driver_availability:
-// dm_number -> ['status' => LOCKED|UNLOCKED|null, 'sebab' => 'SPK, Absen, ...' | null]. null bila staging tidak bisa dibaca.
-const LOCK_LABEL = ['lock_abnormality' => 'Abnormality', 'lock_spk' => 'SPK', 'lock_attendance' => 'Absen', 'lock_odong' => 'SJ (Odong)', 'lock_clinic' => 'Klinik'];
-function driver_lock(): ?array {
-    try {
-        $out = [];
-        foreach (fetch_rows('driver_lock', [], LOCK_DB) as $r) {
-            $sebab = [];
-            foreach (LOCK_LABEL as $c => $l) {
-                $v = strtoupper(trim((string) $r[$c]));
-                if ($v !== '' && !in_array($v, ['UNLOCKED', 'DRIVER_STATUS_AVAILABLE'], true))
-                    $sebab[] = $l . ($v === 'LOCKED' || $v === 'DRIVER_STATUS_NOT_AVAILABLE' ? '' : ' (' . ucwords(strtolower($v)) . ')');
-            }
-            $st = strtoupper(trim((string) $r['final_status']));
-            $out[strtoupper(trim((string) $r['dm_number']))] = ['status' => $st !== '' ? $st : null, 'sebab' => $sebab ? implode(', ', $sebab) : null];
-        }
-        return $out;
-    } catch (Throwable $e) {
-        error_log('driver_lock: ' . $e->getMessage());
-        return null;
-    }
+            'klinik_ok' => $klinik !== null, 'drivers' => $out];
 }
 
 // Absensi saja (tanpa shipment) untuk tanggal lain: dipakai Resume & History, RAW Data, dan snapshot ganti hari.
-// Sumber sama dengan build_drivers (mst_driver scope akses + trx_dms_absent), tetapi tanpa ship_rows sehingga cepat.
+// Sumber sama dengan build_drivers (master_drivers scope akses + absensi CMT), tetapi tanpa ship_rows sehingga cepat.
 function build_absen(string $tanggal): array {
     $absen = absen_hari($tanggal);
     // Status Klinik tanggal ini: pemeriksaan Pevo Clinic terakhir s/d akhir tanggal itu yang masih dalam 24 jam
@@ -419,7 +417,7 @@ function build_absen(string $tanggal): array {
     $klinik = klinik_cek($tanggal);
     $batas = $tanggal === date('Y-m-d') ? date('Y-m-d H:i:s') : "$tanggal 23:59:59";
     $out = [];
-    foreach (fetch_rows('mst_driver', ['projects' => implode(',', akses()['project'])]) as $m) {
+    foreach (master_drivers() as $m) {
         $a = $absen[$m['dm_number']] ?? [];
         $k = klinik_status($klinik[strtoupper($m['dm_number'])] ?? null, $batas);
         $out[] = [
@@ -473,7 +471,7 @@ function build_shipments(string $tanggal): array {
     $sampai = date('Y-m-d 00:00:00', strtotime("$tanggal +1 day"));
     $sejak = date('Y-m-d 00:00:00', strtotime("$tanggal -" . SHIPMENT_LOOKBACK_DAYS . ' days'));
     $pools = array_flip(array_map('strtoupper', akses()['pool']));
-    $drv = array_flip(array_column(fetch_rows('mst_driver', ['projects' => implode(',', akses()['project'])]), 'dm_number'));
+    $drv = array_flip(array_column(master_drivers(), 'dm_number'));
     $ship = [];
     foreach (fetch_rows('shipments_gps', ['sejak' => $sejak, 'sampai' => $sampai]) as $r) {
         $id = $r['shipment_number']; if (!$id) continue;
@@ -592,7 +590,7 @@ function build_units(): array {
 
 // Kartu Shipment SPK / SPO: shipment unik dengan tanggal onroad = $tanggal
 // (onroad = tanggal terbesar antara tender_date dan date_execution).
-// Hanya shipment yang dibawa driver dalam scope (mst_driver project sesuai akses role user, primary atau secondary di
+// Hanya shipment yang dibawa driver dalam scope (Master Driver DMS project sesuai akses role user, primary atau secondary di
 // trx_gps_tracking): SPO vendor dan shipment yang belum ada drivernya tidak dihitung (user: "kami tidak punya SPO").
 // Rincian per scope project (Exim Trailer / LOBP / ESA) menurut project driver yang membawa.
 function build_spk_spo(string $tanggal): array {
@@ -608,7 +606,7 @@ function build_spk_spo(string $tanggal): array {
     }
     // dm_number -> project (Exim Trailler / LOBP / ESA); shipment masuk project driver utama, bila di luar scope pakai driver kedua
     $scope = akses()['project'];
-    $proj = array_column(fetch_rows('mst_driver', ['projects' => implode(',', $scope)]), 'project_name', 'dm_number');
+    $proj = array_column(master_drivers(), 'project_name', 'dm_number');
     $milik = [];
     foreach (array_chunk(array_keys($ship), 500) as $ch) {
         $st = connect()->prepare(sprintf(sql('tipe_truk'), implode(',', array_fill(0, count($ch), '?'))));

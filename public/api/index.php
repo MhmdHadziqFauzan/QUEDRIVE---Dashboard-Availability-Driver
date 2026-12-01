@@ -12,6 +12,7 @@ header('Cache-Control: no-store');
 
 function reply($data, int $code = 200): void {
     http_response_code($code);
+    if (isset($GLOBALS['QD_DATA_AT']) && !headers_sent()) header('X-QD-Data-At: ' . date('c', $GLOBALS['QD_DATA_AT']));
     echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }

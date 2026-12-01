@@ -42,6 +42,15 @@ $patches = [
         ['<input type="text" class="cell-in" data-id="${esc(d.id)}" data-key="${esc(qkey(d))}" data-f="depo" value="${esc(d.depo)}" title="${esc(d.depo)}" placeholder="Tulis depo..."${d.retired ? \' disabled\' : \'\'}>', '${qdDepoCell(d)}'],
     'simulasi tanggal dihapus (user 26-Nov): tanggal aplikasi selalu Saat Ini, pilihan lama di browser dibuang' =>
         ['try { const v = parseInt(localStorage.getItem(ASOF_KEY), 10); if (v > 40000 && v < 80000) ASOF = v; } catch (e) {}', 'try { localStorage.removeItem(ASOF_KEY); } catch (e) {}'],
+    // kolom Status FMS BD dihapus dari List Antrian (user 30-Nov); History, RAW, dan Excel History tidak diubah
+    'List Antrian tanpa Status FMS BD: definisi kolom (urut / filter)' =>
+        ["{ label: 'Status FMS BD', get: x => (String(x.d.nopol_unit || '').trim() ? unitStatus(x.d.nopol_unit) : '') },", ''],
+    'List Antrian tanpa Status FMS BD: sel tabel' =>
+        ['<td class="wrap">${unitCell(d.nopol_unit)}</td>', ''],
+    'List Antrian tanpa Status FMS BD: ganti nopol tidak lagi menulis sel FMS BD (sel ke-8 sekarang Absen MTA)' =>
+        ["const uc = input.closest('tr').children[7]; if (uc) uc.innerHTML = unitCell(input.value);", ''],
+    'List Antrian tanpa Status FMS BD: Status Order kini kolom ke-10' =>
+        ['#tblAntrian th:nth-child(11),#tblAntrian td:nth-child(11)', '#tblAntrian th:nth-child(10),#tblAntrian td:nth-child(10)'],
 ];
 foreach ($patches as $what => [$old, $new]) {
     $c = substr_count($h, $old);

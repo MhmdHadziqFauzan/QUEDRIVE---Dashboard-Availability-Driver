@@ -97,6 +97,7 @@ function row_doc(string $path, ?string $data, int $deleted, string $diubah): arr
 // dokumen yang berubah sejak $since (mikrodetik, 0 = semua yang masih ada)
 function store_changes(int $since): array {
     $db = store_db();
+    catatan_kedaluwarsa($db);
     $now = us_of($db->query('SELECT NOW(6)')->fetchColumn());
     $w = $since > 0 ? 'diubah_pada >= ?' : '1 = 1';
     $arg = $since > 0 ? [dt_of($since)] : [];
@@ -168,6 +169,22 @@ function catatan_write(PDO $db, string $ts, string $path, string $op, object $da
         $st->execute([$jenis, $kunci, $teks, $ts, store_client()]);
     }
     return catatan_doc($db, $path);
+}
+
+// Catatan berlaku 24 jam (keputusan user 30-Nov): catatan yang tidak diisi / dipilih ulang 24 jam sejak terakhir disimpan
+// dihapus otomatis = ditulis baris kosong mulai hari ini (sama seperti hapus manual), jadi riwayat per tanggal (History) tetap utuh.
+// Dijalankan setiap browser membaca perubahan (/api/store); browser lain ikut menerima karena diubah_pada berubah.
+const CATATAN_JAM = 24;
+function catatan_kedaluwarsa(PDO $db): void {
+    $rows = $db->query("SELECT c.jenis, c.kunci FROM qd_catatan c
+        JOIN (SELECT jenis, kunci, MAX(berlaku_mulai) AS m FROM qd_catatan GROUP BY jenis, kunci) x
+          ON x.jenis = c.jenis AND x.kunci = c.kunci AND x.m = c.berlaku_mulai
+        WHERE c.catatan <> '' AND c.diubah_pada < NOW(6) - INTERVAL " . CATATAN_JAM . " HOUR")->fetchAll();
+    if (!$rows) return;
+    $ts = $db->query('SELECT NOW(6)')->fetchColumn();
+    $st = $db->prepare("INSERT INTO qd_catatan (jenis, kunci, berlaku_mulai, catatan, diubah_pada, diubah_oleh) VALUES (?, ?, CURDATE(), '', ?, 'otomatis: lewat 24 jam')
+                        ON DUPLICATE KEY UPDATE catatan = '', diubah_pada = VALUES(diubah_pada), diubah_oleh = VALUES(diubah_oleh)");
+    foreach ($rows as $r) $st->execute([$r['jenis'], $r['kunci'], $ts]);
 }
 
 // qd_history / qd_upload: 1 baris per dokumen, hapus = tandai dihapus (agar browser lain ikut menghapus)

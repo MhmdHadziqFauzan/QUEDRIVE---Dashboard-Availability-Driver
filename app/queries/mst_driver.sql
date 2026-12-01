@@ -1,7 +1,6 @@
--- Daftar driver (patokan List Driver & Master Driver): hanya project yang boleh diakses, awalan DM- dan DOS-.
--- Sumber: DB1 / db_utilisasi / mst_driver ; dm_number = driver_id di trx_dms_absent
--- Aktif/nonaktif dari DB2 (puninar_dms, is_active), disaring di PHP; status di sini hanya cadangan bila DB2 gagal
--- (ditulis tidak seragam: active / Inactive / inactive).
+-- CADANGAN Master Driver bila DMS (dms_driver.sql) tidak bisa dibaca: project yang boleh diakses, awalan DM- dan DOS-.
+-- Sumber: DB1 / db_utilisasi / mst_driver (Quickapps; berhenti diperbarui sejak Juli 2026, driver baru tidak ada).
+-- status ditulis tidak seragam (active / Inactive / inactive), jadi dikecilkan.
 SELECT dm_number,
        name,
        project_name,

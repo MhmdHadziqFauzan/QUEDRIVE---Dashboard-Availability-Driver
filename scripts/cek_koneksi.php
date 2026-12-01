@@ -6,7 +6,7 @@
        php scripts/cek_koneksi.php --db=DB1 --sample=5
        php -d extension=pdo_pgsql scripts/cek_koneksi.php --db=DB2   # PostgreSQL, bila pdo_pgsql belum aktif di php.ini
 
-   Hanya menjalankan SELECT (sesi diset read-only). Hasil juga disimpan ke storage/hasil_cek_<DB>.txt.
+   Hanya menjalankan SELECT (sesi diset read-only). Hasil juga disimpan ke _Storage/hasil_cek_<DB>.txt.
    --sample menampilkan isi baris: periksa/samarkan data pribadi sebelum hasilnya dibagikan. */
 if (PHP_SAPI !== 'cli') exit("Jalankan dari command line: php scripts/cek_koneksi.php\n");
 require __DIR__ . '/../app/lib.php';
@@ -44,7 +44,7 @@ function table(array $cols, array $rows): void {
 
 function save(string $p, int $code): int {
     global $out;
-    $f = __DIR__ . "/../storage/hasil_cek_$p.txt";
+    $f = __DIR__ . "/../_Storage/hasil_cek_$p.txt";
     file_put_contents($f, implode("\n", $out) . "\n");
     echo PHP_EOL, "Hasil disimpan di $f", PHP_EOL;
     return $code;

@@ -2,14 +2,11 @@
 .env
 .env.*
 
-# cache API & hasil cek koneksi (berisi data asli)
-storage/
-
 # file simulasi berisi snapshot data asli (nama driver, nopol, SJ)
 simulasi/
 
 # file uji sementara
 public/_test.html
 
-# folder kerja (dulu simulasi/): memori, logbook, HTML user, data asli
+# folder kerja (dulu simulasi/ dan storage/): memori, logbook, HTML user, cache API, hasil cek, export, data asli
 _Storage/

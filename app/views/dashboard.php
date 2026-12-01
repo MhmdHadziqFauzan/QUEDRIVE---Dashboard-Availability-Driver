@@ -620,7 +620,7 @@ table.t tr.so-ok:hover td{background:rgba(67,163,90,.42)}
 /* Status Order: pil SUDAH / BELUM tepat di tengah sel; tombol centang menempel di kanan pil BELUM tanpa menggeser pil */
 .or-wrap{display:inline-block;position:relative;vertical-align:middle}
 .or-wrap .ibtn.chk{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:2px}
-#tblAntrian th:nth-child(11),#tblAntrian td:nth-child(11){min-width:96px}   /* Status Order dikecilkan supaya kolom Aksi tidak terpotong */
+#tblAntrian th:nth-child(10),#tblAntrian td:nth-child(10){min-width:96px}   /* Status Order dikecilkan supaya kolom Aksi tidak terpotong */
 td.idc{width:1px;white-space:normal}   /* kolom ID Driver (List Driver) sempit: dipenggal DM- / 03668, sisa lebar untuk Nama */
 table.lt th,table.lt td{padding-left:3px;padding-right:3px}   /* List Driver: bantalan sel dirapatkan supaya Nama lebih lebar */
 table.lt .pill{padding-left:5px;padding-right:5px}
@@ -1652,7 +1652,7 @@ const laCols = sjm => [
   { label: 'ID Driver', cls: 'l', get: x => x.d.id }, { label: 'Nama', cls: 'l', get: x => x.d.nama }, { label: 'Status Klinik', get: x => klinikOf(x.d.id) || 'N/A' },
   { label: 'Nopol Unit', cls: 'l', get: x => x.d.nopol_unit || '-' }, { label: 'Tipe Unit', cls: 'l', get: x => x.d.type_unit || 'Otomatis' },
   { label: 'Status P2H', get: x => (String(x.d.nopol_unit || '').trim() ? (p2hOf(x.d.nopol_unit) || 'N/A') : '') },
-  { label: 'Status FMS BD', get: x => (String(x.d.nopol_unit || '').trim() ? unitStatus(x.d.nopol_unit) : '') },
+  
   { label: 'Absen MTA', get: x => shortDT(absenStr(x.d)) }, { label: 'Antri', get: x => shortDT(antriStr(x.d)) }, { label: 'Status Order', get: x => orderLabel(x.o) },
   { label: 'SJ Outs. (hari)', get: x => agingOf(x.d.id, sjm) }, { label: 'Depo', cls: 'l', get: x => x.d.depo || '-' }, { label: 'Keterangan', cls: 'l', get: x => x.d.keterangan || '-' },
   { label: 'Putaran', get: x => `Ke-${x.d.round || 1}${x.d.retired ? ' (selesai)' : ''}` }
@@ -1679,7 +1679,7 @@ function renderListAntrian() {
     <td class="l np"><input type="text" class="cell-in${!d.retired && dupm.has(d.id) ? ' dup' : ''}" list="unit-list" data-id="${esc(d.id)}" data-key="${esc(qkey(d))}" data-f="nopol_unit" value="${esc(d.nopol_unit)}" placeholder="Pilih/ketik..."${d.retired ? ' disabled' : ''}${!d.retired && dupm.has(d.id) ? ` title="${esc(dupm.get(d.id))}"` : ''}>${noteHtml(noteUnit(d.nopol_unit, t))}</td>
     <td class="l">${typeCell(d.type_unit, 'Otomatis')}</td>
     <td class="wrap">${p2hCell(d.nopol_unit)}</td>
-    <td class="wrap">${unitCell(d.nopol_unit)}</td>
+    
     <td class="mono wrap dt">${dtHtml(shortDT(absenStr(d)))}</td>
     <td class="mono wrap dt"><b>${dtHtml(shortDT(antriStr(d)))}</b>${d.antri_edit ? '<div class="note" title="Jam antri diubah manual">diedit</div>' : ''}${d.retired ? '' : `<button class="ibtn ed" data-act="edit-antri" data-key="${esc(qkey(d))}" title="Ubah jam antri (jaga-jaga lupa klik +)" aria-label="Ubah jam antri">${IC_EDIT}</button>`}</td>
     <td>${orCell(d, o)}</td>
@@ -1737,7 +1737,7 @@ async function handleUnitChange(idOrKey, input) {
   const type = unit ? unit.type : '';
   const ti = input.closest('tr').querySelector('.type-in'); if (ti) { ti.textContent = type || 'Otomatis'; ti.classList.toggle('ph', !type); }
   const pc = input.closest('tr').children[6]; if (pc) pc.innerHTML = p2hCell(input.value);
-  const uc = input.closest('tr').children[7]; if (uc) uc.innerHTML = unitCell(input.value);
+  
   const ok = await dbWrite(() => upsert('app/queue', { items: { [qk]: { nopol_unit: input.value, type_unit: type } } }));
   if (ok) scheduleHistorySave();
 }
